@@ -1,0 +1,39 @@
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
+const materials=new Map(), cube=new THREE.BoxGeometry(1,1,1);
+function mat(color,metal=0,rough=.8){let k=[color,metal,rough].join();if(!materials.has(k))materials.set(k,new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough}));return materials.get(k)}
+function mesh(geo,m,x,y,z,parent=world){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o}
+function box(x,y,z,w,h,d,c,parent=world,metal=0){let o=mesh(cube,mat(c,metal,metal?.25:.8),x,y+h/2,z,parent);o.scale.set(w,h,d);return o}
+function cylinder(x,y,z,r,h,c,parent=world){return mesh(new THREE.CylinderGeometry(r,r,h,32),mat(c),x,y+h/2,z,parent)}
+function sphere(x,y,z,r,c,parent=world){return mesh(new THREE.SphereGeometry(r,12,8),mat(c),x,y,z,parent)}
+function road(a,b,w){let dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);if(!l)return;let x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;let o=box(x,.02,z,w+.9,.09,l,'#ddd9cc');o.rotation.y=Math.atan2(dx,dz);o=box(x,.12,z,w,.035,l,'#596773');o.rotation.y=Math.atan2(dx,dz);for(let j=4;j<l;j+=9){let q=j/l;let p=box(a[0]+dx*q,.16,a[1]+dz*q,.12,.02,3,'#e8d9ad');p.rotation.y=o.rotation.y}}
+function building(b){let {x,z,w,d,h,id,kind}=b;const classical=['heritage','education'].includes(id), glass=['center','business','media','innovation'].includes(id), korean=kind==='korean';let c=classical?'#d1b99a':glass?'#477f9b':b.color;
+box(x,0,z,w+.8,.5,d+.8,'#c5c8bc');box(x,.5,z,w,h-.5,d,c,world,glass?.35:0);
+for(let y=3;y<h-1;y+=4){for(let j=0;j<4;j++){let xx=x-w*.36+j*w*.24;for(let sign of [-1,1])box(xx,y,z+sign*(d/2+.025),w*.16,2.2,.10,glass?'#9bd1df':'#314d60',world,.3)}for(let j=0;j<3;j++)for(let sign of [-1,1])box(x+sign*(w/2+.025),y,z-d*.3+j*d*.3,.10,2,d*.18,'#7fa9b8',world,.3)}
+if(glass){for(let j=0;j<5;j++)box(x-w*.45+j*w*.225,.5,z+d/2+.13,.20,h-.5,.25,'#c4d9df');box(x,h,z,w+.45,.35,d+.45,'#b9cfd6')}
+if(classical){box(x,h-.5,z,w+1,.6,d+1,'#ead9be');for(let j=0;j<5;j++)cylinder(x-w*.42+j*w*.21,.5,z+d/2+.65,.38,Math.min(h-1,7),'#eee0c7')}
+if(korean||classical){let roof=mesh(new THREE.ConeGeometry(1,3,4),mat(korean?'#304b50':'#9a5748'),x,h+1.5,z);roof.rotation.y=Math.PI/4;roof.scale.set(w*.79,1,d*.79)}
+if(id==='eco'){box(x,h,z,w,.4,d,'#608e56');for(let j=0;j<3;j++)box(x-w*.28+j*w*.28,h+.4,z,w*.2,.15,d*.72,'#214e70')}
+if(kind==='observatory')sphere(x,h,z,w*.4,'#e2edf1');
+if(kind==='lighthouse'){cylinder(x,h,z,2,7,'#c5ae8b');sphere(x,h+7.7,z,1.25,'#f5b55d')}
+if(kind==='tower'){box(x,h,z,w*.73,1,d*.73,'#dce6e5');cylinder(x,h+1,z,1,5,'#c7a34f');beacon=sphere(x,h+7,z,2.3,'#67d6ff');let ring=mesh(new THREE.TorusGeometry(3.8,.12,8,40),mat('#a9e5ff',.4),x,h+7,z);ring.rotation.x=Math.PI/2;beacon.userData.ring=ring;box(x,1,z+d/2+.2,w*.65,4,.4,'#153e57');box(x,7,z+d/2+.22,w*.7,4,.3,'#102e49')}
+}
+function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();
+let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;
+for(let [a,b,w] of data.roads)road(a,b,w);
+cylinder(0,.04,0,27,.13,'#e5dfcf');
+for(let x of [-14,14]){cylinder(x,.18,18,5,.35,'#c6c8bb');cylinder(x,.54,18,4.5,.04,'#65bbd1');cylinder(x,.58,18,.18,2,'#b1e8f1')}
+for(let x of [-21,21])for(let z of [12,25]){box(x,.4,z,3,.25,1,'#98754e');box(x-1,0,z,.3,.45,.7,'#546566');box(x+1,0,z,.3,.45,.7,'#546566')}
+for(let x of [-9,9]){cylinder(x,0,12,.08,8,'#d9e0e5');for(let j=0;j<3;j++)box(x+1.2,7.4-j*.48,12,2.4,.48,.09,x<0?['#d94a45','#235bb0','#e9a445'][j]:['#083477','#ffffff','#609c65'][j])}
+for(let b of data.buildings)building(b);
+for(let [x,z] of data.trees){cylinder(x,0,z,.35,3,'#806244');sphere(x,4,z,2.3,'#4c8054');sphere(x+.8,5,z-.3,1.5,'#61985c')}
+for(let d of data.districts){if(data.closed.includes(d[0]))continue;box(d[4]-7,0,d[5]+19,4,2.5,3,'#28667f');box(d[4]-7,2.5,d[5]+19,4.5,.3,3.5,'#d1e6df')}
+}
+window.YOThree={render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);sea=mesh(new THREE.PlaneGeometry(1600,1600),mat('#397c9e',.25,.3),0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
+let sig=JSON.stringify([data.buildings,data.roads,data.closed]);if(sig!==signature){rebuild(data);signature=sig}
+let w=data.canvas.clientWidth,h=data.canvas.clientHeight;if(!w||!h)return false;if(renderer.domElement.clientWidth!==w||renderer.domElement.width!==Math.round(w*renderer.getPixelRatio()))renderer.setSize(w,h,false);else if(renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
+view.aspect=w/h;view.updateProjectionMatrix();let p=data.camera;view.position.set(p.x,2.8,p.z);view.lookAt(p.x+Math.sin(p.yaw)*30,3.1,p.z-Math.cos(p.yaw)*30);
+scene.background=new THREE.Color(data.day?'#b9ddec':'#162b46');scene.fog=new THREE.FogExp2(data.day?'#b9ddec':'#162b46',data.fog?.017:.003);ambient.intensity=data.day?2:.65;sun.intensity=data.day?2.2:.25;
+if(beacon){beacon.material=mat(data.beacon||'#67d6ff',.25);beacon.userData.ring.rotation.z=data.t*.0004}
+const active=new Set();for(let v of data.routes){if(v.type==='metro')continue;active.add(v.id);let o=vehicles.get(v.id);if(!o){o=new THREE.Group();world.add(o);box(0,0,0,3,2.7,6,v.color,o);box(0,1.4,3.05,2.5,.8,.12,'#9ed2e2',o);vehicles.set(v.id,o)}o.position.set(v.x,.15,v.z);o.visible=true}for(let [id,o] of vehicles)o.visible=active.has(id);
+renderer.domElement.style.display='block';data.canvas.style.opacity='0';renderer.render(scene,view);return true}catch(e){console.warn('YO Three fallback',e);this.hide(data.canvas);return false}},hide(canvas){if(renderer)renderer.domElement.style.display='none';canvas.style.opacity='1'}};
