@@ -189,8 +189,22 @@ function buildYouthRoom(i){
   sign('ԳՈՐԾԸՆԿԵՐ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ',0,1.1,-10.65,12,.7);
  }else if(i===2){
   const topics=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];
-  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-5+j*5;B(side*8.6,.7,z,.15,2.5,3.8,accent);topicScreens[j+(side>0?3:0)]=sign(topics[j+(side>0?3:0)],side*8.4,2,z,3.3,1.6,-side*Math.PI/2)}
-  for(let side of [-1,1]){B(side*5.5,0,-8,2.4,.85,1.4,'#d9e5ed');chair(side*5.5,-6.8)}
+  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-5+j*5;B(side*8.6,.7,z,.15,2.5,3.8,accent);topicScreens[j+(side>0?3:0)]=sign(topics[j+(side>0?3:0)],side*8.4,2,z,3.3,1.6,-side*Math.PI/2);g.children[g.children.length-1].userData.action='topic:'+(j+(side>0?3:0))}
+  // Orbital Calendar: shared public calendar, no duplicated dataset.
+  cylinder(0,0,-1,1.35,.8,'#183e60',g);
+  cylinder(0,.8,-1,2.25,.18,'#397d9d',g);
+  const dial=document.createElement('canvas');dial.width=dial.height=1024;const dc=dial.getContext('2d');
+  dc.fillStyle='#102d4c';dc.fillRect(0,0,1024,1024);
+  const months=['Հուն','Փետ','Մար','Ապր','Մայ','Հուն','Հուլ','Օգս','Սեպ','Հոկ','Նոյ','Դեկ'];
+  for(let j=0;j<12;j++){const a=j*Math.PI/6-Math.PI/2;dc.beginPath();dc.arc(512,512,480,a-.245,a+.245);dc.arc(512,512,285,a+.245,a-.245,true);dc.closePath();dc.fillStyle=j%2?'#235b80':'#326f91';dc.fill();dc.fillStyle='#fff';dc.font='bold 52px sans-serif';dc.textAlign='center';dc.textBaseline='middle';dc.fillText(months[j],512+382*Math.cos(a),512+382*Math.sin(a))}
+  dc.fillStyle='#fff';dc.font='bold 52px sans-serif';dc.textAlign='center';dc.fillText('YO ORBITAL',512,480);dc.font='42px sans-serif';dc.fillText('CALENDAR',512,548);
+  const tex=new THREE.CanvasTexture(dial);tex.colorSpace=THREE.SRGBColorSpace;const top=mesh(new THREE.CircleGeometry(2.21,64),new THREE.MeshBasicMaterial({map:tex}),0,1,-1,g);top.rotation.x=-Math.PI/2;top.userData.action='annualcalendar';
+  const ring=mesh(new THREE.TorusGeometry(2.28,.045,8,64),new THREE.MeshBasicMaterial({color:'#7ad8ef'}),0,.98,-1,g);ring.rotation.x=Math.PI/2;
+  sign('ԱՄԵՆԱՄՅԱ ԾՐԱԳՐԵՐԻ ՕՐԱՑՈՒՅՑ',0,1.8,-3.25,4.3,.65);g.children[g.children.length-1].userData.action='annualcalendar';
+  const panels=[['Վերջին հրապարակումներ',0,-10.65,9,'youthlatest'],['Վերջնաժամկետների օրացույց',-5.3,9.9,5,'youthdeadlines'],['Թեժ վերջնաժամկետներ',5.3,9.9,5,'youthhot']];
+  for(const [label,x,z,w,action] of panels){sign(label,x,2.8,z,w,1.1,z>0?Math.PI:0);g.children[g.children.length-1].userData.action=action;B(x,0,z+(z>0?-.35:.35),w,.8,.6,action==='youthhot'?'#ae6c3d':'#254e71')}
+  for(let side of [-1,1]){B(side*5.5,0,-8,2.4,.85,1.4,'#d9e5ed');chair(side*5.5,-6.8);B(side*8.2,4.15,0,.12,.1,19,'#88c7de')}
+
  }else if(i===3){
   B(0,0,-5,6,.85,4,'#385961');B(0,.85,-5,5.8,.08,3.8,'#438ca9');
   let island=mesh(new THREE.CylinderGeometry(1.65,1.65,.14,48),mat('#83ae85'),0,1.02,-5,g);island.scale.x=1.48;
