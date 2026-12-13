@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
+let rainLines=null;
 let precipitation=null, weatherGeometry=null, avatar=null;
 let harborFlame=null, harborGlow=null, waterTime={value:0};
 let parkFountain=null, towerClock=null, towerScreen=null, towerScreenText='', nightLights=[];
@@ -150,17 +151,17 @@ function atmosphere(data){
   weatherGeometry=new THREE.BufferGeometry();
   weatherGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(600*3),3));
   precipitation=new THREE.Points(weatherGeometry,new THREE.PointsMaterial({color:'#e8f5ff',size:.12,transparent:true,opacity:.8,depthWrite:false}));
-  precipitation.frustumCulled=false;scene.add(precipitation);
+  precipitation.frustumCulled=false;scene.add(precipitation);rainLines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#c3e4f5',transparent:true,opacity:.65,depthWrite:false}));rainLines.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(600*6),3));rainLines.frustumCulled=false;scene.add(rainLines);
   avatar=new THREE.Group();scene.add(avatar);
   box(0,.75,0,.65,.9,.38,'#28628a',avatar);
   sphere(0,1.92,0,.26,'#c9a58b',avatar);
   for(let side of [-1,1]){box(side*.18,0,0,.24,.75,.28,'#263c50',avatar);box(side*.46,.78,0,.20,.78,.24,'#28628a',avatar)}
  }
  let kind=data.weatherKind||'clear',snow=kind==='snow',wet=['rain','freezing','thunder'].includes(kind)||snow;
- precipitation.visible=wet;
+ precipitation.visible=snow;rainLines.visible=wet&&!snow;
  if(wet){let arr=weatherGeometry.attributes.position,t=data.t*.001,wind=Math.min(4,(data.wind||0)*.08);
   for(let i=0;i<arr.count;i++){let x=((i*17.31+t*wind)%46+46)%46-23,z=(i*9.73)%46-23,y=((i*3.71-t*(snow?1.3:12))%22+22)%22;arr.setXYZ(i,data.camera.x+x,y,data.camera.z+z)}
-  arr.needsUpdate=true;precipitation.material.size=snow?.22:.095;precipitation.material.color.set(snow?'#ffffff':'#b9d8ed');
+  arr.needsUpdate=true;if(!snow){let lines=rainLines.geometry.attributes.position;for(let i=0;i<arr.count;i++){let x=arr.getX(i),y=arr.getY(i),z=arr.getZ(i);lines.setXYZ(i*2,x,y,z);lines.setXYZ(i*2+1,x-wind*.08,y+.65,z+.04)}lines.needsUpdate=true}precipitation.material.size=snow?.34:.095;precipitation.material.color.set(snow?'#ffffff':'#b9d8ed');
  }
  let season=data.season||'summer';
  if(seasonalLand)seasonalLand.material=mat(({winter:'#d5e0df',spring:'#91b879',summer:'#83a96d',autumn:'#a5a06b'})[season]);
