@@ -180,11 +180,32 @@ function buildYouthRoom(i){
  for(let z of [-7,0,7])B(0,4.38,z,9,.08,.25,'#ffffff');
  B(0,.015,6,4,.025,7,accent);
  const old=world;world=g;signSurface(titles[i],0,3.65,-10.8,14,1,'#153950');signSurface('ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ · ՍԵՂՄԵՔ ՄՈՒՏՔ',0,2.4,-10.7,10,.8);world=old;
- if(i===1){for(let side of [-1,1])for(let z of [-6,-1,4]){B(side*6.5,0,z,3,1.1,2,accent);B(side*7.6,1.1,z,.2,2,2.5,'#8ebbc4')}}
- else if(i===2||i===6){for(let side of [-1,1])for(let z of [-5,0,5]){B(side*8.6,.7,z,.15,2.5,3.8,accent);B(side*8.4,1,z,.1,1.8,3.2,'#b4d5e1')}}
- else if(i===3){B(0,0,-5,6,.85,4,accent);B(0,.85,-5,5.8,.1,3.8,'#83ae85');for(let j=0;j<12;j++)B(Math.cos(j*Math.PI/6)*2.2,.95,-5+Math.sin(j*Math.PI/6)*1.3,.3,.25,.3,'#e4eff5')}
- else if(i===4){for(let side of [-1,1]){B(side*6,0,-4,2.5,1.1,2,accent);B(side*6,1.1,-4,1.9,1.2,.15,'#25455d')}}
- else{for(let side of [-1,1])for(let z of [-5,2]){B(side*5.7,0,z,3,.85,2,accent);B(side*5.7,.85,z,3.2,.12,2.2,'#c9d9df')}}
+ const sign=(label,x,y,z,w,h,rot=0)=>{const prev=world;world=g;signSurface(label,x,y,z,w,h,accent);g.children[g.children.length-1].rotation.y=rot;world=prev};
+ const chair=(x,z)=>{B(x,0,z,.65,.45,.65,'#344b5d');B(x,.45,z+.28,.65,.6,.12,'#7396a4')};
+ if(i===1){
+  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-6+j*5;B(side*6.5,0,z,3,1.1,2,accent);B(side*7.9,1.1,z,.2,2,3.8,'#d9ece6');B(side*6.5,3.15,z,3.2,.14,3.4,'#397f78');sign('ՏԱՂԱՎԱՐ '+(j+1+(side>0?3:0)),side*7.75,2.65,z,3,.65,-side*Math.PI/2);chair(side*5.5,z+1.5)}
+  sign('ԳՈՐԾԸՆԿԵՐ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ',0,1.1,-10.65,12,.7);
+ }else if(i===2){
+  const topics=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];
+  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-5+j*5;B(side*8.6,.7,z,.15,2.5,3.8,accent);sign(topics[j+(side>0?3:0)],side*8.4,2,z,3.3,1.6,-side*Math.PI/2)}
+  for(let side of [-1,1]){B(side*5.5,0,-8,2.4,.85,1.4,'#d9e5ed');chair(side*5.5,-6.8)}
+ }else if(i===3){
+  B(0,0,-5,6,.85,4,'#385961');B(0,.85,-5,5.8,.08,3.8,'#438ca9');
+  let island=mesh(new THREE.CylinderGeometry(1.65,1.65,.14,48),mat('#83ae85'),0,1.02,-5,g);island.scale.x=1.48;
+  for(let j=0;j<12;j++){let t=j*Math.PI/6;B(Math.cos(t)*1.8,1.1,-5+Math.sin(t)*1.25,.25,.25,.25,'#e4eff5')}
+  B(0,1.1,-5,.35,.8,.35,'#325f9a');sign('YO ISLAND · ՍԽԵՄԱՏԻԿ ՄԱՆՐԱԿԵՐՏ',0,1.2,-10.65,12,.65);
+  for(let side of [-1,1])sign(side<0?'ՔԱՂԱՔԻ ՔԱՐՏԵԶ':'ԿԵՆՏՐՈՆԻ ՀԱՏԱԿԱԳԻԾ',side*8.6,2,-3,5,2,-side*Math.PI/2);
+ }else if(i===4){
+  for(let side of [-1,1]){B(side*6,0,-4,2.5,1.1,2,accent);B(side*6,1.1,-4,1.9,1.2,.15,'#25455d');sign(side<0?'ՄԵՏՐՈ':'ՔԱՂԱՔԱՅԻՆ ՏՐԱՆՍՊՈՐՏ',side*6,1.75,-3.89,1.7,.9);B(side*6,0,4,3,.48,1.1,'#587d93')}
+  sign('ԵՐԹՈՒՂԻՆԵՐ · ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',0,1.1,-10.6,12,.8);
+ }else if(i===5){
+  for(let side of [-1,1])for(let z of [-5,2]){B(side*5.7,0,z,3,.85,2,accent);B(side*5.7,.85,z,3.2,.12,2.2,'#e3dbcc');chair(side*5.7,z+1.65)}
+  sign('ՏԵՂԱԿԱՆ ԵՎ ՄԻՋԱԶԳԱՅԻՆ ԿԱՄԱՎՈՐՈՒԹՅՈՒՆ',0,1.1,-10.65,13,.75);
+ }else if(i===6){
+  sign('YO · ՊԱՇՏՈՆԱԿԱՆ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐ',0,1.5,-10.65,13,1.2);
+  for(let side of [-1,1])for(let z of [-5,0,5])sign('ՏԵՂԵԿԱՏՎԱԿԱՆ ՎԱՀԱՆԱԿ',side*8.45,2,z,3.5,1.8,-side*Math.PI/2);
+  for(let z of [-2,2])for(let side of [-1,1])B(side*5.5,0,z,2.8,.48,.8,'#795e91');
+ }
  B(0,0,10.7,2.8,3,.15,'#32657a');const l=new THREE.HemisphereLight('#ffffff','#e0e9ec',1.2);g.add(l);return g;
 }
 function buildYouthInterior(){
