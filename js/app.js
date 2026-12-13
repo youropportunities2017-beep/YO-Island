@@ -140,7 +140,7 @@ function recentOpportunities(){return allOpportunities().slice().sort((a,b)=>Str
 function noticeItems(){return (settings.notices||[]).filter(v=>!v.district||!isClosed(v.district))}
 function youthUpdateItems(){return [...noticeItems().map(v=>({...v,updateKind:'Հայտարարություն'})),...recentOpportunities().map(v=>({...v,updateKind:'Հնարավորություն'}))]}
 function topicCount(i){return allOpportunities().filter(v=>(v.category||'other')===opportunityTopics[i]||(i===5&&v.category==='volunteer')).length}
-function feedStatus(){let s=window.YOFeed?.status;return '<p><small>YO տեղեկատվական կայք · '+({live:'Թարմացված',cached:'Պահպանված տվյալներ',offline:'Աղբյուրը հասանելի չէ',loading:'Բեռնվում է'}[s]||'Բեռնվում է')+'</small> <button id="refreshFeed">Թարմացնել</button></p>'}
+function feedStatus(){let s=window.YOFeed?.status;return '<p><small>YO տեղեկատվական կայք · '+({live:'Թարմացված',cached:'Պահպանված տվյալներ',offline:'Աղբյուրը հասանելի չէ',loading:'Բեռնվում է'}[s]||'Բեռնվում է')+' · '+(window.YOFeed?.items.length||0)+' հրապարակում'+(window.YOFeed?.error?' · '+escapeHTML(window.YOFeed.error):'')+'</small> <button id="refreshFeed">Թարմացնել</button></p>'}
 window.addEventListener('yo-feed-update',()=>{if(activePanel.startsWith('topic:')||['youthroom:2','youthroom:5','directory','search','youthdeadlines','youthguide','youthhot','youthlatest','youthupdates'].includes(activePanel))renderPanel()});
 const opportunityTopics=['scholarship','youth','training','competition','grant','other'];
 const topicNames=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];
