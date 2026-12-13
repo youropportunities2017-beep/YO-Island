@@ -1,1 +1,12 @@
-{"name":"yo-island-preview","compatibility_date":"2026-12-13","assets":{"directory":"./dist"}}
+{
+  "name": "yo-island-preview",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "main": "worker.js"
+}
