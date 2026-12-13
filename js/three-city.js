@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
 let latestScreens=[],latestLabels=[];
-let boothBrandMeshes=[],boothLogoMeshes=[],boothLogoKeys=[];let boothScreens=[],boothLabels=[],boothStatus=[],topicScreens=[],topicLabels=[];
+let boothPosterScreens=[],boothPosterLabels=[];let boothBrandMeshes=[],boothLogoMeshes=[],boothLogoKeys=[];let boothScreens=[],boothLabels=[],boothStatus=[],topicScreens=[],topicLabels=[];
 let lobbyDoors=[],lobbyScreen=null,lobbyMessage='';
 let rainLines=null, youthInterior=null, youthRooms=new Map();
 let precipitation=null, weatherGeometry=null, avatar=null;
@@ -187,16 +187,28 @@ function buildYouthRoom(i){
  if(i===1){
   for(let side of [-1,1])for(let j=0;j<3;j++){
    const z=-6+j*5,n=j+(side>0?3:0),action='booth:'+(n+1);
-   B(side*6.5,0,z,4,.08,4.2,'#d1e5e3');
-   boothBrandMeshes[n]=B(side*6.7,.08,z,2.5,1,1.8,'#397f78');boothBrandMeshes[n].userData.action=action;const logo=mesh(new THREE.PlaneGeometry(.65,.65),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true}),side*5.43,.63,z+.7,g);logo.rotation.y=-side*Math.PI/2;logo.visible=false;logo.userData.action=action;boothLogoMeshes[n]=logo;
-   B(side*6.7,1.08,z,2.7,.12,1.95,'#eff6f3').userData.action=action;
-   B(side*8.15,.08,z,.18,3.1,4.2,'#d9ece6');
-   for(const edge of [-1,1]){B(side*7,.08,z+edge*2,.2,3.1,.18,'#397f78');B(side*5.1,.08,z+edge*2,.18,3.1,.18,'#397f78')}
-   B(side*6.6,3.18,z,3.3,.16,4.2,'#28645e');
-   const lamp=mesh(cube,new THREE.MeshBasicMaterial({color:'#dbfff2'}),side*6.5,3.15,z,g);lamp.scale.set(2.8,.06,3.6);
-   boothScreens[n]=sign('ՏԱՂԱՎԱՐ '+(n+1),side*8,2.65,z,3.7,.65,-side*Math.PI/2);g.children[g.children.length-1].userData.action=action;
-   boothStatus[n]=B(side*5.05,3.37,z,.16,.18,3.4,'#b5c4c5');boothStatus[n].userData.action=action;
-   sign('ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',side*5.36,.63,z,1.65,.38,-side*Math.PI/2);g.children[g.children.length-1].userData.action=action;
+   // Open-front exhibition stand: backwall, side counter, consultation area.
+   B(side*6.55,0,z,4.2,.07,4.3,'#c8dedb');
+   B(side*8.35,.07,z,.16,3.15,4.2,'#e9f1ef');
+   B(side*8.22,.1,z,.14,.15,4.2,'#397f78');
+   boothBrandMeshes[n]=B(side*6.7,.07,z-1.25,2.5,.96,1.05,'#397f78');boothBrandMeshes[n].userData.action=action;
+   B(side*6.7,1.03,z-1.25,2.65,.12,1.2,'#f8faf9').userData.action=action;
+   const logo=mesh(new THREE.PlaneGeometry(.68,.68),new THREE.MeshBasicMaterial({color:'#ffffff',transparent:true}),side*8.24,2.0,z-1.45,g);logo.rotation.y=-side*Math.PI/2;logo.visible=false;logo.userData.action=action;boothLogoMeshes[n]=logo;
+   for(const edge of [-1,1]){B(side*8.05,.07,z+edge*2.08,.18,3.12,.18,'#397f78');B(side*4.65,.07,z+edge*2.08,.18,3.12,.18,'#397f78')}
+   B(side*6.35,3.19,z,3.6,.17,4.35,'#28645e');
+   const lamp=mesh(cube,new THREE.MeshBasicMaterial({color:'#e6fff7'}),side*6.35,3.15,z,g);lamp.scale.set(3.25,.06,3.9);
+   boothScreens[n]=sign('ՏԱՂԱՎԱՐ '+(n+1),side*4.54,2.91,z,3.8,.48,-side*Math.PI/2);g.children[g.children.length-1].userData.action=action;
+   boothPosterScreens[n]=sign('Կազմակերպության ներկայացում',side*8.18,1.95,z+.45,2.65,1.32,-side*Math.PI/2);g.children[g.children.length-1].userData.action=action;
+   boothStatus[n]=B(side*4.54,3.38,z,.16,.15,3.8,'#b5c4c5');boothStatus[n].userData.action=action;
+   // Brochure rack with individually visible leaflets.
+   B(side*7.75,.07,z-1.83,.34,1.25,.58,'#476f71').userData.action=action;
+   for(let k=0;k<3;k++){B(side*7.51,.48+k*.27,z-1.83,.25,.055,.6,'#e4ece9');B(side*7.39,.54+k*.27,z-1.83,.06,.19,.45,k%2?'#a6c9db':'#c6ddc5').userData.action=action}
+   // Small discussion table, stools and information terminal.
+   cylinder(side*6.9,.07,z+1.15,.12,.72,'#738c8b',g);cylinder(side*6.9,.79,z+1.15,.58,.09,'#eff6f3',g).userData.action=action;
+   for(const dx of [-.78,.78]){cylinder(side*(6.9+dx),.07,z+1.15,.25,.4,'#457c75',g)}
+   B(side*5.65,1.15,z-1.25,.58,.42,.13,'#253c47').userData.action=action;
+   sign('ՄԱՆՐԱՄԱՍՆԵՐ',side*5.31,.65,z-1.25,.9,.33,-side*Math.PI/2);g.children[g.children.length-1].userData.action=action;
+
   }
   for(let side of [-1,1]){B(side*4.4,4.3,0,.12,.08,19,'#9dd9cf');B(side*3.2,.02,0,.055,.025,19,'#94c4bb')}
   sign('ԳՈՐԾԸՆԿԵՐ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ',0,1.1,-10.65,12,.7);
@@ -316,7 +328,7 @@ let cloudy=['cloud','rain','snow','fog','freezing','thunder'].includes(data.weat
 atmosphere(data);
 if(data.inside){
  if(!youthInterior)buildYouthInterior();
- world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;if(data.room===1)for(let i=0;i<6;i++){let label=data.boothNames?.[i]||'ՏԱՂԱՎԱՐ '+(i+1);if(boothScreens[i]&&boothLabels[i]!==label){boothScreens[i](label);boothLabels[i]=label}if(boothStatus[i])boothStatus[i].material=mat(data.boothOccupied?.[i]?'#68c998':'#aebfc2');const brand=data.boothBrand?.[i]||{};if(boothBrandMeshes[i])boothBrandMeshes[i].material=mat(/^#[0-9a-f]{6}$/i.test(brand.color||'')?brand.color:'#397f78');const logo=boothLogoMeshes[i],url=typeof brand.logo==='string'&&brand.logo.startsWith('https://')?brand.logo:'';if(logo&&boothLogoKeys[i]!==url){boothLogoKeys[i]=url;logo.visible=false;if(logo.material.map){logo.material.map.dispose();logo.material.map=null;logo.material.needsUpdate=true}if(url)new THREE.TextureLoader().load(url,tex=>{if(boothLogoKeys[i]!==url){tex.dispose();return}tex.colorSpace=THREE.SRGBColorSpace;logo.material.map=tex;logo.material.needsUpdate=true;logo.visible=true},undefined,()=>{})}}if(data.room===2){const names=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];for(let i=0;i<6;i++){const label=names[i]+' · '+(data.topicCounts?.[i]??0);if(topicScreens[i]&&topicLabels[i]!==label){topicScreens[i](label);topicLabels[i]=label}}}if(data.room===6)for(let i=0;i<6;i++){let title=data.latestTitles?.[i]||'Դեռ հրապարակում չկա';if(latestScreens[i]&&latestLabels[i]!==title){latestScreens[i](title);latestLabels[i]=title}}precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
+ world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;if(data.room===1)for(let i=0;i<6;i++){let label=data.boothNames?.[i]||'ՏԱՂԱՎԱՐ '+(i+1);if(boothScreens[i]&&boothLabels[i]!==label){boothScreens[i](label);boothLabels[i]=label}if(boothStatus[i])boothStatus[i].material=mat(data.boothOccupied?.[i]?'#68c998':'#aebfc2');const brand=data.boothBrand?.[i]||{};const poster=data.boothOccupied?.[i]?(brand.focus||label):'Ազատ տաղավար';if(boothPosterScreens[i]&&boothPosterLabels[i]!==poster){boothPosterScreens[i](poster);boothPosterLabels[i]=poster}if(boothBrandMeshes[i])boothBrandMeshes[i].material=mat(/^#[0-9a-f]{6}$/i.test(brand.color||'')?brand.color:'#397f78');const logo=boothLogoMeshes[i],url=typeof brand.logo==='string'&&brand.logo.startsWith('https://')?brand.logo:'';if(logo&&boothLogoKeys[i]!==url){boothLogoKeys[i]=url;logo.visible=false;if(logo.material.map){logo.material.map.dispose();logo.material.map=null;logo.material.needsUpdate=true}if(url)new THREE.TextureLoader().load(url,tex=>{if(boothLogoKeys[i]!==url){tex.dispose();return}tex.colorSpace=THREE.SRGBColorSpace;logo.material.map=tex;logo.material.needsUpdate=true;logo.visible=true},undefined,()=>{})}}if(data.room===2){const names=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];for(let i=0;i<6;i++){const label=names[i]+' · '+(data.topicCounts?.[i]??0);if(topicScreens[i]&&topicLabels[i]!==label){topicScreens[i](label);topicLabels[i]=label}}}if(data.room===6)for(let i=0;i<6;i++){let title=data.latestTitles?.[i]||'Դեռ հրապարակում չկա';if(latestScreens[i]&&latestLabels[i]!==title){latestScreens[i](title);latestLabels[i]=title}}precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
  scene.background=new THREE.Color('#e4ebed');scene.fog=null;ambient.intensity=2.5;sun.intensity=.7;
  const interior=data.room?youthRooms.get(data.room):youthInterior, overhead=data.cameraView==='aerial';
  const limitX=data.room?8.8:11.8,limitZ=data.room?10.8:13.8;
