@@ -191,18 +191,27 @@ function buildYouthInterior(){
  youthInterior=new THREE.Group();scene.add(youthInterior);const g=youthInterior;
  const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g);
  B(0,-.25,0,24,.25,28,'#d5dfe0');B(0,5.8,0,24,.2,28,'#e4ebeb');
- B(-12,0,0,.25,6,28,'#d8e4e4');B(12,0,0,.25,6,28,'#d8e4e4');B(0,0,-14,24,6,.25,'#e2e9e8');B(0,0,14,24,6,.25,'#b2cfda');
+ B(-12,0,0,.25,6,28,'#d8e4e4');B(12,0,0,.25,6,28,'#d8e4e4');B(0,0,-14,24,6,.25,'#e2e9e8');B(0,0,14,24,.45,.25,'#b2cfda');B(0,5.2,14,24,.8,.25,'#d1e3e8');
+ const glazing=new THREE.MeshStandardMaterial({color:'#87b5cc',transparent:true,opacity:.38,metalness:.15,roughness:.2,depthWrite:false});
+ for(let j=-5;j<=5;j++){if(j===0)continue;let pane=mesh(cube,glazing,j*2,.45+2.375,13.95,g);pane.scale.set(1.85,4.75,.12);B(j*2-1,.45,13.8,.12,4.75,.18,'#335e75')}
+ B(0,0,13.85,2.1,4.5,.16,'#416f86');
  for(let j=-5;j<=5;j++)B(j*2,0,0,.025,.015,28,'#aebdc0');
  for(let j=-6;j<=6;j++)B(0,.015,j*2,24,.015,.025,'#aebdc0');
  for(let z of [-10,-5,0,5,10]){B(-10.8,0,z,.45,5.8,.5,'#346b84');B(10.8,0,z,.45,5.8,.5,'#346b84');B(0,5.65,z,8,.1,.25,'#f7ffff')}
- B(0,0,-8,5,1.1,1.4,'#195575');B(0,1.1,-8,5.3,.12,1.6,'#c4d9df');
+ B(0,0,-8,5,1.1,1.4,'#195575');B(0,.22,-7.27,4.65,.72,.08,'#e5e8df');B(0,.12,-7.2,4.7,.065,.06,'#77d1e7');for(let i=-4;i<=4;i++)B(i*.48,.24,-7.18,.055,.67,.05,'#b4c9cb');B(0,1.1,-8,5.3,.12,1.6,'#c4d9df');
  B(0,1.22,-8,.85,.55,.12,'#263e4f');B(0,.015,8,4,.035,5,'#305f7d');
  const old=world;world=g;
  signSurface('YO • ԸՆԴՈՒՆԱՐԱՆ',0,3.7,-13.8,9,1.4);
+ const logoTexture=new THREE.TextureLoader().load('assets/yo-logo.webp');logoTexture.colorSpace=THREE.SRGBColorSpace;mesh(new THREE.PlaneGeometry(1.45,1.45),new THREE.MeshBasicMaterial({map:logoTexture,transparent:true}),0,2.05,-13.65,g);
+ for(let side of [-1,1]){B(side*10.9,.3,0,.12,.15,25,'#325d74');B(side*10.9,4.9,0,.12,.1,25,'#8fc8d8')}
+ for(let z of [-10,-4,2,8]){B(0,5.55,z,7,.18,1,'#264e63');const light=new THREE.MeshBasicMaterial({color:'#e2faff'});let strip=mesh(cube,light,0,5.52,z,g);strip.scale.set(6.6,.05,.45)}
+
  B(8,0,-13.45,3.2,3.5,.35,'#829ca9');B(7.25,.15,-13.2,1.43,3,.15,'#bcd0d8');B(8.75,.15,-13.2,1.43,3,.15,'#bcd0d8');B(9.85,1.1,-13.1,.25,.8,.12,'#295b78');
  signSurface('ՎԵՐԵԼԱԿ · 1',8,3.95,-13.1,3.3,.65);
  B(-8,0,-13.35,3.8,2.8,.18,'#aac5cc');signSurface('ՀԱՏԱԿԱԳԻԾ',-8,3.2,-13.1,3.8,.7);
- B(0,0,-9.35,.62,1.42,.36,'#244c6c');sphere(0,1.68,-9.35,.25,'#c4a38c',g);sphere(0,1.85,-9.37,.24,'#394854',g);
+ for(let side of [-1,1]){B(side*.15,0,-9.35,.23,.86,.25,'#283744');B(side*.15,0,-9.23,.24,.12,.43,'#1d2931');let arm=mesh(new THREE.CapsuleGeometry(.10,.47,4,8),mat('#244c6c'),side*.39,1.12,-9.35,g);arm.rotation.z=side*.12;sphere(side*.43,.8,-9.35,.095,'#c4a38c',g)}
+ let torso=mesh(new THREE.CapsuleGeometry(.29,.43,5,12),mat('#244c6c'),0,1.24,-9.35,g);B(0,1.33,-9.065,.16,.3,.035,'#e2e8eb');B(0,1.43,-9.04,.06,.23,.025,'#3c829e');
+ cylinder(0,1.5,-9.35,.11,.16,'#c4a38c',g);let head=sphere(0,1.82,-9.35,.23,'#c4a38c',g);head.scale.set(.9,1.12,.9);let hair=sphere(0,1.94,-9.38,.218,'#394854',g);hair.scale.set(1,.55,1);for(let side of [-1,1])sphere(side*.075,1.84,-9.15,.025,'#283744',g);
  signSurface('ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',0,2.55,-9.1,3.5,.6);
 
  signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);
@@ -211,7 +220,7 @@ function buildYouthInterior(){
  lobbyScreen=signSurface('Բարի գալուստ YO',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
  const rooms=['Տաղավարներ','Հնարավորություններ','Քարտեզ','Շարժունություն','Կամավորություն','Հայտարարություններ'];
  for(let i=0;i<6;i++){let side=i<3?-1:1,z=7-(i%3)*7,x=side*11.8;
- B(x,0,z,.2,3.1,2.6,'#235674');const a=B(x-side*.2,0,z-.53,.14,2.8,1.03,'#88bccb'),b=B(x-side*.2,0,z+.53,.14,2.8,1.03,'#88bccb');const indicator=B(x-side*.35,3.15,z,.16,.16,1.5,'#62bc83');lobbyDoors.push({a,b,indicator,x,z,i:i+1});
+ B(x,0,z-1.25,.26,3.15,.2,'#235674');B(x,0,z+1.25,.26,3.15,.2,'#235674');B(x,3,z,.26,.16,2.7,'#235674');B(x+side*.06,.02,z,.08,2.98,2.25,'#173746');const a=B(x-side*.2,0,z-.53,.14,2.8,1.03,'#88bccb'),b=B(x-side*.2,0,z+.53,.14,2.8,1.03,'#88bccb');const indicator=B(x-side*.35,3.15,z,.16,.16,1.5,'#62bc83');lobbyDoors.push({a,b,indicator,x,z,i:i+1});
  signSurface(rooms[i],x-side*.24,3.65,z,3.8,.75);g.children[g.children.length-1].rotation.y=-side*Math.PI/2;
  }
  for(let side of [-1,1]){B(side*6,.4,10,3,.45,1.1,'#477d92');B(side*6,.85,10.45,3,.65,.2,'#477d92');B(side*6,0,10,3,.4,.9,'#b0bdc1');cylinder(side*9,0,-11,.55,.7,'#a7b7b3',g);sphere(side*9,1.3,-11,.7,'#61935d',g)}
