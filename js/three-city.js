@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
+let harborFlame=null, harborGlow=null, waterTime={value:0};
 let parkFountain=null, towerClock=null, towerScreen=null, towerScreenText='', nightLights=[];
 const materials=new Map(), cube=new THREE.BoxGeometry(1,1,1);
 function mat(color,metal=0,rough=.8){let k=[color,metal,rough].join();if(!materials.has(k))materials.set(k,new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough}));return materials.get(k)}
@@ -98,7 +99,32 @@ function expoCenter(b){
  signSurface('YO EXPO',x,6.1,f+.25,w*.5,1.8);
  for(let side of [-1,1])box(x+side*w*.39,.4,z,1.1,8,d,'#b9d3d5');
 }
-function building(b){if(b.kind==='tower'){youthTower(b);return}if(b.kind==='admin'){administrativeCenter(b);return}if(b.kind==='expo'){expoCenter(b);return}let {x,z,w,d,h,id,kind}=b;const classical=['heritage','education'].includes(id), glass=['center','business','media','innovation'].includes(id), korean=kind==='korean';let c=classical?'#d1b99a':glass?'#477f9b':b.color;
+function stoneLighthouse(b){
+ const {x,z,w,d,h}=b;
+ cylinder(x,0,z,5.2,.7,'#b5aa94');
+ mesh(new THREE.CylinderGeometry(2.4,4.3,h,24),mat('#b5a48a'),x,h/2+.7,z);
+ for(let y=2;y<h;y+=2.1){let rad=4.3-(y/h)*1.9;let ring=mesh(new THREE.TorusGeometry(rad,.075,5,32),mat('#91836e'),x,y,z);ring.rotation.x=Math.PI/2}
+ cylinder(x,h+.7,z,3,.55,'#d3c3a7');
+ for(let j=0;j<8;j++){let a=j*Math.PI/4;cylinder(x+2.55*Math.cos(a),h+1.25,z+2.55*Math.sin(a),.13,2.8,'#655748')}
+ mesh(new THREE.ConeGeometry(3.1,1.8,24),mat('#77614c'),x,h+4.7,z);
+ harborFlame=mesh(new THREE.SphereGeometry(.7,12,10),new THREE.MeshBasicMaterial({color:'#ffb64c'}),x,h+2.6,z);
+ harborGlow=new THREE.PointLight('#ff9e40',0,16,2);harborGlow.position.copy(harborFlame.position);world.add(harborGlow);
+ signSurface('YO LIGHTHOUSE',x,1.8,z+4.35,4,.9,'#675943');
+}
+function harborDetails(){
+ const shore='#d5c6a6',wood='#9d7853';
+ // Curved shore walk follows the island edge, rather than intersecting the residential district.
+ for(let i=0;i<26;i++){let a=1.32+i*.018,b=a+.018;let p=[181*.92*Math.cos(a),193*.92*Math.sin(a)],q=[181*.92*Math.cos(b),193*.92*Math.sin(b)];let dx=q[0]-p[0],dz=q[1]-p[1];let o=box((p[0]+q[0])/2,.04,(p[1]+q[1])/2,4,.18,Math.hypot(dx,dz)+.3,shore);o.rotation.y=Math.atan2(dx,dz)}
+ box(-12,-.05,190,7,.7,25,wood);
+ box(-12,-.05,200,24,.7,5,wood);
+ for(let z=181;z<=202;z+=4)for(let x of [-15,-9])cylinder(x,-.5,z,.18,1.8,'#65503d');
+ for(let x of [-29,-20,0,9]){cylinder(x,0,174,.12,3.6,'#415765');facadeGlow(x,3.5,174,.42,.25,.42,'#ffe2a5')}
+ for(let x of [-30,7]){box(x,.35,170,3,.3,.9,wood);box(x-1,0,170,.3,.4,.7,'#5a6465');box(x+1,0,170,.3,.4,.7,'#5a6465')}
+ function boat(x,z,col){let hull=mesh(new THREE.CylinderGeometry(1,1,1,6),mat(col),x,.2,z);hull.scale.set(2,1,4.2);box(x,.65,z,2.7,.35,5,'#e4dfd3');box(x,1,z-1,1.8,1.25,2.2,'#e8edf0');box(x,1.4,z+.18,1.5,.55,.1,'#42798c')}
+ boat(-23,206,'#315e80');boat(0,207,'#477b69');
+ signSurface('YO HARBOUR',-12,2.5,177,7,1.5);
+}
+function building(b){if(b.kind==='lighthouse'){stoneLighthouse(b);return}if(b.kind==='tower'){youthTower(b);return}if(b.kind==='admin'){administrativeCenter(b);return}if(b.kind==='expo'){expoCenter(b);return}let {x,z,w,d,h,id,kind}=b;const classical=['heritage','education'].includes(id), glass=['center','business','media','innovation'].includes(id), korean=kind==='korean';let c=classical?'#d1b99a':glass?'#477f9b':b.color;
 box(x,0,z,w+.8,.5,d+.8,'#c5c8bc');box(x,.5,z,w,h-.5,d,c,world,glass?.35:0);
 for(let y=3;y<h-1;y+=4){for(let j=0;j<4;j++){let xx=x-w*.36+j*w*.24;for(let sign of [-1,1])box(xx,y,z+sign*(d/2+.025),w*.16,2.2,.10,glass?'#9bd1df':'#314d60',world,.3)}for(let j=0;j<3;j++)for(let sign of [-1,1])box(x+sign*(w/2+.025),y,z-d*.3+j*d*.3,.10,2,d*.18,'#7fa9b8',world,.3)}
 if(glass){for(let j=0;j<5;j++)box(x-w*.45+j*w*.225,.5,z+d/2+.13,.20,h-.5,.25,'#c4d9df');box(x,h,z,w+.45,.35,d+.45,'#b9cfd6')}
@@ -117,7 +143,7 @@ function parkDetails(){
  cylinder(-23,.2,32,3.3,.35,stone);cylinder(-23,.55,32,.55,5.2,'#806244');sphere(-23,6.8,32,3.4,'#578f58');sphere(-24.8,5.9,32,2.4,'#73a964');sphere(-21.1,6.2,32,2.3,'#719b58');
  for(let j=0;j<12;j++){let a=j*Math.PI/6,x=29*Math.cos(a),z=29*Math.sin(a);cylinder(x,.2,z,.11,4,'#344d5c');box(x,4.2,z,.7,.18,.7,'#e9dfbc');sphere(x,4.1,z,.22,'#fff1c3')}
 }
-function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];
+function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];harborFlame=null;harborGlow=null;
 let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;
 for(let [a,b,w] of data.roads)road(a,b,w);
 cylinder(0,.04,0,27,.13,'#e5dfcf');parkDetails();
@@ -141,15 +167,16 @@ parkFountain={jets,glow,lamps};
 for(let x of [-14,14]){cylinder(x,.18,18,5,.35,'#c6c8bb');cylinder(x,.54,18,4.5,.04,'#65bbd1');cylinder(x,.58,18,.18,2,'#b1e8f1')}
 for(let x of [-21,21])for(let z of [12,25]){box(x,.4,z,3,.25,1,'#98754e');box(x-1,0,z,.3,.45,.7,'#546566');box(x+1,0,z,.3,.45,.7,'#546566')}
 for(let x of [-9,9]){cylinder(x,0,12,.08,8,'#d9e0e5');for(let j=0;j<3;j++)box(x+1.2,7.4-j*.48,12,2.4,.48,.09,x<0?['#d94a45','#235bb0','#e9a445'][j]:['#083477','#ffffff','#609c65'][j])}
-for(let b of data.buildings)building(b);
+harborDetails();for(let b of data.buildings)building(b);
 for(let [x,z] of data.trees){cylinder(x,0,z,.35,3,'#806244');sphere(x,4,z,2.3,'#4c8054');sphere(x+.8,5,z-.3,1.5,'#61985c')}
 for(let d of data.districts){if(data.closed.includes(d[0]))continue;box(d[4]-7,0,d[5]+19,4,2.5,3,'#28667f');box(d[4]-7,2.5,d[5]+19,4.5,.3,3.5,'#d1e6df')}
 }
-window.YOThree={render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);sea=mesh(new THREE.PlaneGeometry(1600,1600),mat('#397c9e',.25,.3),0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
+window.YOThree={render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
 let sig=JSON.stringify([data.buildings,data.roads,data.closed]);if(sig!==signature){rebuild(data);signature=sig}
 let w=data.canvas.clientWidth,h=data.canvas.clientHeight;if(!w||!h)return false;if(renderer.domElement.clientWidth!==w||renderer.domElement.width!==Math.round(w*renderer.getPixelRatio()))renderer.setSize(w,h,false);else if(renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
 view.aspect=w/h;view.updateProjectionMatrix();let p=data.camera;view.position.set(p.x,2.8,p.z);view.lookAt(p.x+Math.sin(p.yaw)*30,3.1,p.z-Math.cos(p.yaw)*30);
 scene.background=new THREE.Color(data.day?'#b9ddec':'#162b46');scene.fog=new THREE.FogExp2(data.day?'#b9ddec':'#162b46',data.fog?.017:.003);ambient.intensity=data.day?2:.65;sun.intensity=data.day?2.2:.25;
+waterTime.value=data.t*.001;if(harborFlame){harborFlame.visible=!data.day;harborFlame.scale.set(.8,1.1+.09*Math.sin(data.t*.003),.8);harborGlow.intensity=data.day?0:18}
 if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attributes.position;let time=data.t*.001;let hue=(time/24)%1;let color=new THREE.Color().setHSL(hue,.75,.62);if(data.mourning)color.set('#e3edf5');jets.material.color.copy(data.day?new THREE.Color('#a9e7fa'):color);glow.color.copy(color);glow.intensity=data.day?0:28;for(let lamp of lamps){lamp.material.emissive.copy(color);lamp.material.emissiveIntensity=data.day?.15:2}let k=0;for(let j=0;j<13;j++){let a=j*Math.PI/6;for(let n=0;n<24;n++){let u=(n/24+time*.38)%1;let r=j===12?.08:3.5*(1-u);p.setXYZ(k++,Math.cos(a)*r,(j===12?5:3.2)*4*u*(1-u),Math.sin(a)*r)}}p.needsUpdate=true}
 if(towerClock){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Yerevan',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);towerClock.hour.rotation.z=-(parts[0]%12+parts[1]/60)*Math.PI/6;towerClock.minute.rotation.z=-parts[1]*Math.PI/30}
 if(towerScreen){let next=data.notice||'Բարի գալուստ YO Island';if(next!==towerScreenText){towerScreen(next);towerScreenText=next}}
