@@ -67,7 +67,7 @@ function parkDetails(){
  // Curved garden promenade, planted islands, and the Tree of Future.
  for(let j=0;j<48;j++){let a=j*Math.PI/24,b=(j+1)*Math.PI/24;let p=[26*Math.cos(a),26*Math.sin(a)],q=[26*Math.cos(b),26*Math.sin(b)];let dx=q[0]-p[0],dz=q[1]-p[1];let o=box((p[0]+q[0])/2,.19,(p[1]+q[1])/2,2.6,.09,Math.hypot(dx,dz)+.12,stone);o.rotation.y=Math.atan2(dx,dz)}
  for(let x of [-20,20])for(let z of [-6,29]){cylinder(x,.19,z,3.1,.2,stone);cylinder(x,.39,z,2.8,.14,green);for(let j=0;j<7;j++){let a=j*Math.PI*2/7;sphere(x+2*Math.cos(a),.8,z+2*Math.sin(a),.5,['#d9a8b5','#f1d28c','#ece9d9'][j%3])}}
- cylinder(0,.2,32,3.3,.35,stone);cylinder(0,.55,32,.55,5.2,'#806244');sphere(0,6.8,32,3.4,'#578f58');sphere(-1.8,5.9,32,2.4,'#73a964');sphere(1.9,6.2,32,2.3,'#719b58');
+ cylinder(-23,.2,32,3.3,.35,stone);cylinder(-23,.55,32,.55,5.2,'#806244');sphere(-23,6.8,32,3.4,'#578f58');sphere(-24.8,5.9,32,2.4,'#73a964');sphere(-21.1,6.2,32,2.3,'#719b58');
  for(let j=0;j<12;j++){let a=j*Math.PI/6,x=29*Math.cos(a),z=29*Math.sin(a);cylinder(x,.2,z,.11,4,'#344d5c');box(x,4.2,z,.7,.18,.7,'#e9dfbc');sphere(x,4.1,z,.22,'#fff1c3')}
 }
 function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];
