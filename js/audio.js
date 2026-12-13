@@ -1,0 +1,10 @@
+/* Original quiet synthesized ambient motif. Opt-in only. */
+(()=>{let ctx,bus,timer,enabled=false,indoor=false,allowed=true,volume=.18,step=0;
+function tone(freq,duration=.7,level=.05,delay=0){if(!ctx||!bus||!enabled||!allowed)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(bus);o.start(t);o.stop(t+duration+.03)}
+function tick(){if(!indoor||!enabled||!allowed||document.hidden)return;const chords=[[130.81,196,261.63],[146.83,220,293.66],[164.81,246.94,329.63],[130.81,196,293.66]];const chord=chords[step++%chords.length];chord.forEach((f,i)=>tone(f,2.4,.035,i*.22))}
+async function toggle(){if(enabled){enabled=false;clearInterval(timer);if(bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.04);return false}try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!ctx){ctx=new AC();bus=ctx.createGain();bus.connect(ctx.destination)}await ctx.resume();enabled=true;bus.gain.setTargetAtTime(allowed?volume:0,ctx.currentTime,.04);tick();timer=setInterval(tick,3000);return true}catch{return false}}
+function configure(a,v){allowed=a;volume=Math.max(0,Math.min(.35,Number(v)||0));if(bus)bus.gain.setTargetAtTime(enabled&&allowed?volume:0,ctx.currentTime,.04)}
+function room(v){indoor=v;if(!v&&bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.05);else if(bus)bus.gain.setTargetAtTime(enabled&&allowed?volume:0,ctx.currentTime,.05)}
+function chime(kind){if(!indoor||!enabled||!allowed)return;tone(kind==='lift'?523.25:392,.22,.09);tone(kind==='lift'?659.25:523.25,.25,.07,.1)}
+window.YOAudio={toggle,configure,room,chime,get enabled(){return enabled}};
+})();
