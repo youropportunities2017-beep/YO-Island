@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
+let boothScreens=[],boothLabels=[];
 let lobbyDoors=[],lobbyScreen=null,lobbyMessage='';
 let rainLines=null, youthInterior=null, youthRooms=new Map();
 let precipitation=null, weatherGeometry=null, avatar=null;
@@ -180,10 +181,10 @@ function buildYouthRoom(i){
  for(let z of [-7,0,7])B(0,4.38,z,9,.08,.25,'#ffffff');
  B(0,.015,6,4,.025,7,accent);
  const old=world;world=g;signSurface(titles[i],0,3.65,-10.8,14,1,'#153950');signSurface('ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ · ՍԵՂՄԵՔ ՄՈՒՏՔ',0,2.4,-10.7,10,.8);world=old;
- const sign=(label,x,y,z,w,h,rot=0)=>{const prev=world;world=g;signSurface(label,x,y,z,w,h,accent);g.children[g.children.length-1].rotation.y=rot;world=prev};
+ const sign=(label,x,y,z,w,h,rot=0)=>{const prev=world;world=g;const draw=signSurface(label,x,y,z,w,h,accent);g.children[g.children.length-1].rotation.y=rot;world=prev;return draw};
  const chair=(x,z)=>{B(x,0,z,.65,.45,.65,'#344b5d');B(x,.45,z+.28,.65,.6,.12,'#7396a4')};
  if(i===1){
-  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-6+j*5;B(side*6.5,0,z,3,1.1,2,accent);B(side*7.9,1.1,z,.2,2,3.8,'#d9ece6');B(side*6.5,3.15,z,3.2,.14,3.4,'#397f78');sign('ՏԱՂԱՎԱՐ '+(j+1+(side>0?3:0)),side*7.75,2.65,z,3,.65,-side*Math.PI/2);chair(side*5.5,z+1.5)}
+  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-6+j*5;B(side*6.5,0,z,3,1.1,2,accent);B(side*7.9,1.1,z,.2,2,3.8,'#d9ece6');B(side*6.5,3.15,z,3.2,.14,3.4,'#397f78');boothScreens[j+(side>0?3:0)]=sign('ՏԱՂԱՎԱՐ '+(j+1+(side>0?3:0)),side*7.75,2.65,z,3,.65,-side*Math.PI/2);chair(side*5.5,z+1.5)}
   sign('ԳՈՐԾԸՆԿԵՐ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ',0,1.1,-10.65,12,.7);
  }else if(i===2){
   const topics=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];
@@ -287,7 +288,7 @@ let cloudy=['cloud','rain','snow','fog','freezing','thunder'].includes(data.weat
 atmosphere(data);
 if(data.inside){
  if(!youthInterior)buildYouthInterior();
- world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
+ world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;if(data.room===1)for(let i=0;i<6;i++){let label=data.boothNames?.[i]||'ՏԱՂԱՎԱՐ '+(i+1);if(boothScreens[i]&&boothLabels[i]!==label){boothScreens[i](label);boothLabels[i]=label}}precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
  scene.background=new THREE.Color('#e4ebed');scene.fog=null;ambient.intensity=2.5;sun.intensity=.7;
  view.position.set(data.camera.x,1.7,data.camera.z);view.lookAt(data.camera.x+Math.sin(data.camera.yaw)*10,1.7,data.camera.z-Math.cos(data.camera.yaw)*10);
 }else{world.visible=true;sea.visible=true;if(youthInterior)youthInterior.visible=false;for(const g of youthRooms.values())g.visible=false}
