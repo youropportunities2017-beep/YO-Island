@@ -61,8 +61,43 @@ if(b.kind==='classic'||b.kind==='korean'){let x=b.x,z=b.z,h=b.h;poly([[x-b.w/2,h
 if(b.kind==='tower'){box(b.x,b.h,b.z,2,6,2,'#d4af37');box(b.x,56,b.z,3.8,3.8,3.8,settings.mourning?'#252d39':({blue:'#63d4f4',green:'#69d18a',purple:'#a584ff',gold:'#e7c05a',white:'#f4f5ff'}[settings.beacon]||'#63d4f4'));for(let i=0;i<20;i++){let a=i*Math.PI/10+t*.001;box(b.x+4.5*Math.cos(a),57,b.z+4.5*Math.sin(a),.5,.5,.5,'#bdeeff')}box(b.x,4,b.z+10.15,17,4,.4,'#163448');label3(settings.notices?.find(n=>n.title)?.title||'YO MAIN SCREEN',b.x,6,b.z+10.5,'#d5edf0',12);label3('YOUR OPPORTUNITIES',b.x,2.7,b.z+10.5,'#fff',11)}
 if(b.kind==='lighthouse'){box(b.x,b.h,b.z,3,6,3,'#997e59');box(b.x,b.h+6,b.z,2,2,2,day?'#a58c6e':'#ffb455')}
 if(b.kind==='observatory'){box(b.x,b.h,b.z,8,4,8,'#d8e2ea');box(b.x,b.h+4,b.z,3,3,3,'#8fcde5')}
+// District architectural identities: layered facade geometry.
+if(mode!=='lite'){
+ const x=b.x,z=b.z,w=b.w,d=b.d,h=b.h,front=z+d/2+.09;
+ if(b.kind==='tower'||b.kind==='admin'||['business','media','innovation'].includes(b.id)){
+  const trim=b.kind==='tower'?'#65c9df':'#a1bbc7';
+  for(let j=0;j<5;j++){let xx=x-w*.43+j*w*.215;box(xx,.4,front,.20,h-.5,.22,trim)}
+  box(x,h-.4,z,w+.7,.45,d+.7,'#b8d4dd');
+  box(x,0,z,w+2,.65,d+2,'#718d99');
+  box(x,0,front,.32+w*.25,3.5,.25,'#163f58');
+ }else if(b.id==='heritage'||b.id==='education'){
+  box(x,h-.5,z,w+1.2,.65,d+1.2,'#e1c8a2');
+  box(x,0,z,w+1.6,.6,d+1.6,'#b9a48c');
+  for(let j=0;j<5;j++)box(x-w*.42+j*w*.21,.6,front+.45,.65,Math.min(h-1,7),.65,'#e4cfad');
+  box(x,0,front+.8,w+1,.4,2,'#c7ad8c');
+ }else if(b.kind==='korean'){
+  for(let j=0;j<3;j++)box(x,h+j*.6,z,w+2-j*1.6,.5,d+2-j*1.6,'#384f55');
+  for(let j=0;j<4;j++)box(x-w*.38+j*w*.25,0,front,.5,3,.5,'#894b38');
+ }else if(b.id==='eco'){
+  box(x,h,z,w*.85,.35,d*.85,'#547d4b');
+  for(let j=0;j<3;j++)box(x-w*.28+j*w*.28,h+.35,z,1.6,.25,d*.7,'#28657b');
+ }else if(b.id==='arts'){
+  box(x,0,front,w+.7,1.1,.8,'#e1b865');
+  for(let j=0;j<4;j++)box(x-w*.36+j*w*.24,1,front,.55,h-1,.4,['#d99572','#e1bf66','#78b5bb','#b190c6'][j]);
+ }else if(b.id==='residential'){
+  for(let yy=3;yy<h-1;yy+=4)box(x,yy,front,w*.76,.35,1.2,'#c3c6bd');
+ }
+}
 label3(b.label,b.x,b.h+.8,b.z+b.d/2+1,closed?'#f8bbab':'#fff',12);
 }
+// Central plaza: fountain rims, benches, planted beds, flagpoles.
+for(const x of [-14,14]){
+ for(let j=0;j<16;j++){let a=j*Math.PI/8;box(x+5*Math.cos(a),0,18+5*Math.sin(a),1.8,.38,1.8,'#d9d4c6')}
+ box(x,0,18,.9,1.2,.9,'#b7c9cf');
+ for(let j=0;j<5;j++){let a=j*Math.PI*2/5+t*.0004;box(x+Math.cos(a)*.8,1.2+j*.12,18+Math.sin(a)*.8,.13,.6,.13,'#92d7e9')}
+}
+for(const x of [-21,21]){for(const z of [12,25]){box(x,.45,z,3,.25,1,'#936f47');box(x-1,0,z,.25,.45,.6,'#59696b');box(x+1,0,z,.25,.45,.6,'#59696b')}}
+for(const x of [-9,9]){box(x,0,12,.18,8,.18,'#d6dce1');for(let j=0;j<3;j++)box(x+1.25,7.4-j*.48,12,2.5,.48,.10,x<0?['#d94a45','#235bb0','#e9a445'][j]:['#083477','#ffffff','#609c65'][j])}
 for(const [x,z] of trees){if(mode==='lite'&&Math.round(x+z)%2)continue;box(x,0,z,.8,3,.8,'#876b45');box(x,2,z,3.3,4,3.3,kind==='snow'?'#d7e8e4':'#4e8b56')}
 for(const d of DISTRICTS){const [id,,, ,x,z,c]=d;if(isClosed(id))continue;box(x-7,0,z+19,4,2.5,2.8,'#326d87');label3('M · '+name(id),x-7,3,z+20,'#fff',11)}
 if(!isClosed('center')||!settings.cityClosed)for(const r of routeInfo().filter(r=>r.type!=='metro')){box(r.x,0,r.z,3,2.8,7,r.color);label3(r.id,r.x,3.2,r.z,'#fff',10)}
