@@ -1,10 +1,15 @@
-/* Original quiet synthesized ambient motif. Opt-in only. */
-(()=>{let ctx,bus,timer,enabled=false,indoor=false,allowed=true,volume=.18,step=0;
-function tone(freq,duration=.7,level=.05,delay=0){if(!ctx||!bus||!enabled||!allowed)return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.035);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(bus);o.start(t);o.stop(t+duration+.03)}
-function tick(){if(!indoor||!enabled||!allowed||document.hidden)return;const chords=[[130.81,196,261.63],[146.83,220,293.66],[164.81,246.94,329.63],[130.81,196,293.66]];const chord=chords[step++%chords.length];chord.forEach((f,i)=>tone(f,2.4,.035,i*.22))}
-async function toggle(){if(enabled){enabled=false;clearInterval(timer);if(bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.04);return false}try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;if(!ctx){ctx=new AC();bus=ctx.createGain();bus.connect(ctx.destination)}await ctx.resume();enabled=true;bus.gain.setTargetAtTime(allowed?volume:0,ctx.currentTime,.04);tick();timer=setInterval(tick,3000);return true}catch{return false}}
-function configure(a,v){allowed=a;volume=Math.max(0,Math.min(.35,Number(v)||0));if(bus)bus.gain.setTargetAtTime(enabled&&allowed?volume:0,ctx.currentTime,.04)}
-function room(v){indoor=v;if(!v&&bus)bus.gain.setTargetAtTime(0,ctx.currentTime,.05);else if(bus)bus.gain.setTargetAtTime(enabled&&allowed?volume:0,ctx.currentTime,.05)}
-function chime(kind){if(!indoor||!enabled||!allowed)return;tone(kind==='lift'?523.25:392,.22,.09);tone(kind==='lift'?659.25:523.25,.25,.07,.1)}
-window.YOAudio={toggle,configure,room,chime,get enabled(){return enabled}};
+/* Original procedural audio; starts only after visitor enables it. */
+(()=>{let ctx,bus,timer,enabled=false,indoor=false,allowed=true,volume=.30,step=0,lastStep=0,noiseBuffer;
+function audible(){return ctx&&bus&&enabled&&allowed&&!document.hidden}
+function gain(){if(bus)bus.gain.setTargetAtTime(enabled&&allowed?volume:0,ctx.currentTime,.04)}
+function tone(freq,duration=.7,level=.12,delay=0,type='sine'){if(!audible())return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(bus);o.start(t);o.stop(t+duration+.03)}
+function noise(duration,level,freq){if(!audible())return;const t=ctx.currentTime,b=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();b.buffer=noiseBuffer;f.type='lowpass';f.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.018);g.gain.exponentialRampToValueAtTime(.0001,t+duration);b.connect(f);f.connect(g);g.connect(bus);b.start(t,Math.random()*.4);b.stop(t+duration+.02)}
+function tick(){if(!audible())return;if(!indoor){noise(1.8,.08,350);return}const chords=[[130.81,196,261.63,329.63],[146.83,220,293.66,349.23],[164.81,246.94,329.63,392],[130.81,196,293.66,392]];const chord=chords[step++%chords.length];chord.forEach((f,i)=>tone(f,3.5,.12,i*.18));tone(chord[2]*2,1.2,.08,.7,'triangle');tone(chord[3]*2,1.6,.065,1.5,'triangle')}
+async function toggle(){if(enabled){enabled=false;clearInterval(timer);gain();return false}try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!allowed)return false;if(!ctx){ctx=new AC();bus=ctx.createGain();bus.gain.value=0;const limiter=ctx.createDynamicsCompressor();bus.connect(limiter);limiter.connect(ctx.destination);noiseBuffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);const a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}await ctx.resume();enabled=true;gain();tone(523.25,.25,.22);tone(659.25,.35,.18,.13);tick();timer=setInterval(tick,3000);return true}catch{return false}}
+function configure(a,v){allowed=a;volume=Math.max(0,Math.min(.65,Number(v)||0));gain()}
+function room(v){indoor=v;gain();if(enabled)tick()}
+function footstep(){if(!audible()||ctx.currentTime-lastStep<.36)return;lastStep=ctx.currentTime;noise(.17,indoor?.24:.19,indoor?900:550);tone(indoor?100:75,.12,.09)}
+function chime(kind){if(!audible())return;if(kind==='door')noise(.4,.12,750);tone(kind==='lift'?523.25:392,.28,.19);tone(kind==='lift'?659.25:523.25,.35,.15,.13)}
+document.addEventListener('visibilitychange',()=>{if(bus)bus.gain.setTargetAtTime(document.hidden?0:(enabled&&allowed?volume:0),ctx.currentTime,.04)});
+window.YOAudio={toggle,configure,room,chime,footstep,get enabled(){return enabled},get allowed(){return allowed}};
 })();
