@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'YO-Island-v1.0-Alpha.zip'
+      - '.github/workflows/install.yml'
 permissions:
   contents: write
 concurrency:
@@ -24,9 +25,11 @@ jobs:
               with zipfile.ZipFile(archive) as z:
                   for item in z.infolist():
                       p = pathlib.PurePosixPath(item.filename)
-                      if p.is_absolute() or '..' in p.parts or '.git' in p.parts or '.github' in p.parts or '\\' in item.filename:
+                      if p.is_absolute() or '..' in p.parts or '.git' in p.parts or '\\' in item.filename:
                           raise ValueError('Unsafe archive path')
-                  z.extractall(dest)
+                      if '.github' in p.parts:
+                          continue
+                      z.extract(item, dest)
               candidates = [p.parent for p in dest.rglob('index.html') if (p.parent / 'admin.html').is_file()]
               if len(candidates) != 1:
                   raise ValueError('Expected one project with index.html and admin.html')
