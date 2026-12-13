@@ -19,10 +19,18 @@ if(kind==='observatory')sphere(x,h,z,w*.4,'#e2edf1');
 if(kind==='lighthouse'){cylinder(x,h,z,2,7,'#c5ae8b');sphere(x,h+7.7,z,1.25,'#f5b55d')}
 if(kind==='tower'){box(x,h,z,w*.73,1,d*.73,'#dce6e5');cylinder(x,h+1,z,1,5,'#c7a34f');beacon=sphere(x,h+7,z,2.3,'#67d6ff');let ring=mesh(new THREE.TorusGeometry(3.8,.12,8,40),mat('#a9e5ff',.4),x,h+7,z);ring.rotation.x=Math.PI/2;beacon.userData.ring=ring;box(x,1,z+d/2+.2,w*.65,4,.4,'#153e57');box(x,7,z+d/2+.22,w*.7,4,.3,'#102e49')}
 }
+function parkDetails(){
+ const green='#658c54',stone='#e0d9c6';
+ // Curved garden promenade, planted islands, and the Tree of Future.
+ for(let j=0;j<48;j++){let a=j*Math.PI/24,b=(j+1)*Math.PI/24;let p=[26*Math.cos(a),26*Math.sin(a)],q=[26*Math.cos(b),26*Math.sin(b)];let dx=q[0]-p[0],dz=q[1]-p[1];let o=box((p[0]+q[0])/2,.19,(p[1]+q[1])/2,2.6,.09,Math.hypot(dx,dz)+.12,stone);o.rotation.y=Math.atan2(dx,dz)}
+ for(let x of [-20,20])for(let z of [-6,29]){cylinder(x,.19,z,3.1,.2,stone);cylinder(x,.39,z,2.8,.14,green);for(let j=0;j<7;j++){let a=j*Math.PI*2/7;sphere(x+2*Math.cos(a),.8,z+2*Math.sin(a),.5,['#d9a8b5','#f1d28c','#ece9d9'][j%3])}}
+ cylinder(0,.2,32,3.3,.35,stone);cylinder(0,.55,32,.55,5.2,'#806244');sphere(0,6.8,32,3.4,'#578f58');sphere(-1.8,5.9,32,2.4,'#73a964');sphere(1.9,6.2,32,2.3,'#719b58');
+ for(let j=0;j<12;j++){let a=j*Math.PI/6,x=29*Math.cos(a),z=29*Math.sin(a);cylinder(x,.2,z,.11,4,'#344d5c');box(x,4.2,z,.7,.18,.7,'#e9dfbc');sphere(x,4.1,z,.22,'#fff1c3')}
+}
 function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();
 let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;
 for(let [a,b,w] of data.roads)road(a,b,w);
-cylinder(0,.04,0,27,.13,'#e5dfcf');
+cylinder(0,.04,0,27,.13,'#e5dfcf');parkDetails();
 // Central park illuminated fountain, independent from the two plaza pools.
 const fx=-21,fz=-13;
 cylinder(fx,.05,fz,5.8,.35,'#d9d1bd');
@@ -50,4 +58,4 @@ scene.background=new THREE.Color(data.day?'#b9ddec':'#162b46');scene.fog=new THR
 if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attributes.position;let time=data.t*.001;let hue=(time/24)%1;let color=new THREE.Color().setHSL(hue,.75,.62);if(data.mourning)color.set('#e3edf5');jets.material.color.copy(data.day?new THREE.Color('#a9e7fa'):color);glow.color.copy(color);glow.intensity=data.day?0:28;for(let lamp of lamps){lamp.material.emissive.copy(color);lamp.material.emissiveIntensity=data.day?.15:2}let k=0;for(let j=0;j<13;j++){let a=j*Math.PI/6;for(let n=0;n<24;n++){let u=(n/24+time*.38)%1;let r=j===12?.08:3.5*(1-u);p.setXYZ(k++,Math.cos(a)*r,(j===12?5:3.2)*4*u*(1-u),Math.sin(a)*r)}}p.needsUpdate=true}
 if(beacon){beacon.material=mat(data.beacon||'#67d6ff',.25);beacon.userData.ring.rotation.z=data.t*.0004}
 const active=new Set();for(let v of data.routes){if(v.type==='metro')continue;active.add(v.id);let o=vehicles.get(v.id);if(!o){o=new THREE.Group();world.add(o);box(0,0,0,3,2.7,6,v.color,o);box(0,1.4,3.05,2.5,.8,.12,'#9ed2e2',o);vehicles.set(v.id,o)}o.position.set(v.x,.15,v.z);o.visible=true}for(let [id,o] of vehicles)o.visible=active.has(id);
-renderer.domElement.style.display='block';data.canvas.style.opacity='0';renderer.render(scene,view);return true}catch(e){console.warn('YO Three fallback',e);this.hide(data.canvas);return false}},hide(canvas){if(renderer)renderer.domElement.style.display='none';canvas.style.opacity='1'}};
+renderer.domElement.style.display='block';data.canvas.style.opacity='0';renderer.render(scene,view);window.YORendererStatus='WebGL · Three.js';return true}catch(e){window.YORendererStatus='Canvas · WebGL error';console.warn('YO Three fallback',e);this.hide(data.canvas);return false}},hide(canvas){if(renderer)renderer.domElement.style.display='none';canvas.style.opacity='1'}};
