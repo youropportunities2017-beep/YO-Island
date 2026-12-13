@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
-let boothScreens=[],boothLabels=[];
+let boothScreens=[],boothLabels=[],topicScreens=[],topicLabels=[];
 let lobbyDoors=[],lobbyScreen=null,lobbyMessage='';
 let rainLines=null, youthInterior=null, youthRooms=new Map();
 let precipitation=null, weatherGeometry=null, avatar=null;
@@ -188,7 +188,7 @@ function buildYouthRoom(i){
   sign('ԳՈՐԾԸՆԿԵՐ ԿԱԶՄԱԿԵՐՊՈՒԹՅՈՒՆՆԵՐ',0,1.1,-10.65,12,.7);
  }else if(i===2){
   const topics=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];
-  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-5+j*5;B(side*8.6,.7,z,.15,2.5,3.8,accent);sign(topics[j+(side>0?3:0)],side*8.4,2,z,3.3,1.6,-side*Math.PI/2)}
+  for(let side of [-1,1])for(let j=0;j<3;j++){let z=-5+j*5;B(side*8.6,.7,z,.15,2.5,3.8,accent);topicScreens[j+(side>0?3:0)]=sign(topics[j+(side>0?3:0)],side*8.4,2,z,3.3,1.6,-side*Math.PI/2)}
   for(let side of [-1,1]){B(side*5.5,0,-8,2.4,.85,1.4,'#d9e5ed');chair(side*5.5,-6.8)}
  }else if(i===3){
   B(0,0,-5,6,.85,4,'#385961');B(0,.85,-5,5.8,.08,3.8,'#438ca9');
@@ -288,7 +288,7 @@ let cloudy=['cloud','rain','snow','fog','freezing','thunder'].includes(data.weat
 atmosphere(data);
 if(data.inside){
  if(!youthInterior)buildYouthInterior();
- world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;if(data.room===1)for(let i=0;i<6;i++){let label=data.boothNames?.[i]||'ՏԱՂԱՎԱՐ '+(i+1);if(boothScreens[i]&&boothLabels[i]!==label){boothScreens[i](label);boothLabels[i]=label}}precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
+ world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;if(data.room===1)for(let i=0;i<6;i++){let label=data.boothNames?.[i]||'ՏԱՂԱՎԱՐ '+(i+1);if(boothScreens[i]&&boothLabels[i]!==label){boothScreens[i](label);boothLabels[i]=label}}if(data.room===2){const names=['Կրթաթոշակներ','Երիտասարդական ծրագրեր','Դասընթացներ','Մրցույթներ','Դրամաշնորհներ','Այլ հնարավորություններ'];for(let i=0;i<6;i++){const label=names[i]+' · '+(data.topicCounts?.[i]??0);if(topicScreens[i]&&topicLabels[i]!==label){topicScreens[i](label);topicLabels[i]=label}}}precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
  scene.background=new THREE.Color('#e4ebed');scene.fog=null;ambient.intensity=2.5;sun.intensity=.7;
  view.position.set(data.camera.x,1.7,data.camera.z);view.lookAt(data.camera.x+Math.sin(data.camera.yaw)*10,1.7,data.camera.z-Math.cos(data.camera.yaw)*10);
 }else{world.visible=true;sea.visible=true;if(youthInterior)youthInterior.visible=false;for(const g of youthRooms.values())g.visible=false}
