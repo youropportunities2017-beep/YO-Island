@@ -1,0 +1,49 @@
+name: Install YO Island ZIP
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'YO-Island-v1.0-Alpha.zip'
+permissions:
+  contents: write
+concurrency:
+  group: yo-island-install
+  cancel-in-progress: false
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and validate project
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, tempfile, shutil
+          archive = pathlib.Path('YO-Island-v1.0-Alpha.zip')
+          with tempfile.TemporaryDirectory() as tmp:
+              dest = pathlib.Path(tmp)
+              with zipfile.ZipFile(archive) as z:
+                  for item in z.infolist():
+                      p = pathlib.PurePosixPath(item.filename)
+                      if p.is_absolute() or '..' in p.parts or '.git' in p.parts or '.github' in p.parts or '\\' in item.filename:
+                          raise ValueError('Unsafe archive path')
+                  z.extractall(dest)
+              candidates = [p.parent for p in dest.rglob('index.html') if (p.parent / 'admin.html').is_file()]
+              if len(candidates) != 1:
+                  raise ValueError('Expected one project with index.html and admin.html')
+              for p in candidates[0].iterdir():
+                  if p.name.startswith('.') or p.name == archive.name:
+                      continue
+                  if p.is_dir():
+                      shutil.copytree(p, pathlib.Path(p.name), dirs_exist_ok=True)
+                  else:
+                      shutil.copy2(p, p.name)
+          PY
+      - name: Commit installed project
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Install YO Island Alpha"
+            git push
+          fi
