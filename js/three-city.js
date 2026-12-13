@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
+let lobbyDoors=[],lobbyScreen=null,lobbyMessage='';
 let rainLines=null, youthInterior=null, youthRooms=new Map();
 let precipitation=null, weatherGeometry=null, avatar=null;
 let harborFlame=null, harborGlow=null, waterTime={value:0};
@@ -207,10 +208,10 @@ function buildYouthInterior(){
  signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);
  signSurface('ԵԼՔ',0,3.6,13.8,4,.8);let exitSign=g.children[g.children.length-1];exitSign.rotation.y=Math.PI;
  for(let side of [-1,1]){B(side*5.8,.02,-1,3,.04,9,'#c1d6da');for(let z of [-4,3]){B(side*7.6,0,z,.8,.65,.8,'#e0e6e5');sphere(side*7.6,1.12,z,.65,'#568b69',g)}B(side*4,5.55,-2,.12,.15,18,'#a5e6f4')}
- signSurface('YO · ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
+ lobbyScreen=signSurface('Բարի գալուստ YO',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
  const rooms=['Տաղավարներ','Հնարավորություններ','Քարտեզ','Շարժունություն','Կամավորություն','Հայտարարություններ'];
  for(let i=0;i<6;i++){let side=i<3?-1:1,z=7-(i%3)*7,x=side*11.8;
- B(x,0,z,.2,3.1,2.6,'#235674');B(x-side*.15,0,z,.12,2.8,2.1,'#88bccb');
+ B(x,0,z,.2,3.1,2.6,'#235674');const a=B(x-side*.2,0,z-.53,.14,2.8,1.03,'#88bccb'),b=B(x-side*.2,0,z+.53,.14,2.8,1.03,'#88bccb');const indicator=B(x-side*.35,3.15,z,.16,.16,1.5,'#62bc83');lobbyDoors.push({a,b,indicator,x,z,i:i+1});
  signSurface(rooms[i],x-side*.24,3.65,z,3.8,.75);g.children[g.children.length-1].rotation.y=-side*Math.PI/2;
  }
  for(let side of [-1,1]){B(side*6,.4,10,3,.45,1.1,'#477d92');B(side*6,.85,10.45,3,.65,.2,'#477d92');B(side*6,0,10,3,.4,.9,'#b0bdc1');cylinder(side*9,0,-11,.55,.7,'#a7b7b3',g);sphere(side*9,1.3,-11,.7,'#61935d',g)}
@@ -256,7 +257,7 @@ let cloudy=['cloud','rain','snow','fog','freezing','thunder'].includes(data.weat
 atmosphere(data);
 if(data.inside){
  if(!youthInterior)buildYouthInterior();
- world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
+ world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(!data.room){for(const d of lobbyDoors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(data.camera.x-d.x,data.camera.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=mat(open?'#62bc83':'#c44e4e')}const msg=data.lobbyMessage||'Բարի գալուստ YO';if(lobbyScreen&&msg!==lobbyMessage){lobbyMessage=msg;lobbyScreen(msg)}}if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
  scene.background=new THREE.Color('#e4ebed');scene.fog=null;ambient.intensity=2.5;sun.intensity=.7;
  view.position.set(data.camera.x,1.7,data.camera.z);view.lookAt(data.camera.x+Math.sin(data.camera.yaw)*10,1.7,data.camera.z-Math.cos(data.camera.yaw)*10);
 }else{world.visible=true;sea.visible=true;if(youthInterior)youthInterior.visible=false;for(const g of youthRooms.values())g.visible=false}
