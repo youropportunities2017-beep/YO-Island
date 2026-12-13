@@ -206,6 +206,8 @@ function buildYouthInterior(){
 
  signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);
  signSurface('ԵԼՔ',0,3.6,13.8,4,.8);let exitSign=g.children[g.children.length-1];exitSign.rotation.y=Math.PI;
+ for(let side of [-1,1]){B(side*5.8,.02,-1,3,.04,9,'#c1d6da');for(let z of [-4,3]){B(side*7.6,0,z,.8,.65,.8,'#e0e6e5');sphere(side*7.6,1.12,z,.65,'#568b69',g)}B(side*4,5.55,-2,.12,.15,18,'#a5e6f4')}
+ signSurface('YO · ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
  const rooms=['Տաղավարներ','Հնարավորություններ','Քարտեզ','Շարժունություն','Կամավորություն','Հայտարարություններ'];
  for(let i=0;i<6;i++){let side=i<3?-1:1,z=7-(i%3)*7,x=side*11.8;
  B(x,0,z,.2,3.1,2.6,'#235674');B(x-side*.15,0,z,.12,2.8,2.1,'#88bccb');
