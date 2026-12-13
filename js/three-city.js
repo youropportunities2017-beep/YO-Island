@@ -1,7 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
-let rainLines=null, youthInterior=null;
+let rainLines=null, youthInterior=null, youthRooms=new Map();
 let precipitation=null, weatherGeometry=null, avatar=null;
 let harborFlame=null, harborGlow=null, waterTime={value:0};
 let parkFountain=null, towerClock=null, towerScreen=null, towerScreenText='', nightLights=[];
@@ -169,6 +169,23 @@ function atmosphere(data){
  if(kind==='thunder'){sun.intensity=.1;ambient.intensity=data.day?.8:.45}
  avatar.visible=data.cameraView==='third';avatar.position.set(data.camera.x,0,data.camera.z);avatar.rotation.y=-data.camera.yaw;
 }
+function buildYouthRoom(i){
+ const g=new THREE.Group();scene.add(g);youthRooms.set(i,g);
+ const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g);
+ const accent=['#235674','#397f78','#325f9a','#637d70','#326c94','#b47d3c','#795e91'][i];
+ const titles=['Ընդունարան','Կազմակերպությունների տաղավարներ','Հնարավորությունների սրահ','Քաղաքի քարտեզ','Շարժունության կենտրոն','Կամավորության կենտրոն','Հայտարարությունների սրահ'];
+ B(0,-.2,0,18,.2,22,'#d6e0e3');B(0,4.5,0,18,.2,22,'#e7eef1');
+ B(-9,0,0,.25,4.5,22,'#e6ebed');B(9,0,0,.25,4.5,22,'#e6ebed');B(0,0,-11,18,4.5,.25,accent);B(0,0,11,18,4.5,.25,'#d8e4ea');
+ for(let z of [-7,0,7])B(0,4.38,z,9,.08,.25,'#ffffff');
+ B(0,.015,6,4,.025,7,accent);
+ const old=world;world=g;signSurface(titles[i],0,3.65,-10.8,14,1,'#153950');signSurface('ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ · ՍԵՂՄԵՔ ՄՈՒՏՔ',0,2.4,-10.7,10,.8);world=old;
+ if(i===1){for(let side of [-1,1])for(let z of [-6,-1,4]){B(side*6.5,0,z,3,1.1,2,accent);B(side*7.6,1.1,z,.2,2,2.5,'#8ebbc4')}}
+ else if(i===2||i===6){for(let side of [-1,1])for(let z of [-5,0,5]){B(side*8.6,.7,z,.15,2.5,3.8,accent);B(side*8.4,1,z,.1,1.8,3.2,'#b4d5e1')}}
+ else if(i===3){B(0,0,-5,6,.85,4,accent);B(0,.85,-5,5.8,.1,3.8,'#83ae85');for(let j=0;j<12;j++)B(Math.cos(j*Math.PI/6)*2.2,.95,-5+Math.sin(j*Math.PI/6)*1.3,.3,.25,.3,'#e4eff5')}
+ else if(i===4){for(let side of [-1,1]){B(side*6,0,-4,2.5,1.1,2,accent);B(side*6,1.1,-4,1.9,1.2,.15,'#25455d')}}
+ else{for(let side of [-1,1])for(let z of [-5,2]){B(side*5.7,0,z,3,.85,2,accent);B(side*5.7,.85,z,3.2,.12,2.2,'#c9d9df')}}
+ B(0,0,10.7,2.8,3,.15,'#32657a');const l=new THREE.HemisphereLight('#ffffff','#e0e9ec',1.2);g.add(l);return g;
+}
 function buildYouthInterior(){
  youthInterior=new THREE.Group();scene.add(youthInterior);const g=youthInterior;
  const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g);
@@ -231,10 +248,10 @@ let cloudy=['cloud','rain','snow','fog','freezing','thunder'].includes(data.weat
 atmosphere(data);
 if(data.inside){
  if(!youthInterior)buildYouthInterior();
- world.visible=false;sea.visible=false;youthInterior.visible=true;precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
+ world.visible=false;sea.visible=false;youthInterior.visible=!data.room;if(data.room&&!youthRooms.has(data.room))buildYouthRoom(data.room);for(const [i,g] of youthRooms)g.visible=i===data.room;precipitation.visible=false;rainLines.visible=false;avatar.visible=false;
  scene.background=new THREE.Color('#e4ebed');scene.fog=null;ambient.intensity=2.5;sun.intensity=.7;
  view.position.set(data.camera.x,1.7,data.camera.z);view.lookAt(data.camera.x+Math.sin(data.camera.yaw)*10,1.7,data.camera.z-Math.cos(data.camera.yaw)*10);
-}else{world.visible=true;sea.visible=true;if(youthInterior)youthInterior.visible=false}
+}else{world.visible=true;sea.visible=true;if(youthInterior)youthInterior.visible=false;for(const g of youthRooms.values())g.visible=false}
 waterTime.value=data.t*.001;if(harborFlame){harborFlame.visible=!data.day;harborFlame.scale.set(.8,1.1+.09*Math.sin(data.t*.003),.8);harborGlow.intensity=data.day?0:18}
 if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attributes.position;let time=data.t*.001;let hue=(time/24)%1;let color=new THREE.Color().setHSL(hue,.75,.62);if(data.mourning)color.set('#e3edf5');jets.material.color.copy(data.day?new THREE.Color('#a9e7fa'):color);glow.color.copy(color);glow.intensity=data.day?0:28;for(let lamp of lamps){lamp.material.emissive.copy(color);lamp.material.emissiveIntensity=data.day?.15:2}let k=0;for(let j=0;j<13;j++){let a=j*Math.PI/6;for(let n=0;n<24;n++){let u=(n/24+time*.38)%1;let r=j===12?.08:3.5*(1-u);p.setXYZ(k++,Math.cos(a)*r,(j===12?5:3.2)*4*u*(1-u),Math.sin(a)*r)}}p.needsUpdate=true}
 if(towerClock){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Yerevan',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);towerClock.hour.rotation.z=-(parts[0]%12+parts[1]/60)*Math.PI/6;towerClock.minute.rotation.z=-parts[1]*Math.PI/30}
