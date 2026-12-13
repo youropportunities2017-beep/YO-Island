@@ -51,7 +51,54 @@ function youthTower(b){
  cylinder(x,h,z,1,5,'#b5c8cd');
  beacon=sphere(x,h+7,z,2.3,'#67d6ff');let ring=mesh(new THREE.TorusGeometry(3.8,.13,8,48),mat('#a9e5ff',.4),x,h+7,z);ring.rotation.x=Math.PI/3;beacon.userData.ring=ring;
 }
-function building(b){if(b.kind==='tower'){youthTower(b);return}let {x,z,w,d,h,id,kind}=b;const classical=['heritage','education'].includes(id), glass=['center','business','media','innovation'].includes(id), korean=kind==='korean';let c=classical?'#d1b99a':glass?'#477f9b':b.color;
+function facadeGlow(x,y,z,w,h,d,color){
+ const m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.15});nightLights.push(m);
+ const o=mesh(cube,m,x,y+h/2,z);o.scale.set(w,h,d);return o
+}
+function administrativeCenter(b){
+ const {x,z,w,d,h}=b,f=z+d/2,blue='#285b76',silver='#c6d9dc';
+ box(x,0,z,w+.6,.45,d+.6,'#c7d0c9');
+ box(x,.45,z,w,4.5,d,blue,world,.25);
+ for(let j=0;j<5;j++){
+  let y=4.95+j*3.7,ww=w-j*.85,dd=d-j*.65;
+  box(x,y,z,ww,3.4,dd,'#377e98',world,.45);
+  box(x,y+3.4,z,ww+.5,.3,dd+.5,silver,world,.25);
+  for(let k=0;k<7;k++)for(let side of [-1,1]){
+   let xx=x-ww*.42+k*ww*.14;
+   box(xx,y+.4,z+side*(dd/2+.04),ww*.105,2.6,.12,'#99c6d4',world,.3);
+   box(xx,y+.2,z+side*(dd/2+.11),.13,3.05,.14,'#d3e5e5');
+  }
+ }
+ for(let side of [-1,1]){
+  box(x+side*w*.43,.45,z, .4,21,d*.8,silver,world,.3);
+  facadeGlow(x+side*w*.43,1,f+.12,.13,3.3,.12,'#78c9dc');
+ }
+ box(x,.45,f+.08,w*.38,3.8,.18,'#83c5d4',world,.3);
+ box(x,4.3,f+.8,w*.55,.35,1.6,silver);
+ signSurface('YO ADMIN & SERVICES',x,5.4,f+.23,w*.76,1.6);
+ box(x,23.4,z,w*.65,.3,d*.65,'#699365');
+ box(x,23.7,z,w*.37,1.1,d*.35,'#39738a',world,.3);
+}
+function expoCenter(b){
+ const {x,z,w,d,h}=b,f=z+d/2;
+ box(x,0,z,w+.5,.4,d+.5,'#d2d4c8');
+ box(x,.4,z,w,7.5,d,'#638d9c',world,.25);
+ // Five sculptural roof segments over the exhibition hall.
+ for(let j=0;j<5;j++){
+  let xx=x-w*.4+j*w*.2;
+  let arch=mesh(new THREE.CylinderGeometry(w*.113,w*.113,d,20,1,false,0,Math.PI),mat('#d0e1df',.3,.38),xx,8,z);
+  arch.rotation.x=Math.PI/2;arch.rotation.z=-Math.PI/2;
+  // The repeated vaults are supported by visible facade mullions.
+  box(xx,0,f+.08,.23,8,.22,'#d1dfe0');
+  box(xx,1,f+.04,w*.16,4.8,.1,'#74b2c7',world,.3);
+  facadeGlow(xx,6.5,f+.2,w*.14,.12,.1,'#7bdbdf');
+ }
+ box(x,7.5,f+.45,w+.3,.35,1.3,'#d8e3e1');
+ box(x,.4,f+.12,w*.33,4.8,.2,'#a6d6df',world,.25);
+ signSurface('YO EXPO',x,6.1,f+.25,w*.5,1.8);
+ for(let side of [-1,1])box(x+side*w*.39,.4,z,1.1,8,d,'#b9d3d5');
+}
+function building(b){if(b.kind==='tower'){youthTower(b);return}if(b.kind==='admin'){administrativeCenter(b);return}if(b.kind==='expo'){expoCenter(b);return}let {x,z,w,d,h,id,kind}=b;const classical=['heritage','education'].includes(id), glass=['center','business','media','innovation'].includes(id), korean=kind==='korean';let c=classical?'#d1b99a':glass?'#477f9b':b.color;
 box(x,0,z,w+.8,.5,d+.8,'#c5c8bc');box(x,.5,z,w,h-.5,d,c,world,glass?.35:0);
 for(let y=3;y<h-1;y+=4){for(let j=0;j<4;j++){let xx=x-w*.36+j*w*.24;for(let sign of [-1,1])box(xx,y,z+sign*(d/2+.025),w*.16,2.2,.10,glass?'#9bd1df':'#314d60',world,.3)}for(let j=0;j<3;j++)for(let sign of [-1,1])box(x+sign*(w/2+.025),y,z-d*.3+j*d*.3,.10,2,d*.18,'#7fa9b8',world,.3)}
 if(glass){for(let j=0;j<5;j++)box(x-w*.45+j*w*.225,.5,z+d/2+.13,.20,h-.5,.25,'#c4d9df');box(x,h,z,w+.45,.35,d+.45,'#b9cfd6')}
