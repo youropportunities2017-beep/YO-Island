@@ -1,5 +1,6 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
+let parkFountain=null;
 const materials=new Map(), cube=new THREE.BoxGeometry(1,1,1);
 function mat(color,metal=0,rough=.8){let k=[color,metal,rough].join();if(!materials.has(k))materials.set(k,new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough}));return materials.get(k)}
 function mesh(geo,m,x,y,z,parent=world){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o}
@@ -22,6 +23,18 @@ function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geo
 let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;
 for(let [a,b,w] of data.roads)road(a,b,w);
 cylinder(0,.04,0,27,.13,'#e5dfcf');
+// Central park illuminated fountain, independent from the two plaza pools.
+const fx=-21,fz=-13;
+cylinder(fx,.05,fz,5.8,.35,'#d9d1bd');
+cylinder(fx,.4,fz,5.2,.12,'#367f9e');
+let rim=mesh(new THREE.TorusGeometry(5.45,.27,8,48),mat('#e0d7c2'),fx,.57,fz);rim.rotation.x=Math.PI/2;
+cylinder(fx,.5,fz,1.1,.6,'#c7c4b9');
+let jetGeo=new THREE.BufferGeometry();jetGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(13*24*3),3));
+let jetMat=new THREE.PointsMaterial({color:'#9be8ff',size:.19,transparent:true,opacity:.9,depthWrite:false});
+let jets=new THREE.Points(jetGeo,jetMat);jets.frustumCulled=false;jets.position.set(fx,.65,fz);world.add(jets);
+let glow=new THREE.PointLight('#59caff',0,16,2);glow.position.set(fx,1.1,fz);world.add(glow);
+let lamps=[];for(let j=0;j<12;j++){let a=j*Math.PI/6;let m=new THREE.MeshStandardMaterial({color:'#c4f3ff',emissive:'#59caff',emissiveIntensity:.2});lamps.push(mesh(new THREE.SphereGeometry(.17,8,6),m,fx+4.6*Math.cos(a),.64,fz+4.6*Math.sin(a)))}
+parkFountain={jets,glow,lamps};
 for(let x of [-14,14]){cylinder(x,.18,18,5,.35,'#c6c8bb');cylinder(x,.54,18,4.5,.04,'#65bbd1');cylinder(x,.58,18,.18,2,'#b1e8f1')}
 for(let x of [-21,21])for(let z of [12,25]){box(x,.4,z,3,.25,1,'#98754e');box(x-1,0,z,.3,.45,.7,'#546566');box(x+1,0,z,.3,.45,.7,'#546566')}
 for(let x of [-9,9]){cylinder(x,0,12,.08,8,'#d9e0e5');for(let j=0;j<3;j++)box(x+1.2,7.4-j*.48,12,2.4,.48,.09,x<0?['#d94a45','#235bb0','#e9a445'][j]:['#083477','#ffffff','#609c65'][j])}
@@ -34,6 +47,7 @@ let sig=JSON.stringify([data.buildings,data.roads,data.closed]);if(sig!==signatu
 let w=data.canvas.clientWidth,h=data.canvas.clientHeight;if(!w||!h)return false;if(renderer.domElement.clientWidth!==w||renderer.domElement.width!==Math.round(w*renderer.getPixelRatio()))renderer.setSize(w,h,false);else if(renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
 view.aspect=w/h;view.updateProjectionMatrix();let p=data.camera;view.position.set(p.x,2.8,p.z);view.lookAt(p.x+Math.sin(p.yaw)*30,3.1,p.z-Math.cos(p.yaw)*30);
 scene.background=new THREE.Color(data.day?'#b9ddec':'#162b46');scene.fog=new THREE.FogExp2(data.day?'#b9ddec':'#162b46',data.fog?.017:.003);ambient.intensity=data.day?2:.65;sun.intensity=data.day?2.2:.25;
+if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attributes.position;let time=data.t*.001;let hue=(time/24)%1;let color=new THREE.Color().setHSL(hue,.75,.62);if(data.mourning)color.set('#e3edf5');jets.material.color.copy(data.day?new THREE.Color('#a9e7fa'):color);glow.color.copy(color);glow.intensity=data.day?0:28;for(let lamp of lamps){lamp.material.emissive.copy(color);lamp.material.emissiveIntensity=data.day?.15:2}let k=0;for(let j=0;j<13;j++){let a=j*Math.PI/6;for(let n=0;n<24;n++){let u=(n/24+time*.38)%1;let r=j===12?.08:3.5*(1-u);p.setXYZ(k++,Math.cos(a)*r,(j===12?5:3.2)*4*u*(1-u),Math.sin(a)*r)}}p.needsUpdate=true}
 if(beacon){beacon.material=mat(data.beacon||'#67d6ff',.25);beacon.userData.ring.rotation.z=data.t*.0004}
 const active=new Set();for(let v of data.routes){if(v.type==='metro')continue;active.add(v.id);let o=vehicles.get(v.id);if(!o){o=new THREE.Group();world.add(o);box(0,0,0,3,2.7,6,v.color,o);box(0,1.4,3.05,2.5,.8,.12,'#9ed2e2',o);vehicles.set(v.id,o)}o.position.set(v.x,.15,v.z);o.visible=true}for(let [id,o] of vehicles)o.visible=active.has(id);
 renderer.domElement.style.display='block';data.canvas.style.opacity='0';renderer.render(scene,view);return true}catch(e){console.warn('YO Three fallback',e);this.hide(data.canvas);return false}},hide(canvas){if(renderer)renderer.domElement.style.display='none';canvas.style.opacity='1'}};
