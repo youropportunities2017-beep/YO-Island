@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/dynamic-menu.js';
+const api=globalThis.YODynamicMenu;
+const item=(view,enabled=true)=>({view,title:'',icon:'📄',enabled});
+const group={id:'menu-one',title:'Education',icon:'🎓',enabled:true,items:[item('collections'),item('dynamic-page:page-one'),item('collection:collection-one')]};
+const state={dynamicPages:[{id:'page-one',title:'Topic',enabled:true}],smartCollections:[{id:'collection-one',title:'Scholarships',enabled:false}],dynamicMenu:[group]};
+test('groups include enabled destinations only and retain all managed target identities',()=>{const l=api.layout(state);assert.deepEqual(l.managed,group.items.map(i=>i.view));assert.deepEqual(l.groups[0].items.map(i=>i.defaultTitle),['Հավաքածուներ','Topic']);assert.equal(api.layout({...state,dynamicMenu:[{...group,enabled:false}]}).groups.length,0);assert.equal(api.referenced(state,'dynamic-page:page-one'),true)});
+test('menu protects core views and prevents duplicate or unknown targets',()=>{assert.throws(()=>api.normalize([{...group,items:[item('map')]}],state));assert.throws(()=>api.normalize([{...group,items:[item('visitor-settings')]}],state));assert.throws(()=>api.normalize([{...group,items:[item('collections'),item('collections')]}],state));assert.throws(()=>api.normalize([{...group,items:[item('collection:missing')]}],state));assert.throws(()=>api.normalize([{...group,icon:'<script>'}],state))});
+test('ordering and edits are non-destructive',()=>{const a=[1,2,3];assert.deepEqual(api.move(a,1,-1),[2,1,3]);assert.deepEqual(a,[1,2,3]);assert.deepEqual(api.move(a,0,-1),a);assert.equal(api.upsert([group],{...group,title:'New'},state)[0].title,'New');assert.equal(group.title,'Education')});

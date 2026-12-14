@@ -39,3 +39,5 @@ aside{z-index:5}
 @media(max-width:350px){.visitor-large-controls .controls{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,48px)}.visitor-large-controls .actions{width:calc(100% - 150px)}}
 
 #content .page-intro{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#cityMenu>[hidden]{display:none!important}.visitor-menu-group{flex:1 1 155px;max-width:100%;min-width:0;border:1px solid #b1cbd7;border-radius:8px;padding:6px;color:inherit}.visitor-menu-group summary{cursor:pointer;padding:4px;overflow-wrap:anywhere;font-size:12px}.visitor-menu-items{display:flex;flex-wrap:wrap;gap:5px;padding:5px 0}.visitor-menu-items button{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}.visitor-large-controls .visitor-menu-group summary{min-height:44px}
