@@ -1,0 +1,200 @@
+"""Loopback-only YO CMS development server. Not production authentication."""
+import argparse
+import hmac
+import json
+import os
+import re
+import sqlite3
+import uuid
+from contextlib import closing
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+
+TYPES = {"opportunity","event","notice","partner","program","banner","staff","game","history"}
+LIMIT = 32768
+BASE = "/api/v1"
+
+class Problem(Exception):
+    def __init__(self, status, message):
+        self.status, self.message = status, message
+
+def now():
+    return datetime.now(timezone.utc).isoformat()
+
+def connect(path):
+    db = sqlite3.connect(path, timeout=5)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys=ON")
+    return db
+
+def initialize(path):
+    with closing(connect(path)) as db:
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version not in (0,1):
+            raise RuntimeError("Unsupported database schema")
+        db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+
+def fields(value):
+    if not isinstance(value,dict) or set(value) != {"type","title","bodyText","locale"}:
+        raise Problem(422,"Expected type, title, bodyText and locale")
+    kind,title,body,locale = (value[k] for k in ("type","title","bodyText","locale"))
+    if not all(isinstance(v,str) for v in (kind,title,body,locale)):
+        raise Problem(422,"Invalid field types")
+    if kind not in TYPES or locale not in {"hy","en","ru"} or not 1 <= len(title.strip()) <= 120 or len(body)>4000:
+        raise Problem(422,"Invalid content fields")
+    if any(re.search(r"[<>\x00-\x08\x0b\x0c\x0e-\x1f]",v) for v in (title,body)):
+        raise Problem(422,"Plain text only")
+    return kind,title.strip(),body.strip(),locale
+
+def public(row):
+    return {k:row[k] for k in ("id","type","title","body_text","locale","published_at")}
+
+def get_row(db,id):
+    row = db.execute("SELECT * FROM content WHERE id=?",(id,)).fetchone()
+    if row is None:
+        raise Problem(404,"Not found")
+    return dict(row)
+
+def revision(db,row,action):
+    db.execute("INSERT INTO revisions VALUES (?,?,?,?,?)",
+               (row["id"],row["version"],action,json.dumps(row,ensure_ascii=False),now()))
+
+def mutate(path,id,action,data):
+    with closing(connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        timestamp=now()
+        if action=="create":
+            kind,title,body,locale=fields(data)
+            id=str(uuid.uuid4())
+            db.execute("INSERT INTO content VALUES (?,?,?,?,?,?,?,?,?,?)",
+                       (id,kind,title,body,locale,"draft",1,timestamp,timestamp,None))
+        else:
+            prior=get_row(db,id)
+            if not isinstance(data,dict) or type(data.get("expectedVersion")) is not int:
+                raise Problem(422,"expectedVersion is required")
+            if prior["version"]!=data["expectedVersion"]:
+                raise Problem(409,"Version conflict")
+            if action=="edit":
+                if prior["status"]!="draft":
+                    raise Problem(409,"Only drafts may be edited in this prototype")
+                kind,title,body,locale=fields({k:v for k,v in data.items() if k!="expectedVersion"})
+                db.execute("UPDATE content SET type=?,title=?,body_text=?,locale=?,version=version+1,updated_at=? WHERE id=?",
+                           (kind,title,body,locale,timestamp,id))
+            elif action in ("publish","archive"):
+                if set(data)!={"expectedVersion"}:
+                    raise Problem(422,"Unexpected fields")
+                if prior["status"]!=("draft" if action=="publish" else "published"):
+                    raise Problem(409,"Invalid status transition")
+                status="published" if action=="publish" else "archived"
+                db.execute("UPDATE content SET status=?,version=version+1,updated_at=?,published_at=? WHERE id=?",
+                           (status,timestamp,timestamp if action=="publish" else prior["published_at"],id))
+        row=get_row(db,id)
+        revision(db,row,action)
+        return row
+
+def handler(path,token):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args):
+            pass
+        def reply(self,status,value):
+            raw=json.dumps(value,ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type","application/json; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Length",str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+        def input(self):
+            if self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
+                raise Problem(415,"JSON required")
+            try:
+                n=int(self.headers.get("Content-Length","0"))
+                if n<1 or n>LIMIT:
+                    raise Problem(413,"Invalid body size")
+                return json.loads(self.rfile.read(n))
+            except (ValueError,UnicodeError,RecursionError):
+                raise Problem(400,"Invalid JSON")
+        def route(self,method):
+            try:
+                if self.headers.get("Host")!=f"127.0.0.1:{self.server.server_port}":
+                    raise Problem(403,"Loopback host only")
+                if self.headers.get("Origin") not in (None,f"http://127.0.0.1:{self.server.server_port}"):
+                    raise Problem(403,"Cross-origin requests not allowed")
+                url=urlsplit(self.path)
+                if url.path==BASE+"/health" and method=="GET":
+                    return self.reply(200,{"status":"ok","scope":"local-development"})
+                admin=url.path.startswith(BASE+"/admin/")
+                if admin and not hmac.compare_digest(self.headers.get("Authorization","").encode("utf-8"),("Bearer "+token).encode("utf-8")):
+                    raise Problem(401,"Development authorization required")
+                prefix=BASE+("/admin/content" if admin else "/public/content")
+                if url.path==prefix:
+                    if method=="POST" and admin:
+                        return self.reply(201,mutate(path,None,"create",self.input()))
+                    if method=="GET":
+                        params=parse_qs(url.query)
+                        try:
+                            limit=int(params.get("limit",["25"])[0])
+                            if not 1<=limit<=100:
+                                raise ValueError()
+                        except ValueError:
+                            raise Problem(400,"Limit must be 1–100")
+                        after=params.get("after",[""])[0]
+                        with closing(connect(path)) as db:
+                            rows=[dict(r) for r in db.execute(
+                                "SELECT * FROM content WHERE id>? "+("" if admin else "AND status='published' ")+"ORDER BY id LIMIT ?",(after,limit+1))]
+                        more=len(rows)>limit
+                        rows=rows[:limit]
+                        return self.reply(200,{"items":rows if admin else [public(r) for r in rows],"nextCursor":rows[-1]["id"] if more else None})
+                if url.path.startswith(prefix+"/"):
+                    parts=url.path[len(prefix)+1:].split("/")
+                    try:
+                        id=str(uuid.UUID(parts[0]))
+                    except ValueError:
+                        raise Problem(404,"Not found")
+                    if len(parts)==1 and method=="GET":
+                        with closing(connect(path)) as db:
+                            row=get_row(db,id)
+                        if not admin and row["status"]!="published":
+                            raise Problem(404,"Not found")
+                        return self.reply(200,row if admin else public(row))
+                    if admin and len(parts)==1 and method=="PATCH":
+                        return self.reply(200,mutate(path,id,"edit",self.input()))
+                    if admin and len(parts)==2 and method=="POST" and parts[1] in ("publish","archive"):
+                        return self.reply(200,mutate(path,id,parts[1],self.input()))
+                    if admin and len(parts)==2 and method=="GET" and parts[1]=="revisions":
+                        with closing(connect(path)) as db:
+                            get_row(db,id)
+                            rows=[dict(r) for r in db.execute("SELECT * FROM revisions WHERE content_id=? ORDER BY version DESC LIMIT 100",(id,))]
+                        return self.reply(200,{"items":rows})
+                raise Problem(404,"Not found")
+            except Problem as exc:
+                self.reply(exc.status,{"error":exc.message})
+            except sqlite3.Error:
+                self.reply(503,{"error":"Database operation failed"})
+        def do_GET(self): self.route("GET")
+        def do_POST(self): self.route("POST")
+        def do_PATCH(self): self.route("PATCH")
+    return Handler
+
+def make_server(path,token,port=8766):
+    if not isinstance(token,str) or len(token)<32:
+        raise ValueError("Set a random local development token of at least 32 characters")
+    initialize(path)
+    return ThreadingHTTPServer(("127.0.0.1",port),handler(path,token))
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db",default="backend/yo-local.sqlite3")
+    parser.add_argument("--port",type=int,default=8766)
+    args=parser.parse_args()
+    server=make_server(args.db,os.environ.get("YO_DEV_TOKEN",""),args.port)
+    print(f"Local development API: http://127.0.0.1:{server.server_port}/api/v1/health",flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
