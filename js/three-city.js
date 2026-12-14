@@ -4,7 +4,7 @@ import {createOptimizer} from './auto-optimizer.mjs';
 import {roomBlueprint,assembleScene} from './scene-builder.mjs';
 import {applyReceptionDetails} from './reception-design.mjs';
 import {applyInteriorDetails} from './interior-design.mjs';
-import {educationScene} from './education-scene.mjs?v=interior1';
+import {educationScene} from './education-scene.mjs?v=interior2';
 const optimizer=createOptimizer({mode:new URLSearchParams(location.search).get('quality')||'auto',deviceRatio:window.devicePixelRatio||1,memory:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0});
 let renderSize={w:0,h:0,ratio:0};
 import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
