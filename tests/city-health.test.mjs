@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import '../js/objects-manager.js';
+import '../js/city-backup.js';
+import '../js/city-health.js';
+const api=globalThis.YOObjects,backup=globalThis.YOCityBackup,health=globalThis.YOCityHealth;
+const defaults=vm.runInNewContext(readFileSync(new URL('../js/state.js',import.meta.url),'utf8')+'\nCITY_DEFAULTS;');
+const globals={YOObjects:api,YOCityBackup:backup,YOEnvironment:{options(){},theme(){}},YOSmartBoards:{range(){},snapshot(){}},YOVisualObjects:{mount(){}}};
+const inspect=(raw,extra={})=>health.inspect({raw,defaults,api,backup,globals,now:0,...extra});
+const status=(r,id)=>r.checks.find(c=>c.id===id).status;
+test('health report checks modules, valid data, byte counts and references without mutation',()=>{const raw=JSON.stringify(defaults),r=inspect(raw,{rollback:raw});assert.equal(status(r,'integrity'),'ok');assert.equal(status(r,'YOObjects'),'ok');assert.equal(status(r,'rollback'),'ok');assert.equal(status(r,'references'),'ok');assert.equal(r.storage.totalBytes,2*Buffer.byteLength(raw));assert.equal(r.checkedAt,'1970-01-01T00:00:00.000Z');assert.equal(r.counts.objects,0);assert.equal(r.scope,'local-admin')});
+test('health flags malformed storage, unavailable modules and invalid backup',()=>{const r=inspect('{',{rollback:'{}',globals:{}});assert.equal(status(r,'storage'),'error');assert.equal(status(r,'integrity'),'unknown');assert.equal(status(r,'YOObjects'),'error');assert.equal(status(r,'rollback'),'warning');assert.equal(status(inspect(null,{storageError:true}),'storage'),'error');assert.equal(status(inspect('{}'),'integrity'),'error')});
+test('health flags missing layer references',()=>{const raw=JSON.stringify({...defaults,interactiveObjects:[{id:'sign-test',title:'Test',view:'map',district:'center',layer:'layer-missing',x:0,z:32}]});assert.equal(status(inspect(raw),'references'),'warning')});
