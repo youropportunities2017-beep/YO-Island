@@ -40,7 +40,7 @@ def connect(path):
 def initialize(path):
     with closing(connect(path)) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2,3,4):
+        if version not in (0,1,2,3,4,5):
             raise RuntimeError("Unsupported database schema")
         if version==0:
             db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
@@ -50,6 +50,8 @@ def initialize(path):
             db.executescript(Path(__file__).with_name("collections.sql").read_text(encoding="utf-8"))
         if version<4:
             db.executescript(Path(__file__).with_name("pages.sql").read_text(encoding="utf-8"))
+        if version<5:
+            db.executescript(Path(__file__).with_name("menu.sql").read_text(encoding="utf-8"))
 
 def fields(value):
     if not isinstance(value,dict) or set(value) != {"type","title","bodyText","locale"}:
@@ -401,6 +403,53 @@ def page_results(db,id,admin):
         sections.append(collection_results(db,cid,False,{"limit":["10"]}))
     return {"page":p if admin else {k:p[k] for k in ("id","title","intro")},"sections":sections}
 
+def menu_row(db,admin):
+    row=db.execute("SELECT version,groups_json FROM dynamic_menu WHERE id=1").fetchone()
+    groups=json.loads(row["groups_json"])
+    if admin:
+        return {"version":row["version"],"groups":groups}
+    enabled={r["id"]:r["title"] for r in db.execute("SELECT id,title FROM dynamic_pages WHERE enabled=1")}
+    result=[]
+    for group in groups:
+        if not group["visible"]:
+            continue
+        items=[{"pageId":i["pageId"],"title":i["title"] or enabled[i["pageId"]]} for i in group["items"] if i["visible"] and i["pageId"] in enabled]
+        if items:
+            result.append({"title":group["title"],"items":items})
+    return {"groups":result}
+
+def menu_write(path,data):
+    if not isinstance(data,dict) or set(data)!={"expectedVersion","groups"} or type(data["expectedVersion"]) is not int or not isinstance(data["groups"],list) or len(data["groups"])>12:
+        raise Problem(422,"Invalid menu")
+    def title(v,required=False):
+        if not isinstance(v,str) or len(v.strip())>120 or required and not v.strip() or re.search(r"[<>\x00-\x1f]",v):
+            raise Problem(422,"Invalid menu title")
+        return v.strip()
+    with closing(connect(path)) as db,db:
+        db.execute("BEGIN IMMEDIATE")
+        old=menu_row(db,True)
+        if old["version"]!=data["expectedVersion"]:
+            raise Problem(409,"Menu version conflict")
+        groups=[]
+        count=0
+        for g in data["groups"]:
+            if not isinstance(g,dict) or set(g)!={"title","visible","items"} or type(g["visible"]) is not bool or not isinstance(g["items"],list):
+                raise Problem(422,"Invalid menu group")
+            items=[]
+            seen=set()
+            for i in g["items"]:
+                if not isinstance(i,dict) or set(i)!={"pageId","title","visible"} or not isinstance(i["pageId"],str) or type(i["visible"]) is not bool or i["pageId"] in seen:
+                    raise Problem(422,"Invalid menu item")
+                page_row(db,i["pageId"])
+                seen.add(i["pageId"])
+                count+=1
+                if count>50:
+                    raise Problem(422,"Menu item limit")
+                items.append({"pageId":i["pageId"],"title":title(i["title"]),"visible":i["visible"]})
+            groups.append({"title":title(g["title"],True),"visible":g["visible"],"items":items})
+        db.execute("UPDATE dynamic_menu SET groups_json=?,version=version+1 WHERE id=1",(json.dumps(groups,ensure_ascii=False),))
+        return menu_row(db,True)
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -459,6 +508,13 @@ def handler(path,token):
                         return self.reply(200,{"items":label_counts(db)})
                 if admin and url.path==BASE+"/admin/labels/batch" and method=="POST":
                     return self.reply(200,label_batch(path,self.input()))
+                if url.path==BASE+("/admin/menu" if admin else "/public/menu"):
+                    if method=="GET":
+                        with closing(connect(path)) as db:
+                            db.execute("BEGIN")
+                            return self.reply(200,menu_row(db,admin))
+                    if admin and method=="PATCH":
+                        return self.reply(200,menu_write(path,self.input()))
                 page_path=BASE+("/admin/pages" if admin else "/public/pages")
                 if url.path==page_path and method=="GET":
                     with closing(connect(path)) as db:

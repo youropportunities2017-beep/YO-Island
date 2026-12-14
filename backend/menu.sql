@@ -1,0 +1,5 @@
+BEGIN IMMEDIATE;
+CREATE TABLE IF NOT EXISTS dynamic_menu (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL CHECK(version>=1), groups_json TEXT NOT NULL);
+INSERT OR IGNORE INTO dynamic_menu VALUES (1,1,'[]');
+PRAGMA user_version=5;
+COMMIT;
