@@ -1,7 +1,7 @@
 'use strict';
 (function(){
  const $=id=>document.getElementById(id),cms=window.YOCMS,esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let data=cms.read(),id=0;
+ let data=cms.read(),id=0,revision=null,busy=false;
  const roomName=n=>n<7?FLOORS[0][n+1]:window.YOUpperFloors.get(n)?.title;
  $('cmsRoom').innerHTML=Array.from({length:6},(_,i)=>'<optgroup label="'+esc('Հարկ '+(i+1)+' · '+FLOORS[i][0])+'">'+cms.ids.filter(n=>(n<7?1:window.YOUpperFloors.byRoom(n)?.floor)===i+1).map(n=>'<option value="'+n+'">'+esc(roomName(n))+'</option>').join('')+'</optgroup>').join('');
  function status(s){$('message').textContent=s}
@@ -17,5 +17,11 @@
  $('cmsClear').onclick=()=>{if(!confirm('Մաքրե՞լ այս սրահի լրացուցիչ բովանդակությունը։'))return;$('cmsIntro').value='';$('cmsCards').replaceChildren();save()};
  $('cmsExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='yo-center-cms.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
  $('cmsImport').onchange=async()=>{const f=$('cmsImport').files[0];if(!f)return;try{if(f.size>500000)throw Error('size');const v=cms.parse(await f.text());if(confirm('Փոխարինե՞լ պահպանված բոլոր CMS տվյալները։')){data=cms.save(v);load();status('Ներմուծված է։')}}catch{status('Անվավեր CMS ֆայլ։')}finally{$('cmsImport').value=''}};
+ function statusServer(s){$('cmsServerStatus').textContent=s}
+ function lock(v){busy=v;$('cmsLoadServer').disabled=v;$('cmsCheckServer').disabled=v;$('cmsPublish').disabled=v||revision===null}
+ async function checkServer(replace){if(busy)return;if(replace&&!confirm('Փոխարինե՞լ տեղական սևագիրը հանրային տարբերակով։'))return;lock(true);try{const v=await cms.fetchPublished();if(replace){data=cms.save(v.data);load()}revision=v.revision;statusServer('Հանրային տարբերակ՝ '+revision)}catch{revision=null;statusServer('Սերվերը հասանելի չէ կամ դեռ կարգավորված չէ։')}finally{lock(false)}}
+ $('cmsCheckServer').onclick=()=>checkServer(false);
+ $('cmsLoadServer').onclick=()=>checkServer(true);
+ $('cmsPublish').onclick=async()=>{if(busy||revision===null)return;const token=$('cmsToken').value;$('cmsToken').value='';if(token.length<32){statusServer('Մուտքագրեք գաղտնի բանալին։');return}if(JSON.stringify(draft())!==JSON.stringify(data.rooms[id]||{intro:'',cards:[]})){statusServer('Նախ պահպանեք ընթացիկ սրահի սևագիրը։');return}if(!confirm('Փոխարինե՞լ բոլոր հանրային սրահների բովանդակությունը պահպանված տեղական տարբերակով։'))return;lock(true);try{const v=await cms.publish(revision,data,token);revision=v.revision;statusServer('Հրապարակված է՝ տարբերակ '+revision)}catch(e){revision=null;statusServer('Հրապարակումը չհաջողվեց։ '+e.message+'։ Ստուգեք հանրային տարբերակը։')}finally{lock(false)}};
  load();
 })();
