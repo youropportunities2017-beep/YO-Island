@@ -7,7 +7,7 @@ for(const name of entries){const info=await lstat(join(root,name));if(info.isSym
 await rm(dist,{recursive:true,force:true});
 await mkdir(dist,{recursive:true});
 for(const name of entries)await cp(join(root,name),join(dist,name),{recursive:true,filter:async source=>{const info=await lstat(source);if(info.isSymbolicLink())throw Error('Unexpected symbolic link');return true}});
-for(const file of ['index.html','cms-core.html','cms-connection.html']){const content=await readFile(join(dist,file),'utf8');if(!content.includes('3.04 Alpha'))throw Error('Incorrect preview version: '+file)}
+for(const file of ['index.html','cms-core.html','cms-connection.html']){const content=await readFile(join(dist,file),'utf8');if(!content.includes('3.05 Alpha'))throw Error('Incorrect preview version: '+file)}
 const visitor=await readFile(join(dist,'index.html'),'utf8');
 if(/href\s*=\s*["'](?:admin|cms-core|cms-connection|world-studio)\.html/i.test(visitor))throw Error('Administrative navigation leaked into visitor page');
-console.log('YO 3.04 static preview assembled in dist (no backend or database included).');
+console.log('YO 3.05 static preview assembled in dist (no backend or database included).');
