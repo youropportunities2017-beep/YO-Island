@@ -34,5 +34,8 @@ try{
  await admin.locator('#objectPresets summary').click();await admin.locator('[name="x"]').fill('50');await admin.locator('[name="z"]').fill('50');await admin.locator('#presetKind').selectOption('rest');
  assert.equal(await admin.locator('#presetApply').isEnabled(),true);assert.match(await admin.locator('#presetStatus').textContent(),/4/);
  await admin.locator('#presetApply').click();await admin.locator('#objectSearch').fill('');await admin.locator('#objectKind').selectOption('');assert.equal(await admin.locator('[data-sign-edit]').count(),6);
+ await admin.locator('#customPresets summary').click();await admin.locator('#customPresetTitle').fill('My custom layout');await admin.locator('[data-capture-object]').first().check();await admin.locator('#customPresetSave').click();
+ await admin.reload();await admin.locator('[data-tab="objects"]').click();await admin.locator('#objectPresets summary').click();await admin.locator('[name="x"]').fill('70');await admin.locator('[name="z"]').fill('70');
+ const customOption=admin.locator('#presetKind option').filter({hasText:'My custom layout'});await customOption.waitFor({state:'attached'});await admin.locator('#presetKind').selectOption(await customOption.getAttribute('value'));assert.equal(await admin.locator('#presetApply').isEnabled(),true);await admin.locator('#presetApply').click();assert.equal(await admin.locator('[data-sign-edit]').count(),7);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
