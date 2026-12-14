@@ -21,9 +21,10 @@ jobs:
           node --check js/world-studio.mjs
           node --check js/functional-engine.js
           node --check js/auto-optimizer.mjs
+          node --check js/npc-engine.js
           node --check js/navigation-engine.js
           node --check js/scene-builder.mjs
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
