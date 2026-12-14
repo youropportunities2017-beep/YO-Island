@@ -9,7 +9,7 @@ try{
   if(block)await page.route('https://cdn.3dassets.dev/**',r=>r.abort());
   await page.goto('http://127.0.0.1:8765/?engine=three&models=1');
   await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
-  await page.locator('nav [data-view="center"]').click();
+  await page.locator('#menuToggle').click();await page.locator('nav [data-view="center"]').click();
   await page.locator('#enterYouth3D').click();
   await page.waitForFunction(()=>window.YORoomAssetStatus?.loaded+window.YORoomAssetStatus?.failed>=2,null,{timeout:60000});
   await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthplan'})));

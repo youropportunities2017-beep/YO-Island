@@ -28,7 +28,7 @@ jobs:
           node --check js/interior-design.mjs
           node --check js/floor-two.js
           node --check js/education-scene.mjs
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
@@ -42,6 +42,8 @@ jobs:
           node tests/first-floor-visual-smoke.mjs
           node tests/floor-two-smoke.mjs
           node tests/floor-three-smoke.mjs
+          node tests/floor-four-smoke.mjs
+          node tests/mobile-menu-smoke.mjs
 
       - name: Save center screenshots
         if: always()

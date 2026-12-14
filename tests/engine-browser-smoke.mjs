@@ -10,7 +10,7 @@ try {
   await page.route('https://api.open-meteo.com/**',r=>r.abort());
   await page.goto('http://127.0.0.1:8765/?engine='+backend,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>!!window.YOThree,{timeout:60000});
-  await page.locator('nav [data-view="center"]').click();
+  await page.locator('#menuToggle').click();await page.locator('nav [data-view="center"]').click();
   await page.locator('#enterYouth3D').click();
   const expected=backend==='three'?'Three.js':'Babylon.js';
   await page.waitForFunction(name=>window.YOEnginePreviewStats?.backend===name,expected,{timeout:60000});

@@ -4,7 +4,7 @@ export function educationScene(id,catalog){
  const box=(...args)=>commands.push({type:'box',args});
  const sign=(label,x,y,z,w,h,rot=0,action=null)=>commands.push({type:'sign',args:[label,x,y,z,w,h,rot],action});
  if(id===(catalog.hall??7)){
-  sign('ՀԱՐԿ '+(catalog.floor===3?3:2)+' · '+(catalog.title||'Կրթություն և ինքնազարգացում'),0,3.6,-10.7,15,1);
+  sign('ՀԱՐԿ '+(typeof catalog.floor==='number'?catalog.floor:2)+' · '+(catalog.title||'Կրթություն և ինքնազարգացում'),0,3.6,-10.7,15,1);
   sign('ՀԱՏԱԿԱԳԻԾ',0,1.8,-10.7,5,.9,0,'youthplan');
   for(const d of catalog.doors){
    const x=d.side*8.65;
@@ -17,10 +17,12 @@ export function educationScene(id,catalog){
  }else if(room){
   sign(room.title,0,3.6,-10.7,13,1);
   sign('ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ ԵՎ ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',0,2,-10.65,11,.8,0,'educationroom:'+id);
-  if(['cinema','music','quiz'].includes(room.layout)){
+  if(['cinema','music','quiz','conference','stage'].includes(room.layout)){
    box(0,0,-8,8,.32,3,accent);
-   sign(room.layout==='cinema'?'ԴԻՏՄԱՆ ԷԿՐԱՆ':room.layout==='music'?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.6,9,1.8,0,'educationroom:'+id);
+   sign(room.layout==='cinema'?'ԴԻՏՄԱՆ ԷԿՐԱՆ':room.layout==='music'?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':room.layout==='conference'?'ՀԱՄԱԺՈՂՈՎԻ ԲԵՄ':room.layout==='stage'?'ՆԵՐԿԱՅԱՑՄԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.6,9,1.8,0,'educationroom:'+id);
    for(const side of [-1,1])for(const z of [-4,0,4]){box(side*5.8,0,z,2.1,.48,1.1,accent);box(side*5.8,.48,z+.45,2.1,.7,.15,accent)}
+  }else if(room.layout==='discussion'){
+   for(const side of [-1,1])for(const z of [-5,0,5]){box(side*6.4,0,z,2.8,.72,2.2,accent);box(side*6.4,.72,z,2.9,.12,2.3,'#dfd4bf');for(const offset of [-1.5,1.5])box(side*6.4,0,z+offset,.65,.48,.65,'#597580')}
   }else if(room.layout==='gallery'){
    for(const side of [-1,1])for(const z of [-6,0,6]){box(side*7.3,0,z,1.1,.9,2.4,accent);sign('ՑՈՒՑԱԴՐՈՒԹՅՈՒՆ',side*8.48,2.25,z,3.5,1.6,-side*Math.PI/2,'educationroom:'+id)}
   }else if(room.layout==='lounge'){

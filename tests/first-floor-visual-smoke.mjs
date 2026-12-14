@@ -9,7 +9,7 @@ try {
  await page.route('https://api.open-meteo.com/**',r=>r.abort());
  await page.goto('http://127.0.0.1:8765/index.html?engine=three&quality=low');
  await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
- await page.locator('nav [data-view="center"]').click();
+ await page.locator('#menuToggle').click();await page.locator('nav [data-view="center"]').click();
  await page.locator('#enterYouth3D').click();
  await page.waitForFunction(()=>window.YOQualityStatus?.inside&&window.YOQualityStatus?.drawCalls>0);
  await mkdir('preview-screenshots',{recursive:true});
