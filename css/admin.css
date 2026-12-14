@@ -10,3 +10,5 @@
 .translation-row{width:100%;min-width:0;overflow-wrap:anywhere}.translation-row input{width:100%;box-sizing:border-box}.translation-row button{margin-top:4px}#translationRows{max-height:65vh;overflow:auto;padding:4px}
 
 #libraryList{max-height:55vh;overflow:auto;overscroll-behavior:contain}.library-row{min-width:0;width:100%;overflow-wrap:anywhere}.library-row button{margin-top:6px}#libraryPlan{max-height:35vh;overflow:auto}
+
+#revisionList,#revisionDetail{max-height:55vh;overflow:auto;overscroll-behavior:contain}.revision-field{min-width:0;width:100%;overflow-wrap:anywhere}.revision-field small{display:block;white-space:pre-wrap;margin:5px 0}.revision-field button{margin-top:6px}
