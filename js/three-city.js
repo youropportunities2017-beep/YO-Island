@@ -6,6 +6,7 @@ import {applyReceptionDetails} from './reception-design.mjs';
 import {applyInteriorDetails} from './interior-design.mjs';
 import {educationScene} from './education-scene.mjs?v=interior4';
 import {lightingProfile,surfaceProfile} from './interior-lighting.mjs?v=1';
+import {towerExterior,plazaInlays} from './environment-design.mjs?v=1';
 const optimizer=createOptimizer({mode:new URLSearchParams(location.search).get('quality')||'auto',deviceRatio:window.devicePixelRatio||1,memory:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0});
 let renderSize={w:0,h:0,ratio:0};
 import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
@@ -55,6 +56,7 @@ function youthTower(b){
  for(let j=-1;j<=1;j++)box(x+j*w*.14,1,f+.22,.16,4.5,.2,'#d4e7e8');
  box(x,5.5,f+1.9,w*.7,.42,3.8,silver,world,.35);
  for(let side of [-1,1])box(x+side*w*.31,.4,f+2.9,.28,5.2,.28,'#b9d0d5');
+ for(const part of towerExterior(b))box(...part);
  signSurface('YO YOUTH CENTER',x,6.55,f+.26,w*.7,1.5);
  towerScreen=signSurface('Բարի գալուստ YO Island',x,10.0,f+.28,w*.72,3.5);towerScreenText='';
  const logo=new THREE.TextureLoader().load('assets/yo-logo.webp');logo.colorSpace=THREE.SRGBColorSpace;
@@ -320,6 +322,7 @@ function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geo
 let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;seasonalLand=land;
 for(let [a,b,w] of data.roads)road(a,b,w);
 cylinder(0,.04,0,27,.13,'#e5dfcf');parkDetails();
+for(const part of plazaInlays())box(...part);
  // Inlaid radial paving and illuminated pedestrian approach.
  for(let j=0;j<24;j++){let a=j*Math.PI/12;let p=box(18*Math.sin(a),.18,18*Math.cos(a),.11,.025,17,'#bac1ba');p.rotation.y=a}
  for(let side of [-1,1])for(let z of [15,21,27,33,39]){let x=side*5;box(x,0,z,.28,1,.28,'#304f61');let m=new THREE.MeshStandardMaterial({color:'#e9f6ff',emissive:'#8edaff',emissiveIntensity:.2});nightLights.push(m);mesh(new THREE.SphereGeometry(.18,8,6),m,x,1.05,z)}
