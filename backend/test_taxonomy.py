@@ -38,7 +38,7 @@ class TaxonomyTest(BackendTest):
         initialize(legacy)
         initialize(legacy)
         with sqlite3.connect(legacy) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],3)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],4)
             self.assertEqual(db.execute("SELECT title FROM content WHERE id='old'").fetchone()[0],"Original")
             self.assertEqual(db.execute("SELECT count(*) FROM taxonomy_terms").fetchone()[0],0)
 
@@ -129,3 +129,36 @@ class TaxonomyTest(BackendTest):
         self.assertEqual(self.call(public)[1]["total"],3)
         self.assertEqual(self.call("/admin/content/"+one+"/archive","POST",{"expectedVersion":3},True)[0],200)
         self.assertEqual(self.call(public)[1]["total"],2)
+
+    def test_dynamic_pages(self):
+        def collection(title,enabled):
+            status,row=self.call("/admin/collections","POST",{"title":title,"description":"","type":"opportunity","categoryId":None,"query":"","match":"all","enabled":enabled,"tagIds":[]},True)
+            self.assertEqual(status,201)
+            return row
+        a,b,c=collection("First",True),collection("Second",True),collection("Hidden",False)
+        _,draft=self.call("/admin/content","POST",self.sample(),True)
+        self.assertEqual(self.call("/admin/pages")[0],401)
+        data={"title":"Education","intro":"Welcome","enabled":False,"collectionIds":[b["id"],c["id"],a["id"]]}
+        self.assertEqual(self.call("/admin/pages","POST",{**data,"collectionIds":[a["id"],a["id"]]},True)[0],422)
+        self.assertEqual(self.call("/admin/pages","POST",{**data,"collectionIds":["missing"]},True)[0],404)
+        status,p=self.call("/admin/pages","POST",data,True)
+        self.assertEqual(status,201)
+        admin="/admin/pages/"+p["id"]
+        public="/public/pages/"+p["id"]+"/results"
+        self.assertEqual(self.call(public)[0],404)
+        self.assertEqual(self.call("/public/pages")[1]["items"],[])
+        status,result=self.call(admin+"/results",auth=True)
+        self.assertEqual(status,200)
+        self.assertEqual([s["collection"]["id"] for s in result["sections"]],[b["id"],a["id"]])
+        self.assertEqual(result["sections"][0]["total"],0)
+        self.assertEqual(self.call(admin,"PATCH",{**data,"enabled":True,"expectedVersion":1},True)[0],200)
+        self.assertEqual(self.call(admin,"PATCH",{**data,"expectedVersion":1},True)[0],409)
+        self.assertEqual(self.call("/admin/content/"+draft["id"]+"/publish","POST",{"expectedVersion":1},True)[0],200)
+        status,result=self.call(public)
+        self.assertEqual(status,200)
+        self.assertNotIn("version",result["page"])
+        self.assertEqual([s["total"] for s in result["sections"]],[1,1])
+        self.assertEqual(self.call("/admin/content/"+draft["id"]+"/archive","POST",{"expectedVersion":2},True)[0],200)
+        self.assertEqual(self.call(public)[1]["sections"][0]["total"],0)
+        self.assertEqual(self.call(admin,"PATCH",{**data,"enabled":True,"collectionIds":[a["id"],b["id"]],"expectedVersion":2},True)[0],200)
+        self.assertEqual([s["collection"]["id"] for s in self.call(public)[1]["sections"]],[a["id"],b["id"]])
