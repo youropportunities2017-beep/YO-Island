@@ -78,5 +78,7 @@ try{
  const imported={...original,beacon:'purple'};await admin.locator('#backupFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'yo-city-backup',version:1,data:imported}))});await admin.locator('#backupApply').waitFor();await admin.waitForFunction(()=>!document.getElementById('backupApply').disabled);assert.equal((await read()).beacon,original.beacon);
  admin.once('dialog',d=>d.accept());await admin.locator('#backupApply').click();assert.equal((await read()).beacon,'purple');assert.equal((await read()).interactiveObjects.length,7);
  admin.once('dialog',d=>d.accept());await admin.locator('#backupRollback').click();assert.equal((await read()).beacon,original.beacon);assert.equal((await read()).interactiveObjects.length,7);
+ await admin.locator('[data-tab="health"]').first().click();const beforeHealth=await read();assert.equal(await admin.locator('#healthResults .health-error').count(),0);assert.ok(await admin.locator('#healthResults .health-ok').count()>=8);await admin.locator('#healthRefresh').click();assert.deepEqual(await read(),beforeHealth);
+ const dl=admin.waitForEvent('download');await admin.locator('#healthExport').click();assert.match((await dl).suggestedFilename(),/^yo-city-health-.*\.json$/);assert.deepEqual(await read(),beforeHealth);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
