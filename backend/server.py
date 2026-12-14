@@ -40,7 +40,7 @@ def connect(path):
 def initialize(path):
     with closing(connect(path)) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2,3):
+        if version not in (0,1,2,3,4):
             raise RuntimeError("Unsupported database schema")
         if version==0:
             db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
@@ -48,6 +48,8 @@ def initialize(path):
             db.executescript(Path(__file__).with_name("taxonomy.sql").read_text(encoding="utf-8"))
         if version<3:
             db.executescript(Path(__file__).with_name("collections.sql").read_text(encoding="utf-8"))
+        if version<4:
+            db.executescript(Path(__file__).with_name("pages.sql").read_text(encoding="utf-8"))
 
 def fields(value):
     if not isinstance(value,dict) or set(value) != {"type","title","bodyText","locale"}:
@@ -358,6 +360,59 @@ def collection_results(db,id,admin,params):
     info=c if admin else {k:c[k] for k in ("id","title","description")}
     return {"collection":info,"items":[public(r) for r in rows],"total":total,"nextCursor":rows[-1]["id"] if more else None}
 
+def page_row(db,id):
+    row=db.execute("SELECT * FROM dynamic_pages WHERE id=?",(id,)).fetchone()
+    if row is None:
+        raise Problem(404,"Page not found")
+    return {"id":row["id"],"slug":row["slug"],"title":row["title"],"intro":row["intro"],"enabled":bool(row["enabled"]),"version":row["version"],"collectionIds":[r[0] for r in db.execute("SELECT collection_id FROM page_collections WHERE page_id=? ORDER BY position",(id,))]}
+
+def page_write(path,id,data):
+    keys={"slug","title","intro","enabled","collectionIds"}
+    if not isinstance(data,dict) or set(data)!=(keys if id is None else keys|{"expectedVersion"}):
+        raise Problem(422,"Invalid page")
+    slug,title,intro,enabled,ids=(data[k] for k in ("slug","title","intro","enabled","collectionIds"))
+    if not isinstance(slug,str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*",slug) or len(slug)>80:
+        raise Problem(422,"Invalid page slug")
+    if not isinstance(title,str) or not 1<=len(title.strip())<=120 or not isinstance(intro,str) or len(intro.strip())>1000 or re.search(r"[<>\x00-\x08\x0b\x0c\x0e-\x1f]",title+intro):
+        raise Problem(422,"Invalid page text")
+    if type(enabled) is not bool or not isinstance(ids,list) or not 1<=len(ids)<=12 or any(not isinstance(v,str) for v in ids) or len(set(ids))!=len(ids):
+        raise Problem(422,"Invalid collection sections")
+    with closing(connect(path)) as db,db:
+        db.execute("BEGIN IMMEDIATE")
+        for cid in ids:
+            collection_row(db,cid)
+        try:
+            values=(slug,title.strip(),intro.strip(),int(enabled))
+            if id is None:
+                id=str(uuid.uuid4())
+                db.execute("INSERT INTO dynamic_pages VALUES (?,?,?,?,?,1)",(id,*values))
+            else:
+                old=page_row(db,id)
+                if type(data["expectedVersion"]) is not int or old["version"]!=data["expectedVersion"]:
+                    raise Problem(409,"Page version conflict")
+                db.execute("UPDATE dynamic_pages SET slug=?,title=?,intro=?,enabled=?,version=version+1 WHERE id=?",(*values,id))
+                db.execute("DELETE FROM page_collections WHERE page_id=?",(id,))
+            db.executemany("INSERT INTO page_collections VALUES (?,?,?)",[(id,cid,i) for i,cid in enumerate(ids)])
+        except sqlite3.IntegrityError:
+            raise Problem(409,"Page slug already exists")
+        return page_row(db,id)
+
+def page_view(db,key,admin):
+    if admin:
+        p=page_row(db,key)
+    else:
+        row=db.execute("SELECT id FROM dynamic_pages WHERE slug=? AND enabled=1",(key,)).fetchone()
+        if row is None:
+            raise Problem(404,"Page not found")
+        p=page_row(db,row[0])
+    sections=[]
+    for cid in p["collectionIds"]:
+        c=collection_row(db,cid)
+        if not c["enabled"]:
+            continue
+        sections.append(collection_results(db,cid,False,{"limit":["10"]}))
+    return {"page":p if admin else {k:p[k] for k in ("slug","title","intro")},"sections":sections}
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -416,6 +471,22 @@ def handler(path,token):
                         return self.reply(200,{"items":label_counts(db)})
                 if admin and url.path==BASE+"/admin/labels/batch" and method=="POST":
                     return self.reply(200,label_batch(path,self.input()))
+                page_path=BASE+("/admin/pages" if admin else "/public/pages")
+                if admin and url.path==page_path:
+                    if method=="GET":
+                        with closing(connect(path)) as db:
+                            db.execute("BEGIN")
+                            return self.reply(200,{"items":[page_row(db,r[0]) for r in db.execute("SELECT id FROM dynamic_pages ORDER BY title,id")]})
+                    if method=="POST":
+                        return self.reply(201,page_write(path,None,self.input()))
+                if url.path.startswith(page_path+"/"):
+                    parts=url.path[len(page_path)+1:].split("/")
+                    if admin and len(parts)==1 and method=="PATCH":
+                        return self.reply(200,page_write(path,parts[0],self.input()))
+                    if method=="GET" and ((admin and len(parts)==2 and parts[1]=="preview") or (not admin and len(parts)==1)):
+                        with closing(connect(path)) as db:
+                            db.execute("BEGIN")
+                            return self.reply(200,page_view(db,parts[0],admin))
                 collection_path=BASE+("/admin/collections" if admin else "/public/collections")
                 if url.path==collection_path and admin:
                     if method=="GET":
