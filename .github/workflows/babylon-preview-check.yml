@@ -19,7 +19,8 @@ jobs:
           node --input-type=module --check < js/room-assets.js
           node --check js/world-kit.mjs
           node --check js/world-studio.mjs
-          node --test tests/world-kit.test.mjs
+          node --check js/functional-engine.js
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
