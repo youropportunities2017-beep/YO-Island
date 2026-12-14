@@ -220,7 +220,7 @@ def label_batch(path,data):
     if not isinstance(data,dict) or set(data)!={"action","sourceId","targetId","items","preview","fingerprint"}:
         raise Problem(422,"Invalid label operation")
     action,source,target,items,preview,fingerprint=(data[k] for k in ("action","sourceId","targetId","items","preview","fingerprint"))
-    if action not in ("add","remove","replace","merge") or type(preview) is not bool or not isinstance(items,list) or not isinstance(fingerprint,str):
+    if action not in ("add","remove","replace","merge") or type(preview) is not bool or not isinstance(items,list) or not isinstance(fingerprint,str) or (not preview and not re.fullmatch(r"[0-9a-f]{64}",fingerprint)):
         raise Problem(422,"Invalid label operation")
     if (action in ("remove","replace","merge") and not isinstance(source,str)) or (action=="add" and source is not None) or (action in ("add","replace","merge") and not isinstance(target,str)) or (action=="remove" and target is not None) or source==target:
         raise Problem(422,"Invalid labels")
