@@ -40,12 +40,14 @@ def connect(path):
 def initialize(path):
     with closing(connect(path)) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1,2):
+        if version not in (0,1,2,3):
             raise RuntimeError("Unsupported database schema")
         if version==0:
             db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
         if version<2:
             db.executescript(Path(__file__).with_name("taxonomy.sql").read_text(encoding="utf-8"))
+        if version<3:
+            db.executescript(Path(__file__).with_name("collections.sql").read_text(encoding="utf-8"))
 
 def fields(value):
     if not isinstance(value,dict) or set(value) != {"type","title","bodyText","locale"}:
@@ -278,6 +280,84 @@ def label_batch(path,data):
                 revision(db,get_row(db,p["id"]),"edit")
         return {"preview":preview,"fingerprint":digest,"items":plan,"count":len(changed)}
 
+def collection_row(db,id):
+    row=db.execute("SELECT * FROM smart_collections WHERE id=?",(id,)).fetchone()
+    if row is None:
+        raise Problem(404,"Collection not found")
+    return {"id":row["id"],"title":row["title"],"description":row["description"],"type":row["content_type"],"categoryId":row["category_id"],"query":row["query"],"match":row["match_mode"],"enabled":bool(row["enabled"]),"version":row["version"],"tagIds":[r[0] for r in db.execute("SELECT term_id FROM collection_tags WHERE collection_id=? ORDER BY term_id",(id,))]}
+
+def collections(db):
+    return [collection_row(db,r[0]) for r in db.execute("SELECT id FROM smart_collections ORDER BY title,id")]
+
+def collection_write(path,id,data):
+    keys={"title","description","type","categoryId","query","match","enabled","tagIds"}
+    if not isinstance(data,dict) or set(data)!=(keys if id is None else keys|{"expectedVersion"}):
+        raise Problem(422,"Invalid collection")
+    for k,limit in (("title",120),("description",500),("query",120)):
+        v=data[k]
+        if not isinstance(v,str) or len(v.strip())>limit or (k=="title" and not v.strip()) or re.search(r"[<>\x00-\x1f]",v):
+            raise Problem(422,"Invalid collection text")
+    kind,category,tags,match,enabled=(data[k] for k in ("type","categoryId","tagIds","match","enabled"))
+    if not isinstance(kind,str) or kind and kind not in TYPES or category is not None and not isinstance(category,str) or not isinstance(tags,list) or len(tags)>24 or any(not isinstance(t,str) for t in tags) or len(set(tags))!=len(tags) or match not in ("all","any") or type(enabled) is not bool:
+        raise Problem(422,"Invalid collection filters")
+    with closing(connect(path)) as db,db:
+        db.execute("BEGIN IMMEDIATE")
+        if category is not None and term_row(db,category)["kind"]!="category":
+            raise Problem(422,"Category required")
+        if any(term_row(db,t)["kind"]!="tag" for t in tags):
+            raise Problem(422,"Tag required")
+        values=(data["title"].strip(),data["description"].strip(),kind,category,data["query"].strip(),match,int(enabled))
+        if id is None:
+            id=str(uuid.uuid4())
+            db.execute("INSERT INTO smart_collections VALUES (?,?,?,?,?,?,?,?,1)",(id,*values))
+        else:
+            old=collection_row(db,id)
+            if type(data["expectedVersion"]) is not int or old["version"]!=data["expectedVersion"]:
+                raise Problem(409,"Collection version conflict")
+            db.execute("UPDATE smart_collections SET title=?,description=?,content_type=?,category_id=?,query=?,match_mode=?,enabled=?,version=version+1 WHERE id=?",(*values,id))
+            db.execute("DELETE FROM collection_tags WHERE collection_id=?",(id,))
+        db.executemany("INSERT INTO collection_tags VALUES (?,?)",[(id,t) for t in tags])
+        return collection_row(db,id)
+
+def collection_results(db,id,admin,params):
+    c=collection_row(db,id)
+    if not admin and not c["enabled"]:
+        raise Problem(404,"Collection not found")
+    try:
+        if set(params)-{"limit","after"} or any(len(v)!=1 for v in params.values()):
+            raise ValueError()
+        limit=int(params.get("limit",["25"])[0])
+        after=params.get("after",[""])[0]
+        if not 1<=limit<=100 or len(after)>100:
+            raise ValueError()
+    except ValueError:
+        raise Problem(400,"Invalid pagination")
+    where=["c.status='published'"]
+    args=[]
+    if c["type"]:
+        where.append("c.type=?")
+        args.append(c["type"])
+    if c["categoryId"]:
+        where.append("EXISTS (SELECT 1 FROM content_categories cc WHERE cc.content_id=c.id AND cc.term_id=?)")
+        args.append(c["categoryId"])
+    if c["query"]:
+        db.create_function("yo_lower",1,lambda v:v.lower())
+        where.append("(instr(yo_lower(c.title),?)>0 OR instr(yo_lower(c.body_text),?)>0)")
+        args.extend([c["query"].lower()]*2)
+    if c["tagIds"]:
+        marks=",".join("?" for _ in c["tagIds"])
+        where.append("(SELECT count(*) FROM content_tags ct WHERE ct.content_id=c.id AND ct.term_id IN ("+marks+"))"+("=?" if c["match"]=="all" else ">0"))
+        args.extend(c["tagIds"])
+        if c["match"]=="all":
+            args.append(len(c["tagIds"]))
+    clause=" AND ".join(where)
+    total=db.execute("SELECT count(*) FROM content c WHERE "+clause,args).fetchone()[0]
+    rows=[dict(r) for r in db.execute("SELECT c.* FROM content c WHERE "+clause+" AND c.id>? ORDER BY c.id LIMIT ?",(*args,after,limit+1))]
+    more=len(rows)>limit
+    rows=rows[:limit]
+    info=c if admin else {k:c[k] for k in ("id","title","description")}
+    return {"collection":info,"items":[public(r) for r in rows],"total":total,"nextCursor":rows[-1]["id"] if more else None}
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -336,6 +416,25 @@ def handler(path,token):
                         return self.reply(200,{"items":label_counts(db)})
                 if admin and url.path==BASE+"/admin/labels/batch" and method=="POST":
                     return self.reply(200,label_batch(path,self.input()))
+                collection_path=BASE+("/admin/collections" if admin else "/public/collections")
+                if url.path==collection_path and admin:
+                    if method=="GET":
+                        with closing(connect(path)) as db:
+                            return self.reply(200,{"items":collections(db)})
+                    if method=="POST":
+                        return self.reply(201,collection_write(path,None,self.input()))
+                if url.path.startswith(collection_path+"/"):
+                    parts=url.path[len(collection_path)+1:].split("/")
+                    if len(parts)==1 and admin and method=="PATCH":
+                        return self.reply(200,collection_write(path,parts[0],self.input()))
+                    if len(parts)==2 and parts[1]=="results" and method=="GET":
+                        try:
+                            params=parse_qs(url.query,keep_blank_values=True,max_num_fields=2)
+                        except ValueError:
+                            raise Problem(400,"Invalid pagination")
+                        with closing(connect(path)) as db:
+                            db.execute("BEGIN")
+                            return self.reply(200,collection_results(db,parts[0],admin,params))
                 taxonomy_path=BASE+"/admin/taxonomy"
                 if admin and url.path==taxonomy_path:
                     if method=="GET":
