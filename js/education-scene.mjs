@@ -21,6 +21,18 @@ export function educationScene(id,catalog){
    box(0,0,-8,8,.32,3,accent);
    sign(room.layout==='cinema'?'ԴԻՏՄԱՆ ԷԿՐԱՆ':room.layout==='music'?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':room.layout==='conference'?'ՀԱՄԱԺՈՂՈՎԻ ԲԵՄ':room.layout==='stage'?'ՆԵՐԿԱՅԱՑՄԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.6,9,1.8,0,'educationroom:'+id);
    for(const side of [-1,1])for(const z of [-4,0,4]){box(side*5.8,0,z,2.1,.48,1.1,accent);box(side*5.8,.48,z+.45,2.1,.7,.15,accent)}
+   }else if(['radio','podcast','media'].includes(room.layout)){
+   for(const side of [-1,1])for(const z of [-5,0,5]){
+    box(side*6.4,0,z,2.8,.75,1.8,accent);box(side*6.4,.75,z,2.9,.12,1.9,'#d1c5b4');
+    box(side*6.4,0,z+1.3,.65,.45,.65,'#536d7b');
+    if(room.layout==='media'){box(side*6.4,.87,z-.5,1.4,.72,.12,'#1c344b');box(side*6.4,.87,z+.3,1.25,.08,.42,'#263d50')}
+    else{box(side*6.4,.87,z-.25,.16,.08,.16,'#192f3e');box(side*6.4,.95,z-.25,.07,.38,.07,'#647d83');box(side*6.4,1.33,z-.25,.16,.2,.16,'#344c59');box(side*7.9,0,z,.12,2.9,2.7,'#697e8a')}
+   }
+   sign(room.layout==='radio'?'ՌԱԴԻՈ ՍՏՈՒԴԻԱ':room.layout==='podcast'?'ՓՈԴՔԱՍԹ ՍՏՈՒԴԻԱ':'ՄԵԴԻԱ ՍՏՈՒԴԻԱ',0,2.8,-10.55,9,1.1,0,'educationroom:'+id);
+  }else if(room.layout==='countries'){
+   for(const side of [-1,1])for(const z of [-6,0,6]){
+    box(side*7.4,0,z,1.0,.9,2.7,accent);sign('ԵՐԿՐՆԵՐ ԵՎ ՄՇԱԿՈՒՅԹՆԵՐ',side*8.45,2.2,z,3.5,1.35,-side*Math.PI/2,'educationroom:'+id)
+   }
   }else if(['office','cowork','grant'].includes(room.layout)){
    for(const side of [-1,1])for(const z of [-5,0,5]){
     box(side*6.4,0,z,2.6,.74,1.65,accent);box(side*6.4,.74,z,2.7,.10,1.75,'#e0d3bc');
