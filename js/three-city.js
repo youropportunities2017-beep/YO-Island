@@ -278,7 +278,7 @@ function buildYouthRoom(i){
   sign('ԲՈԼՈՐ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐԸ',0,2.6,-10.55,8,.8);g.children[g.children.length-1].userData.action='youthroom:6';
   for(let z of [-2,2])for(let side of [-1,1])B(side*5.5,0,z,2.8,.48,.8,'#795e91');
  }
- B(0,0,10.7,2.8,3,.15,'#32657a');const l=new THREE.HemisphereLight('#ffffff','#e0e9ec',1.2);g.add(l);return g;
+ B(0,0,10.7,2.8,3,.15,'#32657a').userData.action='room-return';sign('ԵԼՔ · ԸՆԴՈՒՆԱՐԱՆ',0,3.25,10.55,3.7,.55,Math.PI);g.children[g.children.length-1].userData.action='room-return';const l=new THREE.HemisphereLight('#ffffff','#e0e9ec',1.2);g.add(l);return g;
 }
 function buildYouthInterior(){
  youthInterior=new THREE.Group();scene.add(youthInterior);const g=youthInterior;
@@ -287,7 +287,7 @@ function buildYouthInterior(){
  B(-12,0,0,.25,6,28,'#d8e4e4');B(12,0,0,.25,6,28,'#d8e4e4');B(0,0,-14,24,6,.25,'#e2e9e8');B(0,0,14,24,.45,.25,'#b2cfda');B(0,5.2,14,24,.8,.25,'#d1e3e8');
  const glazing=new THREE.MeshStandardMaterial({color:'#87b5cc',transparent:true,opacity:.38,metalness:.15,roughness:.2,depthWrite:false});
  for(let j=-5;j<=5;j++){if(j===0)continue;let pane=mesh(cube,glazing,j*2,.45+2.375,13.95,g);pane.scale.set(1.85,4.75,.12);B(j*2-1,.45,13.8,.12,4.75,.18,'#335e75')}
- B(0,0,13.85,2.1,4.5,.16,'#416f86');
+ B(0,0,13.85,2.1,4.5,.16,'#416f86').userData.action='center-exit';
  for(let j=-5;j<=5;j++)B(j*2,0,0,.025,.015,28,'#aebdc0');
  for(let j=-6;j<=6;j++)B(0,.015,j*2,24,.015,.025,'#aebdc0');
  for(let z of [-10,-5,0,5,10]){B(-10.8,0,z,.45,5.8,.5,'#346b84');B(10.8,0,z,.45,5.8,.5,'#346b84');B(0,5.65,z,8,.1,.25,'#f7ffff')}
@@ -299,22 +299,22 @@ function buildYouthInterior(){
  for(let side of [-1,1]){B(side*10.9,.3,0,.12,.15,25,'#325d74');B(side*10.9,4.9,0,.12,.1,25,'#8fc8d8')}
  for(let z of [-10,-4,2,8]){B(0,5.55,z,7,.18,1,'#264e63');const light=new THREE.MeshBasicMaterial({color:'#e2faff'});let strip=mesh(cube,light,0,5.52,z,g);strip.scale.set(6.6,.05,.45)}
 
- B(8,0,-13.45,3.2,3.5,.35,'#829ca9');B(7.25,.15,-13.2,1.43,3,.15,'#bcd0d8');B(8.75,.15,-13.2,1.43,3,.15,'#bcd0d8');B(9.85,1.1,-13.1,.25,.8,.12,'#295b78');
- signSurface('ՎԵՐԵԼԱԿ · 1',8,3.95,-13.1,3.3,.65);
- B(-8,0,-13.35,3.8,2.8,.18,'#aac5cc');signSurface('ՀԱՏԱԿԱԳԻԾ',-8,3.2,-13.1,3.8,.7);
+ B(8,0,-13.45,3.2,3.5,.35,'#829ca9');B(7.25,.15,-13.2,1.43,3,.15,'#bcd0d8').userData.action='youthlift';B(8.75,.15,-13.2,1.43,3,.15,'#bcd0d8').userData.action='youthlift';B(9.85,1.1,-13.1,.25,.8,.12,'#295b78').userData.action='youthlift';
+ signSurface('ՎԵՐԵԼԱԿ · 1',8,3.95,-13.1,3.3,.65);g.children[g.children.length-1].userData.action='youthlift';
+ B(-8,0,-13.35,3.8,2.8,.18,'#aac5cc').userData.action='youthplan';signSurface('ՀԱՏԱԿԱԳԻԾ',-8,3.2,-13.1,3.8,.7);g.children[g.children.length-1].userData.action='youthplan';signSurface('ՍԵՂՄԵՔ · 6 ՍՐԱՀ',-8,1.7,-13.19,3.4,.75);g.children[g.children.length-1].userData.action='youthplan';
  for(let side of [-1,1]){B(side*.15,0,-9.35,.23,.86,.25,'#283744');B(side*.15,0,-9.23,.24,.12,.43,'#1d2931');let arm=mesh(new THREE.CapsuleGeometry(.10,.47,4,8),mat('#244c6c'),side*.39,1.12,-9.35,g);arm.rotation.z=side*.12;sphere(side*.43,.8,-9.35,.095,'#c4a38c',g)}
  let torso=mesh(new THREE.CapsuleGeometry(.29,.43,5,12),mat('#244c6c'),0,1.24,-9.35,g);B(0,1.33,-9.065,.16,.3,.035,'#e2e8eb');B(0,1.43,-9.04,.06,.23,.025,'#3c829e');
  cylinder(0,1.5,-9.35,.11,.16,'#c4a38c',g);let head=sphere(0,1.82,-9.35,.23,'#c4a38c',g);head.scale.set(.9,1.12,.9);let hair=sphere(0,1.94,-9.38,.218,'#394854',g);hair.scale.set(1,.55,1);for(let side of [-1,1])sphere(side*.075,1.84,-9.15,.025,'#283744',g);
- signSurface('ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',0,2.55,-9.1,3.5,.6);
+ signSurface('ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',0,2.55,-9.1,3.5,.6);g.children[g.children.length-1].userData.action='youthguide';signSurface('ԻՆՉՊԵ՞Ս ԿԱՐՈՂ ԵՄ ՕԳՆԵԼ',0,.7,-7.16,3.7,.52);g.children[g.children.length-1].userData.action='youthguide';
 
  signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);
- signSurface('ԵԼՔ',0,3.6,13.8,4,.8);let exitSign=g.children[g.children.length-1];exitSign.rotation.y=Math.PI;
+ signSurface('ԵԼՔ',0,3.6,13.8,4,.8);let exitSign=g.children[g.children.length-1];exitSign.rotation.y=Math.PI;exitSign.userData.action='center-exit';
  for(let side of [-1,1]){B(side*5.8,.02,-1,3,.04,9,'#c1d6da');for(let z of [-4,3]){B(side*7.6,0,z,.8,.65,.8,'#e0e6e5');sphere(side*7.6,1.12,z,.65,'#568b69',g)}B(side*4,5.55,-2,.12,.15,18,'#a5e6f4')}
  lobbyScreen=signSurface('Բարի գալուստ YO',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
  const rooms=['Տաղավարներ','Հնարավորություններ','Քարտեզ','Շարժունություն','Կամավորություն','Հայտարարություններ'];
  for(let i=0;i<6;i++){let side=i<3?-1:1,z=7-(i%3)*7,x=side*11.8;
- B(x,0,z-1.25,.26,3.15,.2,'#235674');B(x,0,z+1.25,.26,3.15,.2,'#235674');B(x,3,z,.26,.16,2.7,'#235674');B(x+side*.06,.02,z,.08,2.98,2.25,'#173746');const a=B(x-side*.2,0,z-.53,.14,2.8,1.03,'#88bccb'),b=B(x-side*.2,0,z+.53,.14,2.8,1.03,'#88bccb');const indicator=B(x-side*.35,3.15,z,.16,.16,1.5,'#62bc83');lobbyDoors.push({a,b,indicator,x,z,i:i+1});
- signSurface(rooms[i],x-side*.24,3.65,z,3.8,.75);g.children[g.children.length-1].rotation.y=-side*Math.PI/2;
+ B(x,0,z-1.25,.26,3.15,.2,'#235674');B(x,0,z+1.25,.26,3.15,.2,'#235674');B(x,3,z,.26,.16,2.7,'#235674');B(x+side*.06,.02,z,.08,2.98,2.25,'#173746').userData.action='room-enter:'+(i+1);const a=B(x-side*.2,0,z-.53,.14,2.8,1.03,'#88bccb'),b=B(x-side*.2,0,z+.53,.14,2.8,1.03,'#88bccb');const indicator=B(x-side*.35,3.15,z,.16,.16,1.5,'#62bc83');lobbyDoors.push({a,b,indicator,x,z,i:i+1});for(const door of [a,b,indicator])door.userData.action='room-enter:'+(i+1);
+ signSurface(rooms[i],x-side*.24,3.65,z,3.8,.75);g.children[g.children.length-1].rotation.y=-side*Math.PI/2;g.children[g.children.length-1].userData.action='room-enter:'+(i+1);
  }
  for(let side of [-1,1]){B(side*6,.4,10,3,.45,1.1,'#477d92');B(side*6,.85,10.45,3,.65,.2,'#477d92');B(side*6,0,10,3,.4,.9,'#b0bdc1');cylinder(side*9,0,-11,.55,.7,'#a7b7b3',g);sphere(side*9,1.3,-11,.7,'#61935d',g)}
  world=old;
@@ -361,7 +361,7 @@ function refreshMiniature(data){
  }
  const active=new Set();for(const v of data.routes||[]){if(!Number.isFinite(v.x)||!Number.isFinite(v.z))continue;active.add(v.id);let o=mapVehicles.get(v.id);if(!o){o=box(0,py+.06,0,.06,.045,.095,v.color||'#e6be57',mapModel);o.userData.action='transport';mapVehicles.set(v.id,o)}o.position.x=v.x*sx;o.position.z=pz+v.z*sz;o.visible=true}for(const [id,o] of mapVehicles)o.visible=active.has(id);
 }
-window.YOThree={pick(clientX,clientY){const room=Array.from(youthRooms.values()).find(g=>g.visible);if(!renderer||!view||!room?.visible)return null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),view);const hits=ray.intersectObjects(room.children,true);return hits[0]?.object?.userData?.action||null},render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
+window.YOThree={pick(clientX,clientY){const room=youthInterior?.visible?youthInterior:Array.from(youthRooms.values()).find(g=>g.visible);if(!renderer||!view||!room?.visible)return null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),view);const hits=ray.intersectObjects(room.children,true).filter(hit=>hit.object.visible);return hits[0]?.object?.userData?.action||null},render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
 let sig=JSON.stringify([data.buildings,data.roads,data.closed]);if(sig!==signature){rebuild(data);signature=sig}
 let w=data.canvas.clientWidth,h=data.canvas.clientHeight;if(!w||!h)return false;if(renderer.domElement.clientWidth!==w||renderer.domElement.width!==Math.round(w*renderer.getPixelRatio()))renderer.setSize(w,h,false);else if(renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
 view.aspect=w/h;view.updateProjectionMatrix();let p=data.camera;if(data.cameraView==='aerial'){view.position.set(p.x- Math.sin(p.yaw)*65,115,p.z+Math.cos(p.yaw)*65);view.lookAt(p.x,0,p.z)}
