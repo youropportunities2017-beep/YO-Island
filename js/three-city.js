@@ -192,7 +192,7 @@ function buildEducationRoom(i){
  prefabShell(B,layout.accent);
  const prev=world;world=g;
  for(const cmd of layout.commands){
-  if(cmd.type==='box')B(...cmd.args);
+  if(cmd.type==='box'){const o=B(...cmd.args);if(cmd.action)o.userData.action=cmd.action}
   else {const [label,x,y,z,w,h,rot]=cmd.args;signSurface(label,x,y,z,w,h,layout.accent);const o=g.children[g.children.length-1];o.rotation.y=rot;if(cmd.action)o.userData.action=cmd.action}
  }
  world=prev;
