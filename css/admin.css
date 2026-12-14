@@ -20,3 +20,5 @@
 #collectionList,#collectionResult,#collectionTags{max-height:45vh;overflow:auto;overscroll-behavior:contain}#collectionTags label{overflow-wrap:anywhere}
 
 #dynamicPageList,#dynamicPageCollections,#dynamicPageResult{max-height:45vh;overflow:auto;overscroll-behavior:contain}.page-intro{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#menuGroupList,#menuItemList,#menuBuilderPreview{max-height:45vh;overflow:auto;overscroll-behavior:contain}#menuItemList input,#menuItemList select{max-width:100%}
