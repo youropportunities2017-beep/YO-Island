@@ -8,5 +8,14 @@
       "/api/*"
     ]
   },
-  "main": "worker.js"
+  "main": "worker.js",
+  "build": {
+    "command": "node scripts/build-preview.mjs",
+    "watch_dir": [
+      "css",
+      "js",
+      "assets",
+      "scripts"
+    ]
+  }
 }
