@@ -3,8 +3,8 @@ export function educationScene(id,catalog){
  const room=catalog.get(id),accent=room?.accent||'#326c94',commands=[];
  const box=(...args)=>commands.push({type:'box',args});
  const sign=(label,x,y,z,w,h,rot=0,action=null)=>commands.push({type:'sign',args:[label,x,y,z,w,h,rot],action});
- if(id===7){
-  sign('ՀԱՐԿ 2 · ԿՐԹՈՒԹՅՈՒՆ ԵՎ ԻՆՔՆԱԶԱՐԳԱՑՈՒՄ',0,3.6,-10.7,15,1);
+ if(id===(catalog.hall??7)){
+  sign('ՀԱՐԿ '+(catalog.floor===3?3:2)+' · '+(catalog.title||'Կրթություն և ինքնազարգացում'),0,3.6,-10.7,15,1);
   sign('ՀԱՏԱԿԱԳԻԾ',0,1.8,-10.7,5,.9,0,'youthplan');
   for(const d of catalog.doors){
    const x=d.side*8.65;
@@ -13,10 +13,19 @@ export function educationScene(id,catalog){
    sign('ՄՈՒՏՔ',d.side*8.48,1.45,d.z,1.8,.55,-d.side*Math.PI/2,'room-enter:'+d.id);
   }
   box(0,0,10.7,2.8,3,.15,'#7599aa');commands[commands.length-1].action='youthlift';
-  sign('ՎԵՐԵԼԱԿ · ՀԱՐԿ 1',0,2.15,10.59,2.6,.7,Math.PI,'youthlift');
+  sign('ՎԵՐԵԼԱԿ',0,2.15,10.59,2.6,.7,Math.PI,'youthlift');
  }else if(room){
   sign(room.title,0,3.6,-10.7,13,1);
   sign('ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ ԵՎ ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',0,2,-10.65,11,.8,0,'educationroom:'+id);
+  if(['cinema','music','quiz'].includes(room.layout)){
+   box(0,0,-8,8,.32,3,accent);
+   sign(room.layout==='cinema'?'ԴԻՏՄԱՆ ԷԿՐԱՆ':room.layout==='music'?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.6,9,1.8,0,'educationroom:'+id);
+   for(const side of [-1,1])for(const z of [-4,0,4]){box(side*5.8,0,z,2.1,.48,1.1,accent);box(side*5.8,.48,z+.45,2.1,.7,.15,accent)}
+  }else if(room.layout==='gallery'){
+   for(const side of [-1,1])for(const z of [-6,0,6]){box(side*7.3,0,z,1.1,.9,2.4,accent);sign('ՑՈՒՑԱԴՐՈՒԹՅՈՒՆ',side*8.48,2.25,z,3.5,1.6,-side*Math.PI/2,'educationroom:'+id)}
+  }else if(room.layout==='lounge'){
+   for(const side of [-1,1])for(const z of [-5,1,6]){box(side*6.4,0,z,2.8,.45,1.4,accent);box(side*7.55,.45,z,.35,.75,1.4,accent);box(side*5.2,0,z,.8,.45,.8,'#d5c6ac')}
+  }else {
   for(const side of [-1,1]){
    for(const z of [-5,0,5]){
     if(room.layout==='library'){
@@ -27,11 +36,12 @@ export function educationScene(id,catalog){
      box(side*6.2,.72,z,2.65,.12,1.7,'#dfd4bf');
      box(side*6.2,0,z+1.25,.66,.45,.65,'#597580');
      box(side*6.2,.45,z+1.51,.66,.53,.12,'#597580');
-     if(room.layout==='lab')box(side*6.2,.84,z-.35,1.05,.65,.12,'#213d53');
+     if(['lab','games','creative'].includes(room.layout))box(side*6.2,.84,z-.35,1.05,.65,.12,'#213d53');
      if(room.layout==='quiet')box(side*7.5,.84,z,.1,.8,1.6,'#9db8a9');
     }
    }
    sign(room.layout==='library'?'ՌԵՍՈՒՐՍՆԵՐ':'ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',side*8.47,2.1,-3,3.8,1.2,-side*Math.PI/2,'educationroom:'+id);
+  }
   }
   box(0,0,10.7,2.8,3,.15,'#32657a');commands[commands.length-1].action='room-return';
   sign('ԵԼՔ · ՄԻՋԱՆՑՔ',0,2.1,10.58,2.6,.7,Math.PI,'room-return');
