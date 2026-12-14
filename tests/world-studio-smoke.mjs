@@ -25,6 +25,10 @@ try{
  await page.locator('#content [data-room-enter="4"]').click();
  await page.waitForFunction(()=>window.YORendererStatus==='WebGL · Three.js'&&document.getElementById('location').textContent.includes('Շարժուն'),null,{timeout:30000});
  const quality=await page.evaluate(()=>window.YOQualityStatus);assert.equal(quality.name,'low');assert.equal(quality.ratio,.8);assert.ok(quality.inside&&quality.drawCalls>0);console.log('QUALITY',JSON.stringify(quality));
+ await page.locator('#autoWalk').click();
+ await page.waitForFunction(()=>document.getElementById('autoWalk').textContent.includes('Դադարեցնել'));
+ await page.waitForFunction(()=>document.getElementById('location').textContent.includes('Հասել եք ելքին'),null,{timeout:15000});
+ assert.ok((await page.locator('#autoWalk').textContent()).includes('Դեպի ելք'));
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'room-return'})));
  await page.waitForFunction(()=>window.YOEnginePreviewStats?.backend==='Three.js');
  assert.deepEqual(errors,[]);
