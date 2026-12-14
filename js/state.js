@@ -10,4 +10,4 @@ function cityDistrictClosed(s,id){return s.cityClosed||cityClosedAt(s,'city','al
 function cityBuildingClosed(s,id,district){return cityDistrictClosed(s,district)||s.closedBuildings.includes(id)||cityClosedAt(s,'building',id)||!cityHourOpen(s,id)}
 
 function youthFloorOpen(s,n){return !cityBuildingClosed(s,'youth','center')&&(n===1||n===2)&&s.floorAccess?.[n]!==false}
-function youthRoomOpen(s,i){return Number.isInteger(i)&&i>=0&&i<=15&&youthFloorOpen(s,i>=7?2:1)&&s.rooms?.[i]!==false}
+function youthRoomOpen(s,i){return Number.isInteger(i)&&i>=0&&i<=15&&youthFloorOpen(s,i>=7?2:1)&&(i<8||s.rooms?.[7]!==false)&&s.rooms?.[i]!==false}
