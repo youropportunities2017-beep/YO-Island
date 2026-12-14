@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import {placeRoomAsset} from './room-assets.js';
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
 let latestScreens=[],latestLabels=[];
@@ -214,7 +215,7 @@ function buildYouthRoom(i){
    B(side*7.75,.07,z-1.83,.34,1.25,.58,'#476f71').userData.action=action;
    for(let k=0;k<3;k++){B(side*7.51,.48+k*.27,z-1.83,.25,.055,.6,'#e4ece9');B(side*7.39,.54+k*.27,z-1.83,.06,.19,.45,k%2?'#a6c9db':'#c6ddc5').userData.action=action}
    // Small discussion table, stools and information terminal.
-   cylinder(side*6.9,.07,z+1.15,.12,.72,'#738c8b',g);cylinder(side*6.9,.79,z+1.15,.58,.09,'#eff6f3',g).userData.action=action;
+   const pedestal=cylinder(side*6.9,.07,z+1.15,.12,.72,'#738c8b',g), tabletop=cylinder(side*6.9,.79,z+1.15,.58,.09,'#eff6f3',g);tabletop.userData.action=action;placeRoomAsset(g,'table',{x:side*6.9,z:z+1.15,y:.07,width:1.16,depth:1.16,height:.81,action,fallback:[pedestal,tabletop]});
    for(const dx of [-.78,.78]){cylinder(side*(6.9+dx),.07,z+1.15,.25,.4,'#457c75',g)}
    B(side*5.65,1.15,z-1.25,.58,.42,.13,'#253c47').userData.action=action;
    sign('ՄԱՆՐԱՄԱՍՆԵՐ',side*5.31,.65,z-1.25,.9,.33,-side*Math.PI/2);g.children[g.children.length-1].userData.action=action;
@@ -316,7 +317,7 @@ function buildYouthInterior(){
  B(x,0,z-1.25,.26,3.15,.2,'#235674');B(x,0,z+1.25,.26,3.15,.2,'#235674');B(x,3,z,.26,.16,2.7,'#235674');B(x+side*.06,.02,z,.08,2.98,2.25,'#173746').userData.action='room-enter:'+(i+1);const a=B(x-side*.2,0,z-.53,.14,2.8,1.03,'#88bccb'),b=B(x-side*.2,0,z+.53,.14,2.8,1.03,'#88bccb');const indicator=B(x-side*.35,3.15,z,.16,.16,1.5,'#62bc83');lobbyDoors.push({a,b,indicator,x,z,i:i+1});for(const door of [a,b,indicator])door.userData.action='room-enter:'+(i+1);
  signSurface(rooms[i],x-side*.24,3.65,z,3.8,.75);g.children[g.children.length-1].rotation.y=-side*Math.PI/2;g.children[g.children.length-1].userData.action='room-enter:'+(i+1);
  }
- for(let side of [-1,1]){B(side*6,.4,10,3,.45,1.1,'#477d92');B(side*6,.85,10.45,3,.65,.2,'#477d92');B(side*6,0,10,3,.4,.9,'#b0bdc1');cylinder(side*9,0,-11,.55,.7,'#a7b7b3',g);sphere(side*9,1.3,-11,.7,'#61935d',g)}
+ for(let side of [-1,1]){const seat=B(side*6,.4,10,3,.45,1.1,'#477d92'),back=B(side*6,.85,10.45,3,.65,.2,'#477d92'),base=B(side*6,0,10,3,.4,.9,'#b0bdc1');placeRoomAsset(g,'sofa',{x:side*6,z:10,width:3,depth:1.1,height:1.5,fallback:[seat,back,base]});cylinder(side*9,0,-11,.55,.7,'#a7b7b3',g);sphere(side*9,1.3,-11,.7,'#61935d',g)}
  world=old;
  const light=new THREE.HemisphereLight('#ffffff','#d1e0df',1.3);g.add(light);
 }
