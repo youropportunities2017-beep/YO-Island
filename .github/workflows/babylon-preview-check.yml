@@ -1,7 +1,7 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview]
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,7 @@ jobs:
           node --input-type=module --check < js/three-city.js
           node --input-type=module --check < js/babylon-reception.js
           node --input-type=module --check < js/engine-preview.js
+          node --input-type=module --check < js/room-assets.js
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
@@ -24,3 +25,4 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/yo-http.log 2>&1 &
           node tests/engine-browser-smoke.mjs
+          node tests/room-assets-smoke.mjs
