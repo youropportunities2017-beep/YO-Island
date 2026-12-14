@@ -187,7 +187,7 @@ function atmosphere(data,quality){
 }
 function buildEducationRoom(i){
  const g=new THREE.Group();scene.add(g);youthRooms.set(i,g);
- const layout=educationScene(i,window.YOFloorTwo);
+ const layout=educationScene(i,window.YOUpperFloors.byRoom(i));
  const B=(...args)=>box(...args,g);
  prefabShell(B,layout.accent);
  const prev=world;world=g;
