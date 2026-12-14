@@ -5,6 +5,27 @@ export function educationScene(id,catalog){
  const room=catalog.get(id),accent=room?.accent||floorColors[floorNo]||'#326c94',commands=[];
  const box=(...args)=>commands.push({type:'box',args});
  const sign=(label,x,y,z,w,h,rot=0,action=null)=>commands.push({type:'sign',args:[label,x,y,z,w,h,rot],action});
+ // Reusable lightweight furniture; all solid pieces stay outside the walking lane.
+ const wood='#c5a47d',frame='#40535e',seat='#587b85';
+ const desk=(x,z,w=2.5,d=1.6)=>{
+  box(x,.72,z,w,.12,d,wood);
+  for(const dx of [-1,1])for(const dz of [-1,1])box(x+dx*(w/2-.12),0,z+dz*(d/2-.12),.09,.72,.09,frame);
+ };
+ const chair=(x,z)=>{
+  box(x,.43,z,.64,.13,.64,seat);box(x,.56,z+.29,.64,.51,.10,seat);
+  for(const dx of [-1,1])for(const dz of [-1,1])box(x+dx*.24,0,z+dz*.24,.065,.43,.065,frame);
+ };
+ const monitor=(x,z)=>{
+  box(x,.84,z,.30,.06,.25,frame);box(x,.90,z,.08,.25,.08,frame);
+  box(x,1.13,z,1.05,.60,.12,'#253c4f');box(x,1.19,z+.065,.91,.48,.018,'#7ea8b8');
+  box(x,.84,z+.49,.62,.035,.22,frame);
+ };
+ const bookcase=(side,z)=>{
+  box(side*7.9,0,z,.16,2.72,3.18,wood);
+  for(const dz of [-1,1])box(side*7.61,0,z+dz*1.52,.64,2.72,.10,wood);
+  for(let j=0;j<5;j++)box(side*7.61,j*.6,z,.64,.08,3.12,wood);
+  for(let j=0;j<4;j++)for(let k=0;k<5;k++)box(side*7.61,.08+j*.6,z-1.12+k*.49,.34,.28+(k%3)*.06,.32,['#466f88','#ae8660','#719b89','#8579a2','#b7a76b'][k]);
+ };
  if(id===(catalog.hall??7)){
   sign('ՀԱՐԿ '+(typeof catalog.floor==='number'?catalog.floor:2)+' · '+(catalog.title||'Կրթություն և ինքնազարգացում'),0,3.6,-10.7,15,1);
   sign('ՀԱՏԱԿԱԳԻԾ',0,1.8,-10.7,5,.9,0,'youthplan');
@@ -52,8 +73,7 @@ export function educationScene(id,catalog){
    }
   }else if(['office','cowork','grant'].includes(room.layout)){
    for(const side of [-1,1])for(const z of [-5,0,5]){
-    box(side*6.4,0,z,2.6,.74,1.65,accent);box(side*6.4,.74,z,2.7,.10,1.75,'#e0d3bc');
-    box(side*6.4,0,z+1.25,.66,.45,.65,'#48636d');box(side*6.4,.84,z-.35,.9,.60,.10,'#263e55');
+    desk(side*6.4,z,2.7,1.75);chair(side*6.4,z+1.35);monitor(side*6.4,z-.35);
     if(room.layout==='office')box(side*7.8,0,z,.18,1.7,3.2,'#9bb3b8');
     if(room.layout==='cowork')box(side*6.4,0,z-1.25,.66,.45,.65,'#48636d');
     if(room.layout==='grant')sign('ԴՐԱՄԱՇՆՈՐՀՆԵՐ',side*8.48,2.3,z,3.5,1.2,-side*Math.PI/2,'educationroom:'+id);
@@ -68,14 +88,11 @@ export function educationScene(id,catalog){
   for(const side of [-1,1]){
    for(const z of [-5,0,5]){
     if(['library','archive'].includes(room.layout)){
-     box(side*7.6,0,z,.65,2.7,3.2,accent);
-     for(let j=0;j<4;j++){box(side*7.2,.2+j*.6,z,.32,.07,3.1,'#cbb393');for(let k=0;k<6;k++)box(side*7.1,.3+j*.6,z-1.15+k*.45,.2,.34,.25,['#466f88','#ae8660','#719b89'][k%3])}
+     bookcase(side,z);
     }else{
-     box(side*6.2,0,z,2.5,.72,1.6,accent);
-     box(side*6.2,.72,z,2.65,.12,1.7,'#dfd4bf');
-     box(side*6.2,0,z+1.25,.66,.45,.65,'#597580');
-     box(side*6.2,.45,z+1.51,.66,.53,.12,'#597580');
-     if(['lab','games','creative'].includes(room.layout))box(side*6.2,.84,z-.35,1.05,.65,.12,'#213d53');
+     desk(side*6.2,z,2.65,1.7);chair(side*6.2,z+1.3);
+     if(['lab','games','creative'].includes(room.layout))monitor(side*6.2,z-.35);
+     else{box(side*6.2,.84,z-.24,.40,.055,.30,'#f3efe3');box(side*6.2+.36,.84,z-.24,.08,.025,.34,accent)}
      if(room.layout==='quiet')box(side*7.5,.84,z,.1,.8,1.6,'#9db8a9');
     }
    }
