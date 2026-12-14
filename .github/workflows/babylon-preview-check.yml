@@ -1,7 +1,7 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide, feature/interactive-world, feature/objects-manager, feature/objects-catalog, feature/object-presets, feature/custom-presets, feature/bulk-objects, feature/object-history, feature/object-layers, feature/scheduled-layers, feature/world-profiles, feature/world-profile-scheduler]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide, feature/interactive-world, feature/objects-manager, feature/objects-catalog, feature/object-presets, feature/custom-presets, feature/bulk-objects, feature/object-history, feature/object-layers, feature/scheduled-layers, feature/world-profiles, feature/world-profile-scheduler, feature/world-control-center]
 permissions:
   contents: read
 jobs:
