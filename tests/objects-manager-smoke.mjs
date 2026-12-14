@@ -67,5 +67,11 @@ try{
  await city.waitForFunction(()=>worldAppearance().season==='winter'&&worldAppearance().beacon==='gold');assert.equal((await read()).season,baseline.season);assert.equal((await read()).beacon,baseline.beacon);
  await admin.locator('#profileSchedulePause').check();await city.waitForFunction(v=>worldAppearance().season===v,baseline.season);await admin.locator('#profileSchedulePause').uncheck();await city.waitForFunction(()=>worldAppearance().beacon==='gold');
  admin.once('dialog',d=>d.accept());await admin.locator('[data-profile-schedule-delete]').click();await city.waitForFunction(v=>worldAppearance().beacon===v,baseline.beacon);assert.equal((await read()).worldProfileSchedules.length,0);
+ await admin.locator('[data-tab="worldControl"]').first().click();assert.equal(await admin.locator('.world-group').count(),4);assert.equal(await admin.locator('[data-world-tool]').count(),11);
+ assert.match(await admin.locator('#worldControlStatus').textContent(),/7/);
+ assert.equal(await admin.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await admin.locator('.world-group summary').nth(0).click();await admin.locator('[data-world-tool="profileSchedule"]').click();assert.equal(await admin.locator('#worldProfileScheduler').evaluate(el=>el.open),true);
+ await admin.locator('.world-return').click();await admin.locator('.world-group summary').nth(2).click();await admin.locator('[data-world-tool="layers"]').click();assert.equal(await admin.locator('#objectLayers').evaluate(el=>el.open),true);
+ await admin.locator('.world-return').click();await admin.locator('.world-group summary').nth(3).click();await admin.locator('[data-world-tool="history"]').click();assert.equal(await admin.locator('#objectHistory').count(),1);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
