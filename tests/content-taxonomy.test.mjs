@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/content-studio.js';
+import '../js/content-taxonomy.js';
+import '../js/content-library.js';
+const api=globalThis.YOContentTaxonomy,library=globalThis.YOContentLibrary;
+const terms=[{id:'term-edu',kind:'category',title:'Կրթություն',parent:''},{id:'term-scholar',kind:'category',title:'Կրթաթոշակ',parent:'term-edu'},{id:'term-youth',kind:'tag',title:'երիտասարդական',parent:''},{id:'term-funded',kind:'tag',title:'ամբողջական փոխհատուցմամբ',parent:''}];
+const row={title:'Test',district:'center',taxonomyCategory:'term-scholar',taxonomyTags:'term-youth,term-funded'};
+test('two-level categories and multiple labels are validated',()=>{assert.deepEqual(api.normalize(terms),terms);assert.deepEqual(api.validateAssignment(terms,row),{taxonomyCategory:'term-scholar',taxonomyTags:'term-youth,term-funded'});assert.equal(api.label(terms,'term-scholar'),'Կրթություն / Կրթաթոշակ');assert.throws(()=>api.normalize([...terms,{id:'term-extra',kind:'category',title:'Third',parent:'term-scholar'}]));assert.throws(()=>api.upsert(terms,{...terms[0],parent:'term-scholar'}));assert.throws(()=>api.validateAssignment(terms,{...row,taxonomyTags:'term-edu'}));assert.throws(()=>api.validateAssignment(terms,{...row,taxonomyTags:'term-youth,term-youth'}))});
+test('library filters parent categories and labels together; removal protects referenced terms',()=>{const state={contentTaxonomy:terms,opportunities:[row,{title:'Other',district:'center'}]};assert.equal(library.search(state,{category:'term-edu',tag:'term-funded'}).length,1);assert.equal(library.search(state,{category:'term-scholar'}).length,1);assert.equal(api.used(state,'term-funded'),1);assert.throws(()=>api.remove(state,'term-funded'));assert.throws(()=>api.remove(state,'term-edu'));assert.throws(()=>api.remove({...state,opportunities:[],contentRevisions:[{before:row,after:row}]},'term-funded'));assert.equal(api.remove({...state,opportunities:[]},'term-funded').length,3)});
+test('renaming preserves assignment identity',()=>{const next=api.upsert(terms,{...terms[3],title:'Փոխհատուցում'});assert.equal(api.label(next,'term-funded'),'Փոխհատուցում');assert.equal(api.matches(next,row,{tag:'term-funded'}),true)});

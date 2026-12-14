@@ -18,7 +18,7 @@ function restore(state,entryId,expected,{districts,eventRange,now=new Date().toI
  const e=(state.contentRevisions||[]).find(v=>v.id===entryId);if(!e?.before||!Object.hasOwn(studio.types,e.type))throw Error('Նախորդ տարբերակը հասանելի չէ։');
  const rows=state[e.type]||[],matches=rows.map((r,i)=>r.id===e.recordId?i:-1).filter(i=>i>=0);if(matches.length!==1)throw Error('Գրառումը չի գտնվել կամ կրկնվում է։');
  const i=matches[0],prior=rows[i];if(JSON.stringify(prior)!==expected)throw Error('Գրառումը փոխվել է։ Կրկին նախադիտեք։');
- const source={...e.before,contentStatus:studio.status(e.before)};
+ const source={...e.before,contentStatus:studio.status(e.before)};if(root.YOContentTaxonomy)Object.assign(source,root.YOContentTaxonomy.validateAssignment(state.contentTaxonomy||[],source));
  const next=studio.validate(e.type,source,prior,rows,districts,eventRange,e.recordId,now);
  return append({...state,[e.type]:studio.apply(rows,i,next)},e.type,prior,next,'restore',now,id)
 }

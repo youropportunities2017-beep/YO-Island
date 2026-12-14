@@ -2,7 +2,7 @@
 'use strict';
 const api=root.YOContentStudio;
 function records(state){return Object.keys(api.types).flatMap(type=>(Array.isArray(state[type])?state[type]:[]).map((row,index)=>({type,index,row,key:type+':'+index,status:api.status(row)})))}
-function search(state,{query='',type='',status='',district=''}={}){const q=query.trim().toLocaleLowerCase();return records(state).filter(r=>(!type||r.type===type)&&(!status||r.status===status)&&(!district||r.row.district===district)&&(!q||[r.row.title,r.row.description,r.row.id,api.types[r.type]].some(v=>String(v||'').toLocaleLowerCase().includes(q))))}
+function search(state,{query='',type='',status='',district='',category='',tag=''}={}){const q=query.trim().toLocaleLowerCase();return records(state).filter(r=>(!type||r.type===type)&&(!status||r.status===status)&&(!district||r.row.district===district)&&(!(category||tag)||root.YOContentTaxonomy.matches(state.contentTaxonomy||[],r.row,{category,tag}))&&(!q||[r.row.title,r.row.description,r.row.id,api.types[r.type]].some(v=>String(v||'').toLocaleLowerCase().includes(q))))}
 function stats(state){const all=records(state);return {total:all.length,published:all.filter(r=>r.status==='published').length,draft:all.filter(r=>r.status==='draft').length,archived:all.filter(r=>r.status==='archived').length}}
 function ref(r){return {type:r.type,index:r.index,snapshot:JSON.stringify(r.row)}}
 function resolve(state,r){if(!r||!Object.hasOwn(api.types,r.type)||!Number.isInteger(r.index)||r.index<0)throw Error('Սխալ ընտրություն։');const row=state[r.type]?.[r.index];if(!row||JSON.stringify(row)!==r.snapshot)throw Error('Գրառումը փոխվել է։ Թարմացրեք ցանկը։');return row}
