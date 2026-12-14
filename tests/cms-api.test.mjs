@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {cmsApi} from '../js/cms-api.mjs';
+const token='test-only-token-not-a-real-secret-123456';
+let row={revision:0,content:'{"version":1,"rooms":{}}'};
+const db={prepare(sql){return {first:async()=>({...row}),bind(content,revision){return {run:async()=>{if(row.revision!==revision)return {meta:{changes:0}};row={revision:revision+1,content};return {meta:{changes:1}}}}}}}};
+const env={YO_CMS_DB:db,YO_CMS_ADMIN_TOKEN:token};
+const url='https://example.test/api/center-cms';
+const req=(body,auth=token,origin='https://example.test')=>new Request(url,{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth,Origin:origin},body:JSON.stringify(body)});
+test('public read, protected write and stale revision rejection',async()=>{
+ assert.equal((await cmsApi(new Request(url),{})).status,503);
+ assert.equal((await cmsApi(req({},'bad'),env)).status,401);
+ assert.equal((await cmsApi(req({},token,'https://other.test'),env)).status,403);
+ assert.equal((await cmsApi(req({revision:0,data:{version:2}}),env)).status,400);
+ const data={version:1,rooms:{8:{intro:'test',cards:[{title:'test',body:'text',url:'javascript:alert(1)'}]}}};
+ const result=await cmsApi(req({revision:0,data}),env);assert.equal(result.status,200);
+ const v=await result.json();assert.equal(v.revision,1);assert.equal(v.data.rooms[8].cards[0].url,'');
+ assert.equal((await cmsApi(req({revision:0,data}),env)).status,409);
+ const publicData=await (await cmsApi(new Request(url),env)).json();assert.equal(publicData.revision,1);
+});
