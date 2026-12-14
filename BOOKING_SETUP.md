@@ -19,3 +19,17 @@ This branch is NOT a production deployment. The existing main branch and live Wo
 - Four candidate rooms on floor 4. Dates use Asia/Yerevan (UTC+4), durations 30 min–4 h, 90-day horizon, 15-minute slots.
 - This is an Armenian-language preview, not a finished registration/attendance system. Live events, attendee registration, payments, accounts, full room integration and calendar grid are not implemented.
 - A pending request is not an actual reservation. No deployment or runtime verification is implied by this code.
+
+## Connected Workers Builds configuration
+
+- Worker name: `yo-island-bookings-preview`
+- Branch: `feature/venue-booking-v1`
+- Root: repository root
+- Build: `mkdir -p dist && cp -r index.html admin.html booking.html css js assets dist/`
+- Deploy: `npx wrangler deploy --name yo-island-bookings-preview`
+- D1 binding: `BOOKINGS_DB` (configured in wrangler.jsonc).
+- Do not point this preview at the existing production Worker.
+- Database creation and schema execution were reported by the operator; independently verify using the read-only venues and calendar endpoints after deployment.
+- Before configuring secrets, public submissions must remain disabled. Never put admin tokens or Turnstile secrets into GitHub source or chat.
+
+After the first build, inspect Cloudflare's deployment logs and test GET /api/booking/venues and GET /api/booking/calendar. A successful build alone does not verify database access.
