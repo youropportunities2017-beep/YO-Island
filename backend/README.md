@@ -76,3 +76,7 @@ Schema v5 adds a versioned menu configuration with up to 12 ordered groups and 5
 ## Server Dynamic Menu — 2.98 Alpha
 
 Schema v5 adds one versioned menu configuration. Server Mode supports up to 12 ordered groups and 50 page links total, custom link titles, group/link visibility, ordering, removing links, and a saved public preview. Public GET /api/v1/public/menu includes only visible groups and links to enabled pages; empty groups are omitted and page titles are resolved live unless overridden. Admin PATCH uses expectedVersion and validates referenced page IDs in one transaction. The same page may appear in different groups but cannot repeat within one group. Existing city menu, Blogger, and WordPress are untouched. No public HTML renderer, external links or hosted deployment in this milestone.
+
+## Server Public Page Renderer — 2.99 Alpha
+
+With the loopback development server running, open http://127.0.0.1:8766/cms-public on the same device. The server renders the saved public menu, enabled pages, enabled collections and published content as escaped HTML, without a development token. Collection pages support next-page cursor navigation; page sections show up to 10 previews. Disabled pages/collections and nonpublished records return 404. The public renderer is read-only, noindex, uses a restrictive CSP and does not load third-party assets. This does not deploy the website, change the existing city menu, or make the development server safe to expose publicly.
