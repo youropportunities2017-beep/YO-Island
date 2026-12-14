@@ -53,9 +53,9 @@ export function createBabylonReception(B, sourceCanvas) {
  const p=data.camera;camera.position.set(p.x,1.7,p.z);camera.setTarget(new B.Vector3(p.x+Math.sin(p.yaw)*10,1.7,p.z-Math.cos(p.yaw)*10));
  for(const d of doors){const open=!data.roomClosed?.includes(d.i),near=open&&Math.hypot(p.x-d.x,p.z-d.z)<3.8;d.a.position.z+=(d.z-.53-(near?.85:0)-d.a.position.z)*.12;d.b.position.z+=(d.z+.53+(near?.85:0)-d.b.position.z)*.12;d.indicator.material=material(open?'#62bc83':'#c44e4e')}
  const next=data.lobbyMessage||'Բարի գալուստ YO';if(msg!==next){msg=next;welcome(next)}scene.render();return true},
- pick(x,y){if(!visible)return null;const r=canvas.getBoundingClientRect();const result=scene.pick((x-r.left)*engine.getRenderWidth()/r.width,(y-r.top)*engine.getRenderHeight()/r.height,m=>m.isPickable);return result?.pickedMesh?.metadata?.action||null},
+ pick(x,y){if(!visible)return null;const r=canvas.getBoundingClientRect();const result=scene.pick(x-r.left,y-r.top,m=>m.isPickable);return result?.pickedMesh?.metadata?.action||null},
  hide(){visible=false;canvas.style.display='none';sourceCanvas.style.opacity='1'},
- stats(){return {fps:Math.round(engine.getFps()),meshes:scene.meshes.length,width:engine.getRenderWidth(),height:engine.getRenderHeight()}},
+ stats(){return {meshes:scene.meshes.length,width:engine.getRenderWidth(),height:engine.getRenderHeight()}},
  dispose(){scene.dispose();engine.dispose();canvas.remove()}
  };
  }catch(e){scene?.dispose();engine?.dispose();canvas.remove();throw e}
