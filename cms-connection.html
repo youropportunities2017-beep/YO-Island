@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 2.90 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
-<body><header><strong>YO CMS</strong><small>2.90 Alpha · Connection Center</small></header>
+<html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 2.91 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
+<body><header><strong>YO CMS</strong><small>2.91 Alpha · Connection Center</small></header>
 <main>
 <h1>Կապի կառավարման կենտրոն</h1>
 <p class="notice">Միայն փորձնական տվյալներ։ Այս էջը չի տեղափոխում քաղաքի կամ Blogger-ի տվյալները և չի փոխում գործող CMS-ի ռեժիմը։</p>
@@ -11,9 +11,9 @@
 <p id="status" role="status" aria-live="polite">Կապը դեռ չի ստուգվել։</p>
 <p id="localHint" hidden>Սերվերային ռեժիմն աշխատում է միայն backend-ի տրամադրած նույն loopback հասցեում։ Համակարգչում գործարկեք տեղական backend-ը, ապա բացեք <a href="http://127.0.0.1:8766/cms-connection.html">տեղական կապի էջը</a>։</p>
 </section>
-<section><h2>Փորձնական տվյալների ընթերցում</h2><p>Ցուցադրվում են առավելագույնը 25 գրառում յուրաքանչյուր ցանկում։ Ստորև խմբագրիչը աշխատում է միայն ընտրված փորձնական պահոցում։</p>
+<section><h2>Փորձնական տվյալների ընթերցում</h2><p>Վարչական գրադարանն աշխատում է ամբողջ փորձնական պահոցում՝ էջակալմամբ։ Ստորև խմբագրիչը աշխատում է միայն ընտրված փորձնական պահոցում։</p>
 <button type="button" id="refresh" disabled>Թարմացնել ցուցակները</button>
-<h3>Վարչական ցանկ</h3><p id="adminCount">—</p><div id="adminRows"></div>
+<h3>Բովանդակության գրադարան</h3><p id="libraryStats">—</p><label for="libraryQuery">Որոնում վերնագրում կամ նկարագրությունում</label><input id="libraryQuery" type="search" maxlength="120"><label for="libraryType">Տեսակ</label><select id="libraryType"><option value="">Բոլորը</option><option value="opportunity">Հնարավորություն</option><option value="event">Միջոցառում</option><option value="notice">Հայտարարություն</option><option value="partner">Գործընկեր</option><option value="program">Ծրագիր</option><option value="banner">Բաններ</option><option value="staff">Աշխատակազմ</option><option value="game">Խաղ</option><option value="history">Պատմություն</option></select><label for="libraryStatus">Կարգավիճակ</label><select id="libraryStatus"><option value="">Բոլորը</option><option value="draft">Սևագիր</option><option value="published">Հրապարակված</option><option value="archived">Արխիվացված</option></select><label for="libraryLocale">Լեզու</label><select id="libraryLocale"><option value="">Բոլորը</option><option value="hy">Հայերեն</option><option value="en">English</option><option value="ru">Русский</option></select><label for="libraryLimit">Գրառումներ մեկ էջում</label><select id="libraryLimit"><option value="10">10</option><option value="25" selected>25</option><option value="50">50</option></select><div class="actions"><button id="librarySearch" type="button">Որոնել</button><button id="libraryReset" type="button">Մաքրել զտիչները</button></div><p id="adminCount">—</p><p id="librarySelection">Ընտրված՝ 0</p><div class="actions"><button id="librarySelectAll" type="button">Ընտրել այս էջը</button><button id="libraryClear" type="button">Չեղարկել ընտրությունը</button></div><div id="adminRows"></div><div class="actions"><button id="libraryPrev" type="button">Նախորդ էջ</button><button id="libraryNext" type="button">Հաջորդ էջ</button></div><p id="libraryPage">—</p>
 <h3>Հրապարակված նյութերի ցանկ</h3><p id="publicCount">—</p><div id="publicRows"></div></section>
 <section id="studio" hidden><h2>Server Content Studio</h2><p id="studioMode"></p>
 <p>Միայն փորձնական բովանդակություն։ Հրապարակումը չի փոխանցվում գործող YO կայքին։</p>
@@ -25,4 +25,4 @@
 <label for="studioBody">Նկարագրություն</label><textarea id="studioBody" maxlength="4000" rows="6"></textarea>
 <div class="actions"><button id="studioSave" type="button">Պահպանել սևագիրը</button><button id="studioPublish" type="button" disabled>Հրապարակել</button><button id="studioArchive" type="button" disabled>Արխիվացնել</button></div>
 <p id="studioMessage" role="status" aria-live="polite"></p><details><summary>Փոփոխությունների պատմություն</summary><div id="studioHistory"></div></details></section>
-</main><script type="module" src="js/cms-connection.mjs?v=290"></script></body></html>
+</main><script type="module" src="js/cms-connection.mjs?v=291"></script></body></html>
