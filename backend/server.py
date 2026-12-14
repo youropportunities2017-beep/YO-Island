@@ -15,6 +15,13 @@ from urllib.parse import urlsplit, parse_qs
 TYPES = {"opportunity","event","notice","partner","program","banner","staff","game","history"}
 LIMIT = 32768
 BASE = "/api/v1"
+ROOT = Path(__file__).resolve().parent.parent
+STATIC = {
+    "/cms-connection.html": ("cms-connection.html", "text/html; charset=utf-8"),
+    "/css/cms-connection.css": ("css/cms-connection.css", "text/css; charset=utf-8"),
+    "/js/cms-connection.mjs": ("js/cms-connection.mjs", "text/javascript; charset=utf-8"),
+    "/js/cms-repository.mjs": ("js/cms-repository.mjs", "text/javascript; charset=utf-8"),
+}
 
 class Problem(Exception):
     def __init__(self, status, message):
@@ -107,6 +114,22 @@ def handler(path,token):
             self.send_header("Content-Length",str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+        def static(self, entry):
+            file, mime = entry
+            try:
+                raw = (ROOT / file).read_bytes()
+            except OSError:
+                raise Problem(404,"Not found")
+            self.send_response(200)
+            self.send_header("Content-Type",mime)
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("X-Frame-Options","DENY")
+            self.send_header("Content-Security-Policy","default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+            self.send_header("Content-Length",str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
         def input(self):
             if self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
                 raise Problem(415,"JSON required")
@@ -124,6 +147,8 @@ def handler(path,token):
                 if self.headers.get("Origin") not in (None,f"http://127.0.0.1:{self.server.server_port}"):
                     raise Problem(403,"Cross-origin requests not allowed")
                 url=urlsplit(self.path)
+                if method=="GET" and url.path in STATIC:
+                    return self.static(STATIC[url.path])
                 if url.path==BASE+"/health" and method=="GET":
                     return self.reply(200,{"status":"ok","scope":"local-development"})
                 admin=url.path.startswith(BASE+"/admin/")

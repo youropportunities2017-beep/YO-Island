@@ -30,3 +30,9 @@ The server binds only to 127.0.0.1:8766. It initializes a local SQLite database 
 New items are drafts; draft edits and publication/archive operations require expectedVersion and update the record and revision within one database transaction. Published records cannot be directly edited in this prototype. Only the nine content types, title, plain body text, locale, status and version metadata are implemented. List ordering uses UUID cursors (not chronological sorting). No real user accounts or multi-workspace isolation are implemented. No Blogger or WordPress accounts are connected; no original content has been imported. The API response format is provisional, including snake_case database fields.
 
 Next: repository adapter and authenticated staging workflow, with PostgreSQL migration and production security reviewed before any real deployment.
+
+## Connection Center — 2.89 Alpha
+
+After starting the local development server, open `http://127.0.0.1:8766/cms-connection.html` **on the same computer** (adjust port if configured). Select Server Mode and enter the development token already configured in the server environment. The browser verifies health and authorized content-list reads; the token is held only in memory and cleared on disconnection, mode change or page exit. The page displays up to 25 administrative and 25 published records separately. It is read-only. Local Mode reads the separate repository sandbox, not the city data. The main YO City OS links to this diagnostics page; its existing content editors still use localStorage. A public static-hosted copy cannot connect to a remote server or send the token there. No automatic fallback, data migration or real accounts. Do not expose this loopback server publicly.
+
+CI includes a browser test using a temporary server and fictional records.

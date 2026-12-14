@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 2.89 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
+<body><header><strong>YO CMS</strong><small>2.89 Alpha · Connection Center</small></header>
+<main>
+<h1>Կապի կառավարման կենտրոն</h1>
+<p class="notice">Միայն փորձնական տվյալներ։ Այս էջը չի տեղափոխում քաղաքի կամ Blogger-ի տվյալները և չի փոխում գործող CMS-ի ռեժիմը։</p>
+<section><h2>Աշխատանքային ռեժիմ</h2>
+<label for="mode">Ռեժիմ</label><select id="mode"><option value="local">Local Mode — առանձին փորձնական պահոց</option><option value="server">Server Mode — տեղական API</option></select>
+<div id="serverOptions" hidden><p id="originHint"></p><label for="token">Տեղական փորձնական բանալի</label><input type="password" id="token" autocomplete="off" maxlength="512" spellcheck="false"><small>Բանալին չի պահպանվում դիտարկիչի պահոցում։</small></div>
+<div class="actions"><button id="connect" type="button">Ստուգել կապը</button><button id="disconnect" type="button" disabled>Անջատել</button></div>
+<p id="status" role="status" aria-live="polite">Կապը դեռ չի ստուգվել։</p>
+<p id="localHint" hidden>Սերվերային ռեժիմն աշխատում է միայն backend-ի տրամադրած նույն loopback հասցեում։ Համակարգչում գործարկեք տեղական backend-ը, ապա բացեք <a href="http://127.0.0.1:8766/cms-connection.html">տեղական կապի էջը</a>։</p>
+</section>
+<section><h2>Փորձնական տվյալների ընթերցում</h2><p>Ցուցադրվում են առավելագույնը 25 գրառում յուրաքանչյուր ցանկում։ Այս էջից հնարավոր չէ հրապարակել կամ փոխել տվյալները։</p>
+<button type="button" id="refresh" disabled>Թարմացնել ցուցակները</button>
+<h3>Վարչական ցանկ</h3><p id="adminCount">—</p><div id="adminRows"></div>
+<h3>Հրապարակված նյութերի ցանկ</h3><p id="publicCount">—</p><div id="publicRows"></div></section>
+</main><script type="module" src="js/cms-connection.mjs"></script></body></html>

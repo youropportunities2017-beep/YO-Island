@@ -1,16 +1,16 @@
 name: YO CMS Backend Checks
 on:
   push:
-    branches: [feature/cms-backend-foundation, feature/cms-data-repository, main]
-    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', '.github/workflows/cms-backend-check.yml']
+    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, main]
+    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
   pull_request:
-    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', '.github/workflows/cms-backend-check.yml']
+    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
 permissions:
   contents: read
 jobs:
   local-backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,3 +21,6 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/cms-repository.test.mjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/cms-connection-smoke.mjs
