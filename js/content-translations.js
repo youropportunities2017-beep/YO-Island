@@ -11,12 +11,12 @@ let entries=[],index=new Map(),cache=new WeakMap();
 function install(next){entries=next;index=new Map(entries.map(r=>[JSON.stringify([r.key,r.lang]),r.values]));cache=new WeakMap()}
 function current(){return structuredClone(entries)}
 function load(storage){try{install(normalize(JSON.parse(storage.getItem(storageKey)||'[]')))}catch{install([])}return current()}
-function save(storage,input){const next=normalize(input),raw=JSON.stringify(next);if(new TextEncoder().encode(raw).length>maxBytes)throw Error('Բառարանը գերազանցում է 1 ՄԲ սահմանը։');storage.setItem(storageKey,raw);install(next);return current()}
+function save(storage,input){const next=normalize(input),raw=JSON.stringify(next);if(new TextEncoder().encode(encode(next)).length>maxBytes)throw Error('Բառարանը գերազանցում է 1 ՄԲ սահմանը։');storage.setItem(storageKey,raw);install(next);return current()}
 function values(type,row,lang){if(!lang||lang==='hy')return {};return {...(index.get(JSON.stringify([sourceKey(type,row),lang]))||{})}}
 function set(input,type,row,lang,patch){const key=sourceKey(type,row),next=normalize(input).filter(r=>r.key!==key||r.lang!==lang);return normalize([...next,{type,key,lang,values:patch}])}
 function project(type,row,lang){const patch=values(type,row,lang);return Object.keys(patch).length?{...row,...patch}:row}
 function projectRows(type,rows,lang){if(!Array.isArray(rows))return [];if(lang==='hy'||!entries.length)return rows;let bucket=cache.get(rows);if(!bucket||bucket.length!==rows.length){bucket={length:rows.length,views:new Map()};cache.set(rows,bucket)}const key=type+':'+lang;if(!bucket.views.has(key))bucket.views.set(key,rows.map(r=>project(type,r,lang)));return bucket.views.get(key)}
-function encode(input=entries){return JSON.stringify({format:'yo-content-translations',version:1,entries:normalize(input)},null,2)}
+function encode(input=entries){return JSON.stringify({format:'yo-content-translations',version:1,entries:normalize(input)})}
 function decode(raw){if(typeof raw!=='string'||new TextEncoder().encode(raw).length>maxBytes)throw Error('Ֆայլը չափազանց մեծ է։');const p=JSON.parse(raw);if(p?.format!=='yo-content-translations'||p.version!==1)throw Error('Չաջակցվող ձևաչափ։');return normalize(p.entries)}
 try{if(root.localStorage)load(root.localStorage)}catch{}
 root.YOContentTranslations=Object.freeze({storageKey,maxBytes,limit,types,fields,fieldLimit,sourceKey,normalize,current,load,save,values,set,project,projectRows,encode,decode});
