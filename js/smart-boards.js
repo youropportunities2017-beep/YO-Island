@@ -16,6 +16,14 @@
  const e=upcoming(events,today,closed),active=e.filter(v=>v.phase==='active');
  return {news:n.length?clean(n[0].title):['live','cached'].includes(status)?'Նոր հայտարարություններ չկան':'Տվյալների աղբյուրը չի թարմացվել',deadlines:'Թեժ վերջնաժամկետներ · '+(hot.length||(['live','cached'].includes(status)?'0':'Տվյալներ չկան')),events:active.length?'Այսօր · '+clean(active[0].title):'Առաջիկա միջոցառումներ · '+e.length};
  }
+ const palettes=Object.freeze({exhibition:'#59a7d4',theme:'#67b6a0',festival:'#e5b85d'});
+ function theme(events,today,closed=[],suspended=false){
+  if(suspended||closed.includes('center'))return null;
+  const active=schedule(events,today,closed).find(e=>e.phase==='active'&&e.district==='center'&&e.decor!=='off'&&(Object.hasOwn(palettes,e.decor)||Object.hasOwn(palettes,e.kind)));
+  if(!active)return null;
+  const preset=Object.hasOwn(palettes,active.decor)?active.decor:active.kind;
+  return {title:clean(active.title),color:palettes[preset],preset};
+ }
  function resolve(action){return boards.find(b=>action==='board:'+b.id)||null}
- root.YOSmartBoards=Object.freeze({boards,snapshot,upcoming,schedule,range,types,resolve});
+ root.YOSmartBoards=Object.freeze({boards,snapshot,upcoming,schedule,range,types,theme,resolve});
 })(globalThis);
