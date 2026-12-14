@@ -1,5 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {placeRoomAsset} from './room-assets.js';
+import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
+const studioConfig=loadStudio({getItem:key=>localStorage.getItem(key)},new URLSearchParams(location.search).get('studio')==='1');
 let renderer,scene,view,world,sun,ambient,sea,beacon,vehicles=new Map(),signature='';
 let seasonalLand=null, seasonalTrees=[], seasonalLeaves=null;
 let latestScreens=[],latestLabels=[];
@@ -174,27 +176,14 @@ function atmosphere(data){
  if(kind==='thunder'){sun.intensity=.1;ambient.intensity=data.day?.8:.45}
  avatar.visible=data.cameraView==='third';avatar.position.set(data.camera.x,0,data.camera.z);avatar.rotation.y=-data.camera.yaw;
 }
-// Shared wall-mounted information terminal; keep the existing room shell and accent palette.
-function youthTerminal(B,sign,g,{side,z,label,action,accent}){
- const x=side*8.45,rot=-side*Math.PI/2;
- B(side*8.72,.52,z,.24,2.65,3.9,accent);
- B(side*8.58,.7,z,.12,2.24,3.55,'#173746');
- sign(label,x,2.05,z,3.25,1.48,rot);
- const screen=g.children[g.children.length-1];screen.userData.action=action;
- return screen;
-}
 function buildYouthRoom(i){
  const g=new THREE.Group();scene.add(g);youthRooms.set(i,g);
  const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g);
- const accent=['#235674','#397f78','#325f9a','#637d70','#326c94','#b47d3c','#795e91'][i];
- const titles=['Ընդունարան','Կազմակերպությունների տաղավարներ','Հնարավորությունների սրահ','Քաղաքի քարտեզ','Շարժունության կենտրոն','Կամավորության կենտրոն','Հայտարարությունների սրահ'];
- B(0,-.2,0,18,.2,22,'#d6e0e3');B(0,4.5,0,18,.2,22,'#e7eef1').userData.ceiling=true;
- B(-9,0,0,.25,4.5,22,'#e6ebed');B(9,0,0,.25,4.5,22,'#e6ebed');B(0,0,-11,18,4.5,.25,accent);B(0,0,11,18,4.5,.25,'#d8e4ea');
- for(let z of [-7,0,7])B(0,4.38,z,9,.08,.25,'#ffffff');
- B(0,.015,6,4,.025,7,accent);
- const old=world;world=g;signSurface(titles[i],0,3.65,-10.8,14,1,'#153950');signSurface('ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ · ՍԵՂՄԵՔ ՄՈՒՏՔ',0,2.4,-10.7,10,.8);world=old;
+ const spec=roomSpec(i,studioConfig),accent=spec.accent;
+ prefabShell(B,accent);
+ const old=world;world=g;signSurface(spec.title,0,3.65,-10.8,14,1,'#153950');signSurface('ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ · ՍԵՂՄԵՔ ՄՈՒՏՔ',0,2.4,-10.7,10,.8);world=old;
  const sign=(label,x,y,z,w,h,rot=0)=>{const prev=world;world=g;const draw=signSurface(label,x,y,z,w,h,accent);g.children[g.children.length-1].rotation.y=rot;world=prev;return draw};
- const chair=(x,z)=>{B(x,0,z,.65,.45,.65,'#344b5d');B(x,.45,z+.28,.65,.6,.12,'#7396a4')};
+ const chair=(x,z)=>prefabChair(B,x,z);
  if(i===1){
   for(let side of [-1,1])for(let j=0;j<3;j++){
    const z=-6+j*5,n=j+(side>0?3:0),action='booth:'+(n+1);
@@ -255,21 +244,11 @@ function buildYouthRoom(i){
  }else if(i===4){
   for(let side of [-1,1]){B(side*6,0,-4,2.5,1.1,2,accent);B(side*6,1.1,-4,1.9,1.2,.15,'#25455d');sign(side<0?'ՄԵՏՐՈ':'ՔԱՂԱՔԱՅԻՆ ՏՐԱՆՍՊՈՐՏ',side*6,1.75,-3.89,1.7,.9);B(side*6,0,4,3,.48,1.1,'#587d93')}
   sign('ԵՐԹՈՒՂԻՆԵՐ · ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',0,1.1,-10.6,12,.8);
-  for(const t of [
-   {side:-1,z:-4,label:'ՄԵՏՐՈ ԵՎ ԵՐԹՈՒՂԻՆԵՐ',action:'transport'},
-   {side:1,z:-4,label:'ԵՐԻՏԱՍԱՐԴԱԿԱՆ ՇԱՐԺՈՒՆՈՒԹՅՈՒՆ',action:'youthroom:4'},
-   {side:-1,z:4,label:'ՔԱՂԱՔԻ ՔԱՐՏԵԶ',action:'map'},
-   {side:1,z:4,label:'ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',action:'roomguide:4'}
-  ])youthTerminal(B,sign,g,{...t,accent});
+  for(const t of spec.terminals)prefabTerminal(B,sign,g,{...t,accent});
  }else if(i===5){
   for(let side of [-1,1])for(let z of [-5,2]){B(side*5.7,0,z,3,.85,2,accent);B(side*5.7,.85,z,3.2,.12,2.2,'#e3dbcc');chair(side*5.7,z+1.65)}
   sign('ՏԵՂԱԿԱՆ ԵՎ ՄԻՋԱԶԳԱՅԻՆ ԿԱՄԱՎՈՐՈՒԹՅՈՒՆ',0,1.1,-10.65,13,.75);
-  for(const t of [
-   {side:-1,z:-5,label:'ԿԱՄԱՎՈՐԱԿԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ',action:'youthroom:5'},
-   {side:1,z:-5,label:'ԿԱՄԱՎՈՐԱԿԱՆ ԾՐԱԳՐԵՐ',action:'youthroom:5'},
-   {side:-1,z:2,label:'ԱՌԱՋԻԿԱ ՎԵՐՋՆԱԺԱՄԿԵՏՆԵՐ',action:'youthdeadlines'},
-   {side:1,z:2,label:'ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',action:'roomguide:5'}
-  ])youthTerminal(B,sign,g,{...t,accent});
+  for(const t of spec.terminals)prefabTerminal(B,sign,g,{...t,accent});
  }else if(i===6){
   sign('YO · ՊԱՇՏՈՆԱԿԱՆ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐ',0,1.5,-10.65,13,1.2);
   for(let side of [-1,1])for(let j=0;j<3;j++){
