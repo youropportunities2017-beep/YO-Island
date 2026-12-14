@@ -159,20 +159,46 @@ def handler(path,token):
                     if method=="POST" and admin:
                         return self.reply(201,mutate(path,None,"create",self.input()))
                     if method=="GET":
-                        params=parse_qs(url.query)
                         try:
+                            params=parse_qs(url.query,keep_blank_values=True,max_num_fields=12)
+                            if any(len(v)!=1 for v in params.values()) or set(params)-{"limit","after","query","type","status","locale"}:
+                                raise ValueError()
                             limit=int(params.get("limit",["25"])[0])
-                            if not 1<=limit<=100:
+                            query=params.get("query",[""])[0].strip()
+                            kind=params.get("type",[""])[0]
+                            state=params.get("status",[""])[0]
+                            locale=params.get("locale",[""])[0]
+                            after=params.get("after",[""])[0]
+                            if not 1<=limit<=100 or len(query)>120 or len(after)>100 or kind and kind not in TYPES or locale and locale not in {"hy","en","ru"} or state and (not admin or state not in {"draft","published","archived"}):
                                 raise ValueError()
                         except ValueError:
-                            raise Problem(400,"Limit must be 1–100")
-                        after=params.get("after",[""])[0]
+                            raise Problem(400,"Invalid list filters")
+                        where=["1=1" if admin else "status='published'"]
+                        args=[]
+                        for column,value in (("type",kind),("status",state),("locale",locale)):
+                            if value:
+                                where.append(column+"=?")
+                                args.append(value)
+                        if query:
+                            where.append("(instr(yo_lower(title),?)>0 OR instr(yo_lower(body_text),?)>0)")
+                            args.extend([query.lower(),query.lower()])
+                        clause=" AND ".join(where)
                         with closing(connect(path)) as db:
-                            rows=[dict(r) for r in db.execute(
-                                "SELECT * FROM content WHERE id>? "+("" if admin else "AND status='published' ")+"ORDER BY id LIMIT ?",(after,limit+1))]
+                            db.create_function("yo_lower",1,lambda v:v.lower())
+                            db.execute("BEGIN")
+                            total=db.execute("SELECT count(*) FROM content WHERE "+clause,args).fetchone()[0]
+                            counts=None
+                            if admin:
+                                counts={k:0 for k in ("draft","published","archived")}
+                                counts.update({r[0]:r[1] for r in db.execute("SELECT status,count(*) FROM content GROUP BY status")})
+                                counts["total"]=sum(counts.values())
+                            rows=[dict(r) for r in db.execute("SELECT * FROM content WHERE "+clause+" AND id>? ORDER BY id LIMIT ?",(*args,after,limit+1))]
                         more=len(rows)>limit
                         rows=rows[:limit]
-                        return self.reply(200,{"items":rows if admin else [public(r) for r in rows],"nextCursor":rows[-1]["id"] if more else None})
+                        result={"items":rows if admin else [public(r) for r in rows],"nextCursor":rows[-1]["id"] if more else None,"total":total}
+                        if admin:
+                            result["counts"]=counts
+                        return self.reply(200,result)
                 if url.path.startswith(prefix+"/"):
                     parts=url.path[len(prefix)+1:].split("/")
                     try:
