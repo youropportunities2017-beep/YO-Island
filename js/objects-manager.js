@@ -22,5 +22,28 @@
  function upsert(input,raw){const o=normalize(raw);if(!o)return null;const items=list(input),i=items.findIndex(v=>v.id===o.id);if(i>=0)items[i]=o;else if(items.length<limit)items.push(o);else return null;return items}
  function filter(input,{query='',kind='',district='',status=''}={}){const q=String(query).trim().toLowerCase();return list(input).filter(o=>(!kind||o.kind===kind)&&(!district||o.district===district)&&(!status||(status==='hidden'?o.hidden:!o.hidden))&&(!q||[o.title,o.description,kinds[o.kind],o.district].some(v=>v.toLowerCase().includes(q))))}
  function duplicate(input,id,newId){const items=list(input),o=items.find(v=>v.id===id);if(!o||items.some(v=>v.id===newId)||items.length>=limit)return null;const offsets=[[3,0],[-3,0],[0,3],[0,-3],[6,0],[-6,0],[0,6],[0,-6]];for(const [dx,dz] of offsets){const x=o.x+dx,z=o.z+dz;if(items.some(v=>Math.hypot(v.x-x,v.z-z)<2))continue;const copy=normalize({...o,id:newId,title:o.title.slice(0,65)+' (կրկնօրինակ)',x,z});if(copy)return upsert(items,copy)}return null}
- root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate});
+ const presets=Object.freeze({
+ park:Object.freeze({title:'Այգի',parts:Object.freeze([['bench',-4,0,0],['bench',4,0,180],['lamp',0,-4,0],['planter',-4,-4,0],['planter',4,-4,0],['bin',0,4,0]].map(Object.freeze))}),
+ plaza:Object.freeze({title:'Հրապարակ',parts:Object.freeze([['sign',0,-4,0],['terminal',4,-4,0],['lamp',-4,-4,0],['lamp',-4,4,0],['planter',4,4,0]].map(Object.freeze))}),
+ street:Object.freeze({title:'Փողոց',parts:Object.freeze([['lamp',-6,0,0],['lamp',0,0,0],['lamp',6,0,0],['bollard',-6,4,0],['bollard',0,4,0],['bollard',6,4,0]].map(Object.freeze))}),
+ rest:Object.freeze({title:'Հանգստի գոտի',parts:Object.freeze([['bench',-3,0,90],['bench',3,0,-90],['planter',0,-3,0],['bin',0,3,0]].map(Object.freeze))})
+ });
+ function planPreset(input,key,anchor){
+  const preset=Object.hasOwn(presets,key)?presets[key]:null,items=list(input);
+  if(!preset||!anchor||!districts.includes(anchor.district)||[anchor.x,anchor.z].some(v=>v==null||v===''))return {ok:false,error:'position',objects:[]};
+  const x=Number(anchor.x),z=Number(anchor.z),yaw=Number(anchor.yaw??0);
+  if(![x,z,yaw].every(Number.isFinite)||Math.abs(yaw)>360)return {ok:false,error:'position',objects:[]};
+  if(items.length+preset.parts.length>limit)return {ok:false,error:'capacity',objects:[]};
+  const a=yaw*Math.PI/180,objects=[];
+  for(const [i,[kind,dx,dz,rot]] of preset.parts.entries()){
+   const px=Math.round((x+dx*Math.cos(a)+dz*Math.sin(a))*10)/10,pz=Math.round((z-dx*Math.sin(a)+dz*Math.cos(a))*10)/10;
+   const o=normalize({id:'sign-preview-'+i,title:kinds[kind]+' · '+preset.title,kind,view:'map',district:anchor.district,x:px,z:pz,yaw:(yaw+rot)%360});
+   if(!o)return {ok:false,error:'position',objects:[]};
+   if([...items,...objects].some(v=>Math.hypot(v.x-o.x,v.z-o.z)<Math.max(2,v.scale+o.scale)))return {ok:false,error:'collision',objects:[]};
+   objects.push(o);
+  }
+  return {ok:true,objects};
+ }
+ function applyPreset(input,key,anchor,ids){const p=planPreset(input,key,anchor),items=list(input);if(!p.ok||!Array.isArray(ids)||ids.length!==p.objects.length||new Set(ids).size!==ids.length||ids.some(id=>items.some(o=>o.id===id)))return null;const additions=p.objects.map((o,i)=>normalize({...o,id:ids[i]}));return additions.every(Boolean)?[...items,...additions]:null}
+ root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset});
 })(globalThis);
