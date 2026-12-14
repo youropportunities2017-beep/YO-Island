@@ -1,0 +1,22 @@
+name: YO Booking Preview Deploy
+on:
+  push:
+    branches: [feature/venue-booking-v1]
+    paths: ['.github/workflows/booking-deploy-hook.yml']
+permissions: {}
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      HOOK: ${{ secrets.CF_BOOKING_DEPLOY_HOOK }}
+    steps:
+      - name: Trigger Cloudflare preview build
+        shell: bash
+        run: |
+          if [[ ! "$HOOK" =~ ^https://api\.cloudflare\.com/client/v4/workers/builds/deploy_hooks/[a-fA-F0-9-]+$ ]]; then
+            echo 'Missing or invalid CF_BOOKING_DEPLOY_HOOK repository secret.'
+            exit 1
+          fi
+          curl --silent --show-error --fail --max-time 30 --request POST "$HOOK" --output "$RUNNER_TEMP/cf-hook-response.json"
+          echo 'Cloudflare accepted the HTTP request. Check Build History for the actual build result.'
