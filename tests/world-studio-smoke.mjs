@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/**',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
+ await page.route('https://api.open-meteo.com/**',r=>r.abort());
+ await page.route('https://cdn.3dassets.dev/**',r=>r.abort());
+ await page.goto('http://127.0.0.1:8765/world-studio.html');
+ await page.locator('#room').selectOption('4');
+ await page.locator('#accent').fill('#123456');
+ await page.locator('#terminal-0').fill('Նոր փորձնական տերմինալ');
+ await page.locator('#save').click();
+ const config=await page.evaluate(()=>JSON.parse(localStorage.getItem('yo-world-studio-v1')));
+ assert.equal(config.rooms.find(r=>r.id===4).accent,'#123456');
+ assert.equal(config.rooms.find(r=>r.id===4).terminals[0].label,'Նոր փորձնական տերմինալ');
+ await page.locator('#floors').fill('3');await page.locator('#count').fill('5');await page.locator('#generate').click();
+ assert.equal(await page.locator('#plan .room').count(),15);
+ const downloadPromise=page.waitForEvent('download');await page.locator('#export').click();assert.equal((await downloadPromise).suggestedFilename(),'yo-room-studio.json');
+ await page.goto('http://127.0.0.1:8765/index.html?studio=1&engine=three');
+ await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
+ await page.locator('nav [data-view="center"]').click();await page.locator('#enterYouth3D').click();
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthplan'})));
+ await page.locator('#content [data-room-enter="4"]').click();
+ await page.waitForFunction(()=>window.YORendererStatus==='WebGL · Three.js'&&document.getElementById('location').textContent.includes('Շարժուն'),null,{timeout:30000});
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'room-return'})));
+ await page.waitForFunction(()=>window.YOEnginePreviewStats?.backend==='Three.js');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: studio edits, export, floor plan, room navigation');
+}finally{await browser.close()}
