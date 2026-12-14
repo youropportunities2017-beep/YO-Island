@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/content-studio.js';
+import '../js/content-taxonomy.js';
+import '../js/smart-collections.js';
+import '../js/dynamic-pages.js';
+const api=globalThis.YODynamicPages;
+const c={id:'collection-one',title:'First',description:'',enabled:true,type:'opportunities',category:'',tags:[],match:'all',query:''};
+const hidden={...c,id:'collection-hidden',enabled:false};
+const p={id:'page-one',title:'Education',description:'Details',intro:'Welcome',enabled:true,menu:true,collections:[c.id,hidden.id]};
+const state={contentTaxonomy:[],smartCollections:[c,hidden],dynamicPages:[p],opportunities:[{title:'Published',district:'center'},{title:'Draft',contentStatus:'draft'}]};
+test('pages attach live collections and omit hidden collections and unpublished content',()=>{assert.deepEqual(api.active(state),[p]);const sections=api.sections(state,p);assert.equal(sections.length,1);assert.equal(sections[0].rows.length,1);assert.equal(sections[0].rows[0].row.title,'Published');assert.equal(api.sections({...state,opportunities:[...state.opportunities,{title:'New'}]},p)[0].rows.length,2);assert.equal(api.active({...state,dynamicPages:[{...p,enabled:false}]}).length,0)});
+test('validate page dependencies and compact menu limits',()=>{assert.throws(()=>api.normalize([{...p,collections:['collection-missing']}],[c]));assert.throws(()=>api.normalize([{...p,collections:[c.id,c.id]}],[c]));assert.throws(()=>api.normalize([{...p,intro:'<script>'}],[c,hidden]));assert.throws(()=>api.normalize(Array.from({length:7},(_,i)=>({...p,id:'page-'+i})),[c,hidden]));assert.equal(api.canRemoveCollection(state,c.id),false);assert.equal(api.canRemoveCollection({...state,dynamicPages:[]},c.id),true);assert.equal(api.upsert([p],{...p,title:'Updated'},[c,hidden])[0].title,'Updated')});
