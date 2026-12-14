@@ -12,3 +12,11 @@ This is an opt-in preview, not a deployed production CMS. The existing public Wo
 
 ## Limits
 The shared secret protects the write API, not the editor page itself. There is no user account, role system, audit history, or rate limiting yet. A real preview D1 integration test and operational security review are required before production use. The browser retains local drafts; after successful server retrieval visitors see published content rather than those drafts. Without a configured server the local-only preview remains available.
+
+## Prepared preview configuration
+
+Use the dedicated Worker name `yo-island-cms-preview` and a new D1 database with the same name. The repository includes `wrangler.cms-preview.example.jsonc`. Copy it to a local `wrangler.cms-preview.jsonc`, replace the database ID placeholder, and configure the secret in the Cloudflare dashboard (not in source code).
+
+The isolated asset build is `node scripts/build-cms-preview.mjs`. It writes to `dist-cms` and does not deploy anything. For a Git-integrated preview Worker, select the branch `feature/center-cms-server`, the dedicated configuration, and the isolated build directory. Do not change the public Worker's configuration.
+
+The public GET endpoint must return a valid revision and empty catalog after migration, before any publication. Verify protected writes and separate-browser readback only on the preview Worker.
