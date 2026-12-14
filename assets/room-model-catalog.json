@@ -1,0 +1,96 @@
+{
+  "status": "candidate-only; model bytes, rendering, geometry, and interaction are not yet verified",
+  "policy": "Use local vetted GLB copies, verify source/license/size, preserve existing room shells, navigation, CMS, and functions; never replace working geometry with an untested scene. Existing live city map (room 3) remains custom. No new deployment service needed.",
+  "models": [
+    {
+      "id": "lobby",
+      "name": "Office Lobby",
+      "license": "CC0-1.0",
+      "source": "https://3dassets.dev/assets/office-lobby-and-facilities-office-lobby-a6a9c028-starter-scene",
+      "glb": "https://cdn.3dassets.dev/assets/26326/v1/model.glb",
+      "demo": "https://3dassets.dev/demos/office-lobby-and-facilities",
+      "rooms": [
+        0
+      ],
+      "mode": "select-components",
+      "note": "Preserve existing reception, door positions, logo and navigation."
+    },
+    {
+      "id": "gallery",
+      "name": "Art Gallery and Exhibition Rooms",
+      "license": "CC0-1.0",
+      "source": "https://3dassets.dev/packs/art-gallery-and-exhibition-rooms",
+      "glb": "https://cdn.3dassets.dev/assets/35871/v1/model.glb",
+      "manifest": "https://3dassets.dev/api/v1/packs/art-gallery-and-exhibition-rooms",
+      "demo": "https://3dassets.dev/demos/art-gallery-and-exhibition-rooms",
+      "rooms": [
+        1,
+        2,
+        6
+      ],
+      "mode": "select-components",
+      "note": "Use blank displays and stands, retain existing booth IDs, calendar and feed."
+    },
+    {
+      "id": "office",
+      "name": "Downtown Office Interiors",
+      "license": "CC0-1.0",
+      "source": "https://3dassets.dev/packs/downtown-office-interiors",
+      "glb": "https://cdn.3dassets.dev/assets/17066/v1/model.glb",
+      "manifest": "https://3dassets.dev/api/v1/packs/downtown-office-interiors",
+      "demo": "https://3dassets.dev/demos/downtown-office-interiors",
+      "rooms": [
+        4,
+        5
+      ],
+      "mode": "select-components",
+      "note": "Use desks and lounge furniture, keep movement and volunteer service actions."
+    },
+    {
+      "id": "meeting",
+      "name": "Meeting Room",
+      "license": "CC0-1.0",
+      "source": "https://tevy.dev/models/meeting-room",
+      "glb": "https://tevy.dev/models/meeting-room/v2/lod0.glb",
+      "rooms": [],
+      "mode": "future-room",
+      "note": "Candidate for future event/discussion rooms, not a replacement for existing booking logic."
+    },
+    {
+      "id": "teaching",
+      "name": "University Teaching Floor",
+      "license": "CC0-1.0",
+      "source": "https://3dassets.dev/packs/university-lecture-hall-and-campus",
+      "glb": "https://cdn.3dassets.dev/assets/34781/v1/model.glb",
+      "manifest": "https://3dassets.dev/api/v1/packs/university-lecture-hall-and-campus",
+      "rooms": [],
+      "mode": "future-room"
+    },
+    {
+      "id": "community",
+      "name": "Village Hall and Community Events",
+      "license": "CC0-1.0",
+      "source": "https://3dassets.dev/packs/village-hall-and-community-events",
+      "glb": "https://cdn.3dassets.dev/assets/35232/v1/model.glb",
+      "rooms": [],
+      "mode": "future-room"
+    },
+    {
+      "id": "furniture",
+      "name": "Kenney Furniture Kit",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/furniture-kit",
+      "rooms": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "mode": "select-components",
+      "note": "Low-poly alternative; source lists 140 files."
+    }
+  ]
+}

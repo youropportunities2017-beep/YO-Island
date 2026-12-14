@@ -1,0 +1,52 @@
+name: YO Babylon Preview Checks
+on:
+  push:
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check both renderers
+        run: |
+          node --check js/app.js
+          node --input-type=module --check < js/three-city.js
+          node --input-type=module --check < js/babylon-reception.js
+          node --input-type=module --check < js/engine-preview.js
+          node --input-type=module --check < js/room-assets.js
+          node --check js/world-kit.mjs
+          node --check js/world-studio.mjs
+          node --check js/functional-engine.js
+          node --check js/auto-optimizer.mjs
+          node --check js/npc-engine.js
+          node --check js/navigation-engine.js
+          node --check js/scene-builder.mjs
+          node --check js/reception-design.mjs
+          node --check js/interior-design.mjs
+          node --check js/floor-two.js
+          node --check js/education-scene.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Run reception navigation smoke test
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/yo-http.log 2>&1 &
+          node tests/engine-browser-smoke.mjs
+          node tests/room-assets-smoke.mjs
+          node tests/world-studio-smoke.mjs
+          node tests/first-floor-visual-smoke.mjs
+          node tests/floor-two-smoke.mjs
+
+      - name: Save center screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yo-center-preview
+          path: preview-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14

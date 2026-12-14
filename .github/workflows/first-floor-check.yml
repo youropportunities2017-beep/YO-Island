@@ -1,0 +1,17 @@
+name: YO First Floor Checks
+on:
+  push:
+    branches: [feature/first-floor-room-engine]
+permissions:
+  contents: read
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --input-type=module --check < js/three-city.js
+          node --check js/state.js

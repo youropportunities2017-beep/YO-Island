@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/**',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
+ await page.route('https://api.open-meteo.com/**',r=>r.abort());
+ await page.route('https://cdn.3dassets.dev/**',r=>r.abort());
+ await page.goto('http://127.0.0.1:8765/world-studio.html');
+ await page.locator('#room').selectOption('4');
+ await page.locator('#accent').fill('#123456');
+ await page.locator('#terminal-0').fill('Նոր փորձնական տերմինալ');
+ await page.locator('#save').click();
+ const config=await page.evaluate(()=>JSON.parse(localStorage.getItem('yo-world-studio-v1')));
+ assert.equal(config.rooms.find(r=>r.id===4).accent,'#123456');
+ assert.equal(config.rooms.find(r=>r.id===4).terminals[0].label,'Նոր փորձնական տերմինալ');
+ await page.locator('#floors').fill('3');await page.locator('#count').fill('5');await page.locator('#generate').click();
+ assert.equal(await page.locator('#plan .room').count(),15);
+ const downloadPromise=page.waitForEvent('download');await page.locator('#export').click();assert.equal((await downloadPromise).suggestedFilename(),'yo-room-studio.json');
+ await page.goto('http://127.0.0.1:8765/index.html?studio=1&engine=three&quality=low');
+ await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
+ await page.locator('nav [data-view="center"]').click();await page.locator('#enterYouth3D').click();
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthguide'})));
+ await page.locator('[data-npc-topic="opportunities"]').click();
+ assert.ok((await page.locator('#npcAnswer').textContent()).includes('Հնարավորությունների սրահում'));
+ await page.locator('[data-npc-open="opportunities"]').click();
+ await page.locator('#content [data-view="annualcalendar"]').waitFor();
+ await page.locator('#close').click();
+
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthplan'})));
+ await page.locator('#content [data-room-enter="4"]').click();
+ await page.waitForFunction(()=>window.YORendererStatus==='WebGL · Three.js'&&document.getElementById('location').textContent.includes('Շարժուն'),null,{timeout:30000});
+ const quality=await page.evaluate(()=>window.YOQualityStatus);assert.equal(quality.name,'low');assert.equal(quality.ratio,.8);assert.ok(quality.inside&&quality.drawCalls>0);console.log('QUALITY',JSON.stringify(quality));
+ await page.locator('#autoWalk').click();
+ await page.waitForFunction(()=>document.getElementById('autoWalk').textContent.includes('Դադարեցնել'));
+ await page.waitForFunction(()=>document.getElementById('location').textContent.includes('Հասել եք ելքին'),null,{timeout:15000});
+ assert.ok((await page.locator('#autoWalk').textContent()).includes('Դեպի ելք'));
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'room-return'})));
+ await page.waitForFunction(()=>window.YOEnginePreviewStats?.backend==='Three.js');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: studio edits, export, floor plan, room navigation');
+}finally{await browser.close()}
