@@ -1,17 +1,34 @@
 // Second-floor reusable room scenes. Keep furniture out of the central walking lane.
 export function educationScene(id,catalog){
- const room=catalog.get(id),accent=room?.accent||'#326c94',commands=[];
+ const floorNo=typeof catalog.floor==='number'?catalog.floor:2;
+ const floorColors={2:'#326c94',3:'#82619a',4:'#a27942',5:'#387e81',6:'#596ca2'};
+ const room=catalog.get(id),accent=room?.accent||floorColors[floorNo]||'#326c94',commands=[];
  const box=(...args)=>commands.push({type:'box',args});
  const sign=(label,x,y,z,w,h,rot=0,action=null)=>commands.push({type:'sign',args:[label,x,y,z,w,h,rot],action});
  if(id===(catalog.hall??7)){
   sign('ՀԱՐԿ '+(typeof catalog.floor==='number'?catalog.floor:2)+' · '+(catalog.title||'Կրթություն և ինքնազարգացում'),0,3.6,-10.7,15,1);
   sign('ՀԱՏԱԿԱԳԻԾ',0,1.8,-10.7,5,.9,0,'youthplan');
+  // Flat wayfinding bands do not change the existing collision geometry.
+  for(const side of [-1,1]){
+   box(side*4.9,.018,0,.18,.025,20.4,accent);
+   box(side*8.38,3.86,0,.12,.12,20.3,accent);
+  }
+  for(const z of [-8,-4,0,4,8])box(0,3.9,z,4.8,.07,.16,'#e7f2f3');
+  sign('ՀԱՐԿ '+floorNo+' · '+catalog.doors.length+' ՍՐԱՀ',0,3.48,10.59,5.3,.65,Math.PI,'youthplan');
   for(const d of catalog.doors){
    const x=d.side*8.65;
-   box(x,0,d.z,.17,2.8,2.6,'#8dbac6');commands[commands.length-1].action='room-enter:'+d.id;
+   const doorAccent=catalog.get(d.id).accent||accent;
+   for(const edge of [-1,1])box(d.side*8.45,0,d.z+edge*1.42,.22,3.16,.19,doorAccent);
+   box(d.side*8.45,2.98,d.z,.22,.18,3.02,doorAccent);
+   box(d.side*7.65,.022,d.z,1.30,.025,2.7,doorAccent);
+   box(d.side*8.39,1.18,d.z+.98,.13,.13,.10,'#f4ddad');
+   box(x,0,d.z,.17,2.8,2.6,doorAccent);commands[commands.length-1].action='room-enter:'+d.id;
    sign(catalog.get(d.id).title,d.side*8.49,3.35,d.z,3.8,.65,-d.side*Math.PI/2,'room-enter:'+d.id);
-   sign('ՄՈՒՏՔ',d.side*8.48,1.45,d.z,1.8,.55,-d.side*Math.PI/2,'room-enter:'+d.id);
+   sign('ՄՈՒՏՔ · '+String(catalog.doors.indexOf(d)+1).padStart(2,'0'),d.side*8.34,1.75,d.z,2.4,.55,-d.side*Math.PI/2,'room-enter:'+d.id);
   }
+  for(const x of [-1.55,1.55])box(x,0,10.52,.18,3.2,.16,accent);
+  box(0,3.03,10.52,3.25,.18,.16,accent);
+  box(0,.025,9.35,2.8,.025,1.7,accent);
   box(0,0,10.7,2.8,3,.15,'#7599aa');commands[commands.length-1].action='youthlift';
   sign('ՎԵՐԵԼԱԿ',0,2.15,10.59,2.6,.7,Math.PI,'youthlift');
  }else if(room){
