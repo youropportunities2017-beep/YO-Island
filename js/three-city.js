@@ -364,6 +364,10 @@ function buildCustomSigns(data){
    B(0,0,0,.3,.12,.3,'#456475');B(0,.12,0,.12,3.1,.12,'#456475');
    const light=new THREE.MeshStandardMaterial({color:'#ffefcb',emissive:'#ffdf94',emissiveIntensity:.2});
    nightLights.push(light);mesh(cube,light,0,3.25,0,group).scale.set(.46,.24,.46);
+  }else if(o.kind==='bin'){
+   B(0,0,0,.75,.9,.65,'#477c60');B(0,.9,0,.8,.12,.7,'#263f37');B(0,.7,.34,.38,.13,.04,'#172d29');
+  }else if(o.kind==='bollard'){
+   B(0,0,0,.38,.12,.38,'#637484');B(0,.12,0,.23,.9,.23,'#637484');B(0,.8,0,.25,.12,.25,'#e9d7a4');
   }else if(o.kind==='planter'){
    B(0,0,0,1.2,.5,1.2,'#9a806b');B(0,.49,0,1.06,.07,1.06,'#594a3a');
    for(const x of [-.28,.28])for(const z of [-.28,.28])mesh(new THREE.SphereGeometry(.32,8,6),mat('#79a467'),x,.77,z,group);

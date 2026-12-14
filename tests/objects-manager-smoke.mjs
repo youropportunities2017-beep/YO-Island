@@ -25,5 +25,11 @@ try{
  await list();await city.getByText('Moved sign',{exact:true}).waitFor();
  await admin.locator('[data-sign-toggle]').click();await city.locator('[data-world-object^="custom:"]').waitFor({state:'detached'});
  await admin.locator('[data-sign-toggle]').click();await city.locator('[data-world-object^="custom:"]').waitFor();
+ await admin.locator('#objectSearch').fill('not found');assert.equal(await admin.locator('[data-sign-edit]').count(),0);
+ await admin.locator('#objectSearch').fill('Moved sign');await admin.locator('#objectGroup').selectOption('district');assert.equal(await admin.locator('[data-sign-edit]').count(),1);
+ await admin.locator('[data-sign-duplicate]').click();assert.equal(await admin.locator('[data-sign-edit]').count(),2);
+ await admin.locator('#objectStatus').selectOption('hidden');assert.equal(await admin.locator('[data-sign-edit]').count(),0);
+ await admin.locator('#objectStatus').selectOption('');await admin.locator('#objectKind').selectOption('bench');assert.equal(await admin.locator('[data-sign-edit]').count(),0);
+ await admin.locator('#objectKind').selectOption('sign');assert.equal(await admin.locator('[data-sign-edit]').count(),2);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
