@@ -29,7 +29,8 @@ jobs:
           node --check js/floor-two.js
           node --check js/education-scene.mjs
           node --check js/learning-services.js
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs
+          node --check js/quiz-engine.js
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
@@ -48,6 +49,7 @@ jobs:
           node tests/floor-six-smoke.mjs
           node tests/mobile-menu-smoke.mjs
           node tests/learning-services-smoke.mjs
+          node tests/quiz-browser-smoke.mjs
 
       - name: Save center screenshots
         if: always()
