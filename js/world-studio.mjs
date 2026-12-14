@@ -5,7 +5,7 @@ const status=s=>$('status').textContent=s;
 for(const r of ROOM_TYPES.slice(1)){const o=document.createElement('option');o.value=r.id;o.textContent=r.title;$('room').append(o)}
 function current(){return config.rooms.find(r=>r.id===selected)}
 function render(){
- const r=current(),spec=ROOM_TYPES[selected];$('room').value=selected;$('accent').value=r.accent;$('swatch').style.background=r.accent;$('services').textContent='Գործառույթներ՝ '+spec.services.join(' · ');
+ const r=current(),spec=ROOM_TYPES[selected];$('room').value=selected;$('accent').value=r.accent;$('swatch').style.background=r.accent;$('services').textContent='Գործառույթներ՝ '+window.YOFunctional.list(selected).map(s=>s.label).join(' · ');
  $('terminals').replaceChildren();r.terminals.forEach((t,i)=>{const l=document.createElement('label'),input=document.createElement('input');input.id='terminal-'+i;input.maxLength=100;input.value=t.label;l.htmlFor=input.id;l.textContent='Տերմինալ '+(i+1)+' · '+spec.terminals[i].action;input.addEventListener('input',()=>t.label=input.value);$('terminals').append(l,input)});
 }
 $('room').addEventListener('change',()=>{selected=Number($('room').value);render()});
