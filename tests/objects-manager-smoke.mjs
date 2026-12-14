@@ -31,5 +31,8 @@ try{
  await admin.locator('#objectStatus').selectOption('hidden');assert.equal(await admin.locator('[data-sign-edit]').count(),0);
  await admin.locator('#objectStatus').selectOption('');await admin.locator('#objectKind').selectOption('bench');assert.equal(await admin.locator('[data-sign-edit]').count(),0);
  await admin.locator('#objectKind').selectOption('sign');assert.equal(await admin.locator('[data-sign-edit]').count(),2);
+ await admin.locator('#objectPresets summary').click();await admin.locator('[name="x"]').fill('50');await admin.locator('[name="z"]').fill('50');await admin.locator('#presetKind').selectOption('rest');
+ assert.equal(await admin.locator('#presetApply').isEnabled(),true);assert.match(await admin.locator('#presetStatus').textContent(),/4/);
+ await admin.locator('#presetApply').click();await admin.locator('#objectSearch').fill('');await admin.locator('#objectKind').selectOption('');assert.equal(await admin.locator('[data-sign-edit]').count(),6);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
