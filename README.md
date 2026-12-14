@@ -47,3 +47,9 @@ The city menu and YO City OS link to cms-core.html, the unified entry point. Bro
 ## YO CMS 3.01 Alpha — Local Taxonomy
 
 The CMS Connection Center now supports the taxonomy editor in both Local and Server Mode. Local Mode can create and rename categories and tags, assign one category and up to 24 tags to a saved draft, and retain revision snapshots. Existing sandbox data is read compatibly; classification remains in the browser's isolated sandbox, not the city store or production server. Local Mode is not multi-user storage; simultaneous writes across tabs are not guaranteed safe. Advanced bulk label management, collections, pages and menu remain server-only in this milestone.
+
+## YO Island 3.02 Alpha — Visitor/Admin separation and Local Label Manager
+
+The visitor menu no longer contains links to YO City OS, CMS Core or World Studio. Administrators can bookmark `/cms-core.html` or open `/admin.html` directly. Admin pages are marked noindex; hiding navigation and noindex are not authentication. Static previews still serve those pages by direct URL, and all Local Mode data remains browser-local. Do not store sensitive data there or treat the preview as a secure admin portal. Production access control needs an authenticated hosted backend or a host-level access policy.
+
+Local Mode now supports label statistics, previewed add/remove/replace for up to 50 selected drafts, and merging up to 500 references across statuses while retaining the source label. Changes require confirmation, update record versions and revision history, and are stored with a single sandbox write. Stale preview plans are rejected; simultaneous cross-tab writes are not guaranteed safe. Server Mode remains unchanged, and dynamic collections, pages and menus still require the local backend. The preview build rejects administrative links in the visitor HTML.
