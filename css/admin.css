@@ -14,3 +14,5 @@
 #revisionList,#revisionDetail{max-height:55vh;overflow:auto;overscroll-behavior:contain}.revision-field{min-width:0;width:100%;overflow-wrap:anywhere}.revision-field small{display:block;white-space:pre-wrap;margin:5px 0}.revision-field button{margin-top:6px}
 
 #taxonomyList{max-height:45vh;overflow:auto}#studioTaxonomy{min-width:0;border:1px solid #b5cfcb;border-radius:10px;padding:10px}#studioTags{max-height:35vh;overflow:auto}#studioTags label{overflow-wrap:anywhere}
+
+#labelsStats,#labelsRecords,#labelsPlan{max-height:45vh;overflow:auto;overscroll-behavior:contain}#labelsRecords label{overflow-wrap:anywhere}#labelsRecords small{display:block}
