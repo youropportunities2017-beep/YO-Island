@@ -173,6 +173,15 @@ function atmosphere(data){
  if(kind==='thunder'){sun.intensity=.1;ambient.intensity=data.day?.8:.45}
  avatar.visible=data.cameraView==='third';avatar.position.set(data.camera.x,0,data.camera.z);avatar.rotation.y=-data.camera.yaw;
 }
+// Shared wall-mounted information terminal; keep the existing room shell and accent palette.
+function youthTerminal(B,sign,g,{side,z,label,action,accent}){
+ const x=side*8.45,rot=-side*Math.PI/2;
+ B(side*8.72,.52,z,.24,2.65,3.9,accent);
+ B(side*8.58,.7,z,.12,2.24,3.55,'#173746');
+ sign(label,x,2.05,z,3.25,1.48,rot);
+ const screen=g.children[g.children.length-1];screen.userData.action=action;
+ return screen;
+}
 function buildYouthRoom(i){
  const g=new THREE.Group();scene.add(g);youthRooms.set(i,g);
  const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g);
@@ -245,12 +254,28 @@ function buildYouthRoom(i){
  }else if(i===4){
   for(let side of [-1,1]){B(side*6,0,-4,2.5,1.1,2,accent);B(side*6,1.1,-4,1.9,1.2,.15,'#25455d');sign(side<0?'ՄԵՏՐՈ':'ՔԱՂԱՔԱՅԻՆ ՏՐԱՆՍՊՈՐՏ',side*6,1.75,-3.89,1.7,.9);B(side*6,0,4,3,.48,1.1,'#587d93')}
   sign('ԵՐԹՈՒՂԻՆԵՐ · ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',0,1.1,-10.6,12,.8);
+  for(const t of [
+   {side:-1,z:-4,label:'ՄԵՏՐՈ ԵՎ ԵՐԹՈՒՂԻՆԵՐ',action:'transport'},
+   {side:1,z:-4,label:'ԵՐԻՏԱՍԱՐԴԱԿԱՆ ՇԱՐԺՈՒՆՈՒԹՅՈՒՆ',action:'youthroom:4'},
+   {side:-1,z:4,label:'ՔԱՂԱՔԻ ՔԱՐՏԵԶ',action:'map'},
+   {side:1,z:4,label:'ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',action:'roomguide:4'}
+  ])youthTerminal(B,sign,g,{...t,accent});
  }else if(i===5){
   for(let side of [-1,1])for(let z of [-5,2]){B(side*5.7,0,z,3,.85,2,accent);B(side*5.7,.85,z,3.2,.12,2.2,'#e3dbcc');chair(side*5.7,z+1.65)}
   sign('ՏԵՂԱԿԱՆ ԵՎ ՄԻՋԱԶԳԱՅԻՆ ԿԱՄԱՎՈՐՈՒԹՅՈՒՆ',0,1.1,-10.65,13,.75);
+  for(const t of [
+   {side:-1,z:-5,label:'ԿԱՄԱՎՈՐԱԿԱՆ ՀՆԱՐԱՎՈՐՈՒԹՅՈՒՆՆԵՐ',action:'youthroom:5'},
+   {side:1,z:-5,label:'ԿԱՄԱՎՈՐԱԿԱՆ ԾՐԱԳՐԵՐ',action:'youthroom:5'},
+   {side:-1,z:2,label:'ԱՌԱՋԻԿԱ ՎԵՐՋՆԱԺԱՄԿԵՏՆԵՐ',action:'youthdeadlines'},
+   {side:1,z:2,label:'ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',action:'roomguide:5'}
+  ])youthTerminal(B,sign,g,{...t,accent});
  }else if(i===6){
   sign('YO · ՊԱՇՏՈՆԱԿԱՆ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐ',0,1.5,-10.65,13,1.2);
-  for(let side of [-1,1])for(let j=0;j<3;j++)latestScreens[j+(side>0?3:0)]=sign('ՏԵՂԵԿԱՏՎԱԿԱՆ ՎԱՀԱՆԱԿ',side*8.45,2,[-5,0,5][j],3.5,1.8,-side*Math.PI/2);
+  for(let side of [-1,1])for(let j=0;j<3;j++){
+   latestScreens[j+(side>0?3:0)]=sign('ՏԵՂԵԿԱՏՎԱԿԱՆ ՎԱՀԱՆԱԿ',side*8.45,2,[-5,0,5][j],3.5,1.8,-side*Math.PI/2);
+   g.children[g.children.length-1].userData.action='youthupdates';
+  }
+  sign('ԲՈԼՈՐ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐԸ',0,2.6,-10.55,8,.8);g.children[g.children.length-1].userData.action='youthroom:6';
   for(let z of [-2,2])for(let side of [-1,1])B(side*5.5,0,z,2.8,.48,.8,'#795e91');
  }
  B(0,0,10.7,2.8,3,.15,'#32657a');const l=new THREE.HemisphereLight('#ffffff','#e0e9ec',1.2);g.add(l);return g;
@@ -336,7 +361,7 @@ function refreshMiniature(data){
  }
  const active=new Set();for(const v of data.routes||[]){if(!Number.isFinite(v.x)||!Number.isFinite(v.z))continue;active.add(v.id);let o=mapVehicles.get(v.id);if(!o){o=box(0,py+.06,0,.06,.045,.095,v.color||'#e6be57',mapModel);o.userData.action='transport';mapVehicles.set(v.id,o)}o.position.x=v.x*sx;o.position.z=pz+v.z*sz;o.visible=true}for(const [id,o] of mapVehicles)o.visible=active.has(id);
 }
-window.YOThree={pick(clientX,clientY){const room=[youthRooms.get(1),youthRooms.get(2),youthRooms.get(3)].find(g=>g?.visible);if(!renderer||!view||!room?.visible)return null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),view);const hits=ray.intersectObjects(room.children,true);return hits[0]?.object?.userData?.action||null},render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
+window.YOThree={pick(clientX,clientY){const room=Array.from(youthRooms.values()).find(g=>g.visible);if(!renderer||!view||!room?.visible)return null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),view);const hits=ray.intersectObjects(room.children,true);return hits[0]?.object?.userData?.action||null},render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
 let sig=JSON.stringify([data.buildings,data.roads,data.closed]);if(sig!==signature){rebuild(data);signature=sig}
 let w=data.canvas.clientWidth,h=data.canvas.clientHeight;if(!w||!h)return false;if(renderer.domElement.clientWidth!==w||renderer.domElement.width!==Math.round(w*renderer.getPixelRatio()))renderer.setSize(w,h,false);else if(renderer.domElement.height!==Math.round(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
 view.aspect=w/h;view.updateProjectionMatrix();let p=data.camera;if(data.cameraView==='aerial'){view.position.set(p.x- Math.sin(p.yaw)*65,115,p.z+Math.cos(p.yaw)*65);view.lookAt(p.x,0,p.z)}
