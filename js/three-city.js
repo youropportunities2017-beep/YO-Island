@@ -347,9 +347,28 @@ function buildCustomSigns(data){
  for(const o of window.YOObjects.visible(data.customSigns,data.closed)){
   const group=new THREE.Group();group.position.set(o.x,0,o.z);group.rotation.y=o.yaw*Math.PI/180;world.add(group);
   const previous=world;world=group;
-  box(0,0,0,.16,2.25,.16,'#456475');
-  signSurface(o.title,0,2.5,.16,3.2,1.15,'#153e54');
-  group.children[group.children.length-1].userData.action='custom:'+o.id;
+  if(o.kind==='terminal'){
+   box(0,0,0,.85,.16,.8,'#456475');
+   box(0,.16,0,.65,1.6,.48,'#294f64');
+   box(0,1.15,0,1.1,.9,.35,'#d2dfe2');
+   signSurface(o.title,0,1.6,.19,1.0,.7,'#153e54');
+   group.children[group.children.length-1].userData.action='custom:'+o.id;
+  }else if(o.kind==='bench'){
+   for(const x of [-.85,.85])box(x,0,0,.15,.48,.55,'#456475');
+   box(0,.48,0,2.2,.12,.62,'#a68157');
+   box(0,.62,-.28,2.2,.48,.11,'#a68157');
+  }else if(o.kind==='lamp'){
+   box(0,0,0,.3,.12,.3,'#456475');box(0,.12,0,.12,3.1,.12,'#456475');
+   const light=new THREE.MeshStandardMaterial({color:'#ffefcb',emissive:'#ffdf94',emissiveIntensity:.2});
+   nightLights.push(light);mesh(cube,light,0,3.25,0,group).scale.set(.46,.24,.46);
+  }else if(o.kind==='planter'){
+   box(0,0,0,1.2,.5,1.2,'#9a806b');box(0,.49,0,1.06,.07,1.06,'#594a3a');
+   for(const x of [-.28,.28])for(const z of [-.28,.28])mesh(new THREE.SphereGeometry(.32,8,6),mat('#79a467'),x,.77,z,group);
+  }else{
+   box(0,0,0,.16,2.25,.16,'#456475');
+   signSurface(o.title,0,2.5,.16,3.2,1.15,'#153e54');
+   group.children[group.children.length-1].userData.action='custom:'+o.id;
+  }
   world=previous;
  }
 }
