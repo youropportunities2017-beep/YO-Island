@@ -7,10 +7,13 @@ export function adminPage(path){
 }
 const headers={'Content-Type':'text/plain; charset=utf-8','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'};
 const jwks=new Map();
+export async function verifyAccessJWT(token,issuer,audience,keySet){
+ const {payload}=await jwtVerify(token,keySet,{issuer,audience,algorithms:['RS256'],requiredClaims:['exp','sub','aud','iss']});
+ return payload;
+}
 async function verify(token,issuer,audience){
  if(!jwks.has(issuer))jwks.set(issuer,createRemoteJWKSet(new URL(issuer+'/cdn-cgi/access/certs'),{timeoutDuration:5000}));
- const {payload}=await jwtVerify(token,jwks.get(issuer),{issuer,audience,algorithms:['RS256'],requiredClaims:['exp','sub','aud','iss']});
- return payload;
+ return verifyAccessJWT(token,issuer,audience,jwks.get(issuer));
 }
 export async function serveAdmin(request,env,pages,verifyToken=verify){
  const name=adminPage(new URL(request.url).pathname);
