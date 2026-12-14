@@ -18,7 +18,7 @@ test('editable signs are bounded and only link to allowed views',()=>{
  assert.equal(m.list(Array.from({length:30},(_,i)=>({...sign,id:'sign-'+i}))).length,24);
 });
 
-test('decorative objects never open a destination; terminals retain allowlisted links',()=>{for(const kind of ['bench','lamp','planter']){const o=m.normalize({...sign,kind});assert.equal(o.view,null);assert.equal(m.resolve('custom:sign-test',[o]),null)}const t=m.normalize({...sign,kind:'terminal'});assert.equal(m.resolve('custom:sign-test',[t]).view,'map');assert.equal(m.normalize({...sign,kind:'invalid'}),null);assert.equal(m.normalize({...sign,kind:'terminal',view:'admin'}),null)});
+test('decorative objects never open a destination; terminals retain allowlisted links',()=>{for(const kind of ['bench','lamp','planter','bin','bollard']){const o=m.normalize({...sign,kind});assert.equal(o.view,null);assert.equal(m.resolve('custom:sign-test',[o]),null)}const t=m.normalize({...sign,kind:'terminal'});assert.equal(m.resolve('custom:sign-test',[t]).view,'map');assert.equal(m.normalize({...sign,kind:'invalid'}),null);assert.equal(m.normalize({...sign,kind:'terminal',view:'admin'}),null)});
 
 test('appearance uses safe defaults and bounds',()=>{assert.deepEqual(m.appearance({}),{scale:1,color:'',material:'original'});assert.deepEqual(m.appearance({scale:9,color:'#AABBCC',material:'metal'}),{scale:2,color:'#aabbcc',material:'metal'});assert.deepEqual(m.appearance({scale:0,color:'bad',material:'bad'}),{scale:.5,color:'',material:'original'});assert.equal(m.normalize({...sign,scale:1.4,material:'wood'}).scale,1.4)});
 
