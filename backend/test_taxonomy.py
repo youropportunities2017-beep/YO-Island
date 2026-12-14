@@ -163,7 +163,7 @@ class TaxonomyTest(BackendTest):
         self.assertEqual(self.call(admin,"PATCH",{**data,"enabled":True,"collectionIds":[a["id"],b["id"]],"expectedVersion":2},True)[0],200)
         self.assertEqual([s["collection"]["id"] for s in self.call(public)[1]["sections"]],[a["id"],b["id"]])
 
-    def test_dynamic_menu(self):
+    def test_dynamic_menu_initial(self):
         def page(title,enabled):
             status,p=self.call("/admin/pages","POST",{"title":title,"intro":"","enabled":enabled,"collectionIds":[]},True)
             self.assertEqual(status,201)
