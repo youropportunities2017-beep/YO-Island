@@ -44,3 +44,7 @@ The same connection page now includes a prototype editor in either connected mod
 ## Server Content Library — 2.91 Alpha
 
 The connection workspace adds title/body keyword search, type/status/language filters, 10/25/50-row administrative pages and global status counts. Both adapters implement the same query contract. Cursor order is by ID, not date; page contents can change between requests. Selection is page-scoped and resets on refresh, navigation or changes. No bulk mutation is enabled yet. The public list remains a first-25 preview and excludes administrative totals, drafts and archives. This remains an isolated development environment, not the existing city CMS or the real information website.
+
+## Server Bulk Content Manager — 2.92 Alpha
+
+Select up to 50 records on the current administrative page. Preview publish (drafts only) or archive (published only), then confirm. POST /api/v1/admin/content/batch validates the full selection and expected versions on preview and again in one SQLite write transaction at commit; any conflict aborts the entire batch. Each changed record receives its own revision. Preview never writes. Changing selection or refreshing the library invalidates the preview. Local mode uses one sandbox storage write, not cross-tab transactional isolation. No bulk deletion, cross-page selection, real publication or existing city data migration. A failed network response may leave the commit outcome unknown; refresh before repeating. The development backend must not be publicly exposed.
