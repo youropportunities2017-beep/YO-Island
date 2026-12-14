@@ -1,4 +1,4 @@
-import './three-city.js?v=221-room-nav2';
+import './three-city.js?v=studio2';
 import {createBabylonReception} from './babylon-reception.js';
 const original=window.YOThree;
 const chosen=new URLSearchParams(location.search).get('engine')==='babylon'?'babylon':'three';
@@ -19,3 +19,6 @@ if(original)window.YOThree={
  pick(x,y){return active&&adapter?adapter.pick(x,y):original.pick(x,y)},
  hide(canvas){if(active){adapter?.hide();active=false}clear();original.hide(canvas)}
 };
+
+const qualitySelect=document.getElementById('qualitySelect');
+if(qualitySelect){const q=new URLSearchParams(location.search).get('quality');qualitySelect.value=['low','balanced','high'].includes(q)?q:'auto';qualitySelect.addEventListener('change',()=>{const url=new URL(location.href);url.searchParams.set('quality',qualitySelect.value);location.assign(url.href)})}
