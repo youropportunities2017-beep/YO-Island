@@ -25,7 +25,8 @@ jobs:
           node --check js/navigation-engine.js
           node --check js/scene-builder.mjs
           node --check js/reception-design.mjs
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs
+          node --check js/interior-design.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
@@ -36,3 +37,13 @@ jobs:
           node tests/engine-browser-smoke.mjs
           node tests/room-assets-smoke.mjs
           node tests/world-studio-smoke.mjs
+          node tests/first-floor-visual-smoke.mjs
+
+      - name: Save first-floor screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: yo-first-floor-preview
+          path: preview-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
