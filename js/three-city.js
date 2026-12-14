@@ -7,6 +7,7 @@ import {applyInteriorDetails} from './interior-design.mjs';
 import {educationScene} from './education-scene.mjs?v=interior4';
 import {lightingProfile,surfaceProfile} from './interior-lighting.mjs?v=1';
 import {towerExterior,plazaInlays} from './environment-design.mjs?v=1';
+import {landscapePlan} from './landscape-design.mjs?v=1';
 const optimizer=createOptimizer({mode:new URLSearchParams(location.search).get('quality')||'auto',deviceRatio:window.devicePixelRatio||1,memory:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0});
 let renderSize={w:0,h:0,ratio:0};
 import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
@@ -341,7 +342,7 @@ let glow=new THREE.PointLight('#59caff',0,16,2);glow.position.set(fx,1.1,fz);wor
 let lamps=[];for(let j=0;j<12;j++){let a=j*Math.PI/6;let m=new THREE.MeshStandardMaterial({color:'#c4f3ff',emissive:'#59caff',emissiveIntensity:.2});lamps.push(mesh(new THREE.SphereGeometry(.17,8,6),m,fx+4.6*Math.cos(a),.64,fz+4.6*Math.sin(a)))}
 parkFountain={jets,glow,lamps};
 for(let x of [-14,14]){cylinder(x,.18,18,5,.35,'#c6c8bb');cylinder(x,.54,18,4.5,.04,'#65bbd1');cylinder(x,.58,18,.18,2,'#b1e8f1')}
-for(let x of [-21,21])for(let z of [12,25]){box(x,.4,z,3,.25,1,'#98754e');box(x-1,0,z,.3,.45,.7,'#546566');box(x+1,0,z,.3,.45,.7,'#546566')}
+const landscape=landscapePlan();for(const part of landscape.boxes)box(...part);for(const flower of landscape.flowers)sphere(...flower);
 for(let x of [-9,9]){cylinder(x,0,12,.08,8,'#d9e0e5');for(let j=0;j<3;j++)box(x+1.2,7.4-j*.48,12,2.4,.48,.09,x<0?['#d94a45','#235bb0','#e9a445'][j]:['#083477','#ffffff','#609c65'][j])}
 harborDetails();for(let b of data.buildings)building(b);
 for(let [x,z] of data.trees){cylinder(x,0,z,.35,3,'#806244');seasonalTrees.push(sphere(x,4,z,2.3,'#4c8054'),sphere(x+.8,5,z-.3,1.5,'#61985c'))}
