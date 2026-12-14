@@ -67,7 +67,7 @@ export async function bookingAPI(req,env){
   return r.meta.changes?json({ok:true,status:'cancelled'}):json({error:'decision_unavailable'},409);
  }
  if(path==='/api/booking/admin/requests'&&method==='GET'){
-  const {results}=await db.prepare('SELECT id,venue_id,title,start_ms,end_ms,status,created_ms FROM bookings ORDER BY CASE WHEN status='pending' AND start_ms>unixepoch()*1000 THEN 0 ELSE 1 END, created_ms DESC LIMIT 200').all();
+  const {results}=await db.prepare("SELECT id,venue_id,title,start_ms,end_ms,status,created_ms FROM bookings ORDER BY CASE WHEN status='pending' AND start_ms>? THEN 0 ELSE 1 END, created_ms DESC LIMIT 200").bind(now).all();
   return json({bookings:results});
  }
  if(path==='/api/booking/admin/venue'&&method==='POST'){
