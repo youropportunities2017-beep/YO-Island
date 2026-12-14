@@ -9,7 +9,11 @@ try{
  await admin.locator('[data-tab="objects"]').click();
  await admin.locator('[name="title"]').fill('Test sign');
  await admin.locator('[name="description"]').fill('Local sign preview');
- await admin.locator('[name="x"]').fill('2');
+ await admin.locator('#signMap').scrollIntoViewIfNeeded();
+ const p=await admin.locator('#signMap').evaluate(svg=>{const m=svg.getScreenCTM();const p=new DOMPoint(2,32).matrixTransform(m);return {x:p.x,y:p.y}});await admin.touchscreen.tap(p.x,p.y);
+ assert.ok(Math.abs(Number(await admin.locator('[name="x"]').inputValue())-2)<2);
+ assert.ok(Math.abs(Number(await admin.locator('[name="z"]').inputValue())-32)<2);
+ await admin.locator('#signMap').focus();await admin.keyboard.press('ArrowRight');
  await admin.locator('#editor button').click();
  await admin.locator('[data-sign-edit]').waitFor();
  await city.goto('http://127.0.0.1:8765/index.html?engine=three&quality=low');
