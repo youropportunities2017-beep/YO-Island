@@ -5,7 +5,7 @@ on:
       - 'booking-api.js'
       - 'booking.html'
       - 'migrations/**'
-      - 'tests/booking_schema_test.py'
+      - 'tests/**'
       - 'worker.js'
       - '.github/workflows/booking-check.yml'
   workflow_dispatch:
@@ -28,3 +28,4 @@ jobs:
           node --input-type=module --check < worker.js
           python -c 'from pathlib import Path; s=Path("booking.html").read_text(); Path("/tmp/booking-ui.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
           node --check /tmp/booking-ui.js
+      - run: node --test tests/booking_api_test.mjs
