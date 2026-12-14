@@ -38,7 +38,7 @@ class TaxonomyTest(BackendTest):
         initialize(legacy)
         initialize(legacy)
         with sqlite3.connect(legacy) as db:
-            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],4)
+            self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],5)
             self.assertEqual(db.execute("SELECT title FROM content WHERE id='old'").fetchone()[0],"Original")
             self.assertEqual(db.execute("SELECT count(*) FROM taxonomy_terms").fetchone()[0],0)
 
@@ -162,3 +162,31 @@ class TaxonomyTest(BackendTest):
         self.assertEqual(self.call(public)[1]["sections"][0]["total"],0)
         self.assertEqual(self.call(admin,"PATCH",{**data,"enabled":True,"collectionIds":[a["id"],b["id"]],"expectedVersion":2},True)[0],200)
         self.assertEqual([s["collection"]["id"] for s in self.call(public)[1]["sections"]],[a["id"],b["id"]])
+
+    def test_dynamic_menu(self):
+        def page(title,enabled):
+            status,p=self.call("/admin/pages","POST",{"title":title,"intro":"","enabled":enabled,"collectionIds":[]},True)
+            self.assertEqual(status,201)
+            return p
+        a,b,c=page("Education",True),page("Hidden page",False),page("Youth",True)
+        def item(p,title="",visible=True):
+            return {"pageId":p["id"],"title":title,"visible":visible}
+        groups=[{"title":"Learning","visible":True,"items":[item(b),item(a),item(c,"Hidden link",False)]},
+                {"title":"Hidden group","visible":False,"items":[item(c)]},
+                {"title":"Community","visible":True,"items":[item(c,"Youth programs")]}]
+        self.assertEqual(self.call("/admin/menu")[0],401)
+        self.assertEqual(self.call("/public/menu")[1],{"groups":[]})
+        self.assertEqual(self.call("/admin/menu","PATCH",{"expectedVersion":1,"groups":[{"title":"Bad","visible":True,"items":[item(a),item(a)]}]},True)[0],422)
+        status,saved=self.call("/admin/menu","PATCH",{"expectedVersion":1,"groups":groups},True)
+        self.assertEqual((status,saved["version"]),(200,2))
+        self.assertEqual(saved["groups"],groups)
+        self.assertEqual(self.call("/admin/menu","PATCH",{"expectedVersion":1,"groups":[]},True)[0],409)
+        public=self.call("/public/menu")[1]
+        self.assertEqual([g["title"] for g in public["groups"]],["Learning","Community"])
+        self.assertEqual(public["groups"][0]["items"],[{"pageId":a["id"],"title":"Education"}])
+        self.assertEqual(public["groups"][1]["items"][0]["title"],"Youth programs")
+        self.assertNotIn("version",public)
+        self.assertEqual(self.call("/admin/pages/"+a["id"],"PATCH",{"title":"Education","intro":"","enabled":False,"collectionIds":[],"expectedVersion":1},True)[0],200)
+        self.assertEqual([g["title"] for g in self.call("/public/menu")[1]["groups"]],["Community"])
+        self.assertEqual(self.call("/admin/menu","PATCH",{"expectedVersion":2,"groups":list(reversed(groups))},True)[0],200)
+        self.assertEqual(self.call("/admin/menu",auth=True)[1]["groups"],list(reversed(groups)))
