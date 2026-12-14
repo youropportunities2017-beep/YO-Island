@@ -73,5 +73,10 @@ try{
  await admin.locator('.world-group summary').nth(0).click();await admin.locator('[data-world-tool="profileSchedule"]').click();assert.equal(await admin.locator('#worldProfileScheduler').evaluate(el=>el.open),true);
  await admin.locator('.world-return').click();await admin.locator('.world-group summary').nth(2).click();await admin.locator('[data-world-tool="layers"]').click();assert.equal(await admin.locator('#objectLayers').evaluate(el=>el.open),true);
  await admin.locator('.world-return').click();await admin.locator('.world-group summary').nth(3).click();await admin.locator('[data-world-tool="history"]').click();assert.equal(await admin.locator('#objectHistory').count(),1);
+ await admin.locator('[data-tab="backup"]').first().click();const original=await read();
+ const invalid={name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')};await admin.locator('#backupFile').setInputFiles(invalid);await admin.waitForFunction(()=>document.getElementById('backupPreview').textContent!=='Ընտրեք պահուստային ֆայլ։');assert.equal(await admin.locator('#backupApply').isEnabled(),false);assert.deepEqual(await read(),original);
+ const imported={...original,beacon:'purple'};await admin.locator('#backupFile').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({format:'yo-city-backup',version:1,data:imported}))});await admin.locator('#backupApply').waitFor();await admin.waitForFunction(()=>!document.getElementById('backupApply').disabled);assert.equal((await read()).beacon,original.beacon);
+ admin.once('dialog',d=>d.accept());await admin.locator('#backupApply').click();assert.equal((await read()).beacon,'purple');assert.equal((await read()).interactiveObjects.length,7);
+ admin.once('dialog',d=>d.accept());await admin.locator('#backupRollback').click();assert.equal((await read()).beacon,original.beacon);assert.equal((await read()).interactiveObjects.length,7);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
