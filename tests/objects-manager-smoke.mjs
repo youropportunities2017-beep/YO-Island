@@ -52,5 +52,11 @@ try{
  await admin.locator('#newLayerTitle').fill('Custom test layer');await admin.locator('#addObjectLayer').click();const opt=admin.locator('[name="layer"] option').filter({hasText:'Custom test layer'});const layerId=await opt.getAttribute('value');assert.ok(layerId.startsWith('layer-'));
  await admin.locator('[data-sign-edit]').first().click();await admin.locator('[name="layer"]').selectOption(layerId);await admin.locator('#editor button').click();
  await admin.locator('#objectLayers summary').click();await admin.locator('[data-object-layer="'+layerId+'"]').uncheck();assert.equal(await admin.locator('[data-sign-edit]').count(),7);await admin.reload();await admin.locator('[data-tab="objects"]').click();await admin.locator('#objectLayers summary').click();assert.equal(await admin.locator('[data-object-layer="'+layerId+'"]').isChecked(),false);
+ await admin.locator('#layerSchedules summary').click();await admin.locator('#scheduleLayer').selectOption('information');
+ const future=new Date(Date.now()+86400000+4*3600000).toISOString().slice(0,16),end=new Date(Date.now()+172800000+4*3600000).toISOString().slice(0,16);
+ await admin.locator('#scheduleStart').fill(future);await admin.locator('#scheduleEnd').fill(end);await admin.locator('#saveLayerSchedule').click();
+ await city.locator('[data-world-object^="custom:"]').first().waitFor({state:'detached'});
+ const start=new Date(Date.now()-86400000+4*3600000).toISOString().slice(0,16);await admin.locator('#scheduleStart').fill(start);await admin.locator('#scheduleEnd').fill(end);await admin.locator('#saveLayerSchedule').click();await city.locator('[data-world-object^="custom:"]').first().waitFor();
+ admin.once('dialog',d=>d.accept());await admin.locator('[data-remove-layer-schedule="information"]').click();assert.equal(await admin.locator('[data-remove-layer-schedule="information"]').count(),0);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
