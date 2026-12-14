@@ -39,9 +39,12 @@ def connect(path):
 def initialize(path):
     with closing(connect(path)) as db:
         version = db.execute("PRAGMA user_version").fetchone()[0]
-        if version not in (0,1):
+        if version not in (0,1,2):
             raise RuntimeError("Unsupported database schema")
-        db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+        if version==0:
+            db.executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+        if version<2:
+            db.executescript(Path(__file__).with_name("taxonomy.sql").read_text(encoding="utf-8"))
 
 def fields(value):
     if not isinstance(value,dict) or set(value) != {"type","title","bodyText","locale"}:
@@ -62,7 +65,7 @@ def get_row(db,id):
     row = db.execute("SELECT * FROM content WHERE id=?",(id,)).fetchone()
     if row is None:
         raise Problem(404,"Not found")
-    return dict(row)
+    return {**dict(row),**taxonomy_assignment(db,id)}
 
 def revision(db,row,action):
     db.execute("INSERT INTO revisions VALUES (?,?,?,?,?)",
@@ -128,6 +131,81 @@ def batch(path,data):
             revision(db,get_row(db,row["id"]),action)
         return {"preview":False,"items":plan,"count":len(plan)}
 
+def terms(db):
+    return [dict(r) for r in db.execute("SELECT id,kind,title,parent_id,version FROM taxonomy_terms ORDER BY kind,title_key,id")]
+
+def term_row(db,id):
+    row=db.execute("SELECT id,kind,title,parent_id,version FROM taxonomy_terms WHERE id=?",(id,)).fetchone()
+    if row is None:
+        raise Problem(404,"Term not found")
+    return dict(row)
+
+def term_title(value):
+    if not isinstance(value,str) or not 1<=len(value.strip())<=80 or re.search(r"[<>\x00-\x1f]",value):
+        raise Problem(422,"Invalid term title")
+    return value.strip()
+
+def taxonomy_write(path,id,data):
+    with closing(connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        if not isinstance(data,dict):
+            raise Problem(422,"Invalid term")
+        try:
+            if id is None:
+                if set(data)!={"kind","title","parentId"} or data["kind"] not in ("category","tag"):
+                    raise Problem(422,"Invalid term")
+                title=term_title(data["title"])
+                parent=data["parentId"]
+                if parent is not None:
+                    if not isinstance(parent,str) or data["kind"]!="category":
+                        raise Problem(422,"Invalid parent")
+                    p=term_row(db,parent)
+                    if p["kind"]!="category" or p["parent_id"] is not None:
+                        raise Problem(422,"Only two category levels")
+                id=str(uuid.uuid4())
+                db.execute("INSERT INTO taxonomy_terms(id,kind,title,title_key,parent_id) VALUES (?,?,?,?,?)",(id,data["kind"],title,title.lower(),parent))
+            else:
+                if set(data)!={"title","expectedVersion"} or type(data["expectedVersion"]) is not int:
+                    raise Problem(422,"Invalid term edit")
+                prior=term_row(db,id)
+                if prior["version"]!=data["expectedVersion"]:
+                    raise Problem(409,"Term version conflict")
+                title=term_title(data["title"])
+                db.execute("UPDATE taxonomy_terms SET title=?,title_key=?,version=version+1 WHERE id=?",(title,title.lower(),id))
+        except sqlite3.IntegrityError:
+            raise Problem(409,"Duplicate or invalid term")
+        return term_row(db,id)
+
+def taxonomy_assignment(db,id):
+    category=db.execute("SELECT term_id FROM content_categories WHERE content_id=?",(id,)).fetchone()
+    return {"categoryId":category[0] if category else None,"tagIds":[r[0] for r in db.execute("SELECT term_id FROM content_tags WHERE content_id=? ORDER BY term_id",(id,))]}
+
+def assign_taxonomy(path,id,data):
+    if not isinstance(data,dict) or set(data)!={"categoryId","tagIds","expectedVersion"} or type(data["expectedVersion"]) is not int or data["categoryId"] is not None and not isinstance(data["categoryId"],str) or not isinstance(data["tagIds"],list) or len(data["tagIds"])>24 or any(not isinstance(t,str) for t in data["tagIds"]) or len(set(data["tagIds"]))!=len(data["tagIds"]):
+        raise Problem(422,"Invalid taxonomy assignment")
+    with closing(connect(path)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        prior=get_row(db,id)
+        if prior["version"]!=data["expectedVersion"] or prior["status"]!="draft":
+            raise Problem(409,"Draft version conflict")
+        category=data["categoryId"]
+        tags=sorted(data["tagIds"])
+        if category is not None and term_row(db,category)["kind"]!="category":
+            raise Problem(422,"Category required")
+        if any(term_row(db,t)["kind"]!="tag" for t in tags):
+            raise Problem(422,"Tag required")
+        if taxonomy_assignment(db,id)=={"categoryId":category,"tagIds":tags}:
+            return prior
+        db.execute("DELETE FROM content_categories WHERE content_id=?",(id,))
+        db.execute("DELETE FROM content_tags WHERE content_id=?",(id,))
+        if category is not None:
+            db.execute("INSERT INTO content_categories VALUES (?,?)",(id,category))
+        db.executemany("INSERT INTO content_tags VALUES (?,?)",[(id,t) for t in tags])
+        db.execute("UPDATE content SET version=version+1,updated_at=? WHERE id=?",(now(),id))
+        row=get_row(db,id)
+        revision(db,row,"edit")
+        return row
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -181,6 +259,15 @@ def handler(path,token):
                 admin=url.path.startswith(BASE+"/admin/")
                 if admin and not hmac.compare_digest(self.headers.get("Authorization","").encode("utf-8"),("Bearer "+token).encode("utf-8")):
                     raise Problem(401,"Development authorization required")
+                taxonomy_path=BASE+"/admin/taxonomy"
+                if admin and url.path==taxonomy_path:
+                    if method=="GET":
+                        with closing(connect(path)) as db:
+                            return self.reply(200,{"items":terms(db)})
+                    if method=="POST":
+                        return self.reply(201,taxonomy_write(path,None,self.input()))
+                if admin and url.path.startswith(taxonomy_path+"/") and method=="PATCH":
+                    return self.reply(200,taxonomy_write(path,url.path[len(taxonomy_path)+1:],self.input()))
                 prefix=BASE+("/admin/content" if admin else "/public/content")
                 if admin and method=="POST" and url.path==prefix+"/batch":
                     return self.reply(200,batch(path,self.input()))
@@ -242,6 +329,8 @@ def handler(path,token):
                         return self.reply(200,row if admin else public(row))
                     if admin and len(parts)==1 and method=="PATCH":
                         return self.reply(200,mutate(path,id,"edit",self.input()))
+                    if admin and len(parts)==2 and method=="PATCH" and parts[1]=="taxonomy":
+                        return self.reply(200,assign_taxonomy(path,id,self.input()))
                     if admin and len(parts)==2 and method=="POST" and parts[1] in ("publish","archive"):
                         return self.reply(200,mutate(path,id,parts[1],self.input()))
                     if admin and len(parts)==2 and method=="GET" and parts[1]=="revisions":
