@@ -61,5 +61,11 @@
   return {ok:true,objects};
  }
  function bulkApply(input,ids,options){const p=bulkPlan(input,ids,options);if(!p.ok)return null;return list(input).map(o=>p.objects.find(v=>v.id===o.id)||o)}
- root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset,presetLimit,customList,capturePreset,catalog,bulkPlan,bulkApply});
+ const historyLimit=20;
+ function snapshot(s){return {interactiveObjects:list(s?.interactiveObjects),customObjectPresets:customList(s?.customObjectPresets)}}
+ function same(a,b){return JSON.stringify(snapshot(a))===JSON.stringify(snapshot(b))}
+ function historyList(h){const clean=a=>(Array.isArray(a)?a:[]).slice(-historyLimit).filter(e=>e&&e.before&&e.after&&typeof e.label==='string'&&Number.isFinite(e.at)).map(e=>({before:snapshot(e.before),after:snapshot(e.after),label:text(e.label,100),at:e.at}));return {past:clean(h?.past),future:clean(h?.future)}}
+ function recordHistory(h,before,after,label,at=Date.now()){const history=historyList(h);if(same(before,after))return history;const last=history.past.at(-1);if(last&&!same(last.after,before))history.past=[];return {past:[...history.past,{before:snapshot(before),after:snapshot(after),label:text(label,100)||'Օբյեկտների փոփոխություն',at}].slice(-historyLimit),future:[]}}
+ function travelHistory(h,current,direction){const history=historyList(h);if(!['undo','redo'].includes(direction))return null;const from=direction==='undo'?history.past:history.future,to=direction==='undo'?history.future:history.past,entry=from.at(-1);if(!entry||!same(current,direction==='undo'?entry.after:entry.before))return null;from.pop();to.push(entry);return {state:snapshot(direction==='undo'?entry.before:entry.after),history}}
+ root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset,presetLimit,customList,capturePreset,catalog,bulkPlan,bulkApply,historyLimit,snapshot,historyList,recordHistory,travelHistory});
 })(globalThis);
