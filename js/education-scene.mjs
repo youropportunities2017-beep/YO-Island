@@ -21,6 +21,26 @@ export function educationScene(id,catalog){
    box(0,0,-8,8,.32,3,accent);
    sign(room.layout==='cinema'?'ԴԻՏՄԱՆ ԷԿՐԱՆ':room.layout==='music'?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':room.layout==='conference'?'ՀԱՄԱԺՈՂՈՎԻ ԲԵՄ':room.layout==='stage'?'ՆԵՐԿԱՅԱՑՄԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.6,9,1.8,0,'educationroom:'+id);
    for(const side of [-1,1])for(const z of [-4,0,4]){box(side*5.8,0,z,2.1,.48,1.1,accent);box(side*5.8,.48,z+.45,2.1,.7,.15,accent)}
+   }else if(['radio','podcast','media'].includes(room.layout)){
+   for(const side of [-1,1])for(const z of [-5,0,5]){
+    box(side*6.4,0,z,2.8,.75,1.8,accent);box(side*6.4,.75,z,2.9,.12,1.9,'#d1c5b4');
+    box(side*6.4,0,z+1.3,.65,.45,.65,'#536d7b');
+    if(room.layout==='media'){box(side*6.4,.87,z-.5,1.4,.72,.12,'#1c344b');box(side*6.4,.87,z+.3,1.25,.08,.42,'#263d50')}
+    else{box(side*6.4,.87,z-.25,.16,.08,.16,'#192f3e');box(side*6.4,.95,z-.25,.07,.38,.07,'#647d83');box(side*6.4,1.33,z-.25,.16,.2,.16,'#344c59');box(side*7.9,0,z,.12,2.9,2.7,'#697e8a')}
+   }
+   sign(room.layout==='radio'?'ՌԱԴԻՈ ՍՏՈՒԴԻԱ':room.layout==='podcast'?'ՓՈԴՔԱՍԹ ՍՏՈՒԴԻԱ':'ՄԵԴԻԱ ՍՏՈՒԴԻԱ',0,2.8,-10.55,9,1.1,0,'educationroom:'+id);
+  }else if(room.layout==='countries'){
+   for(const side of [-1,1])for(const z of [-6,0,6]){
+    box(side*7.4,0,z,1.0,.9,2.7,accent);sign('ԵՐԿՐՆԵՐ ԵՎ ՄՇԱԿՈՒՅԹՆԵՐ',side*8.45,2.2,z,3.5,1.35,-side*Math.PI/2,'educationroom:'+id)
+   }
+  }else if(['office','cowork','grant'].includes(room.layout)){
+   for(const side of [-1,1])for(const z of [-5,0,5]){
+    box(side*6.4,0,z,2.6,.74,1.65,accent);box(side*6.4,.74,z,2.7,.10,1.75,'#e0d3bc');
+    box(side*6.4,0,z+1.25,.66,.45,.65,'#48636d');box(side*6.4,.84,z-.35,.9,.60,.10,'#263e55');
+    if(room.layout==='office')box(side*7.8,0,z,.18,1.7,3.2,'#9bb3b8');
+    if(room.layout==='cowork')box(side*6.4,0,z-1.25,.66,.45,.65,'#48636d');
+    if(room.layout==='grant')sign('ԴՐԱՄԱՇՆՈՐՀՆԵՐ',side*8.48,2.3,z,3.5,1.2,-side*Math.PI/2,'educationroom:'+id);
+   }
   }else if(room.layout==='discussion'){
    for(const side of [-1,1])for(const z of [-5,0,5]){box(side*6.4,0,z,2.8,.72,2.2,accent);box(side*6.4,.72,z,2.9,.12,2.3,'#dfd4bf');for(const offset of [-1.5,1.5])box(side*6.4,0,z+offset,.65,.48,.65,'#597580')}
   }else if(room.layout==='gallery'){
@@ -30,7 +50,7 @@ export function educationScene(id,catalog){
   }else {
   for(const side of [-1,1]){
    for(const z of [-5,0,5]){
-    if(room.layout==='library'){
+    if(['library','archive'].includes(room.layout)){
      box(side*7.6,0,z,.65,2.7,3.2,accent);
      for(let j=0;j<4;j++){box(side*7.2,.2+j*.6,z,.32,.07,3.1,'#cbb393');for(let k=0;k<6;k++)box(side*7.1,.3+j*.6,z-1.15+k*.45,.2,.34,.25,['#466f88','#ae8660','#719b89'][k%3])}
     }else{
@@ -42,7 +62,7 @@ export function educationScene(id,catalog){
      if(room.layout==='quiet')box(side*7.5,.84,z,.1,.8,1.6,'#9db8a9');
     }
    }
-   sign(room.layout==='library'?'ՌԵՍՈՒՐՍՆԵՐ':'ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',side*8.47,2.1,-3,3.8,1.2,-side*Math.PI/2,'educationroom:'+id);
+   sign(['library','archive'].includes(room.layout)?'ՌԵՍՈՒՐՍՆԵՐ':'ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',side*8.47,2.1,-3,3.8,1.2,-side*Math.PI/2,'educationroom:'+id);
   }
   }
   box(0,0,10.7,2.8,3,.15,'#32657a');commands[commands.length-1].action='room-return';

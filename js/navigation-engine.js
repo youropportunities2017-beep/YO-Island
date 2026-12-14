@@ -2,13 +2,13 @@
 (function(root){
  'use strict';
  function walkable(room,x,z){
-  if(!Number.isInteger(room)||room<0||room>33||!Number.isFinite(x)||!Number.isFinite(z))return false;
+  if(!Number.isInteger(room)||room<0||room>49||!Number.isFinite(x)||!Number.isFinite(z))return false;
   if(!room)return !(x<-11.3||x>11.3||z<-13.2||z>13.2||(Math.abs(x)<3&&z>-9&&z<-7)||(Math.abs(x)>4.4&&Math.abs(x)<7.6&&z>9.2&&z<10.8));
   if(Math.abs(x)>8.4||Math.abs(z)>10.4)return false;
   if(room===2&&Math.hypot(x,z+1)<2.6)return false;
   if(room===3&&Math.abs(x)<3.6&&z>-7.7&&z<-2.3)return false;
   if(room===1){const ax=Math.abs(x);if(ax>7.95)return false;for(const row of [-6,-1,4]){if(ax>5.05&&Math.abs(z-(row-1.25))<.9)return false;if(Math.abs(ax-6.9)<1.15&&Math.abs(z-(row+1.15))<.85)return false;if(ax>4.35&&ax<4.95&&Math.abs(Math.abs(z-row)-2.08)<.34)return false}}
-  if(((room>=8&&room!==16&&room!==25)||[4,5].includes(room))&&Math.abs(x)>4.3)return false;
+  if(((room>=8&&room!==16&&room!==25&&room!==34&&room!==43)||[4,5].includes(room))&&Math.abs(x)>4.3)return false;
   if([17,19,20,28,31,32].includes(room)&&Math.abs(x)<4.3&&z<-6.1)return false;
   return true;
  }
