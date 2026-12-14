@@ -1,7 +1,7 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide]
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,7 @@ jobs:
       - name: Check both renderers
         run: |
           node --check js/app.js
+          node --check js/visitor-guide.js
           node --input-type=module --check < js/three-city.js
           node --input-type=module --check < js/babylon-reception.js
           node --input-type=module --check < js/engine-preview.js
@@ -53,6 +54,7 @@ jobs:
           node tests/floor-six-smoke.mjs
           node tests/mobile-menu-smoke.mjs
           node tests/mobile-stability-smoke.mjs
+          node tests/visitor-guide-smoke.mjs
           node tests/learning-services-smoke.mjs
           node tests/quiz-browser-smoke.mjs
           node tests/culture-browser-smoke.mjs
