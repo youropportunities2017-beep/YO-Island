@@ -20,3 +20,5 @@ jobs:
           fi
           curl --silent --show-error --fail --max-time 30 --request POST "$HOOK" --output "$RUNNER_TEMP/cf-hook-response.json"
           echo 'Cloudflare accepted the HTTP request. Check Build History for the actual build result.'
+
+# Retry after the operator configured the repository secret.
