@@ -1,13 +1,13 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview, feature/room-assets-preview]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview]
 permissions:
   contents: read
 jobs:
   syntax:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Check both renderers
@@ -17,6 +17,9 @@ jobs:
           node --input-type=module --check < js/babylon-reception.js
           node --input-type=module --check < js/engine-preview.js
           node --input-type=module --check < js/room-assets.js
+          node --check js/world-kit.mjs
+          node --check js/world-studio.mjs
+          node --test tests/world-kit.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
@@ -26,3 +29,4 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/yo-http.log 2>&1 &
           node tests/engine-browser-smoke.mjs
           node tests/room-assets-smoke.mjs
+          node tests/world-studio-smoke.mjs
