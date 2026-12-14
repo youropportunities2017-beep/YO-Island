@@ -70,13 +70,32 @@ test('local taxonomy upgrades old sandbox without touching city data',async()=>{
  assert.equal((await reopened.get(id)).tagIds.length,1);assert.equal(data.get('yo-island-v1-preview'),'original');
 });
 
+
+async function labelContract(repo){
+ const a=await repo.createTerm({kind:'tag',title:'Bulk source',parentId:null}),b=await repo.createTerm({kind:'tag',title:'Bulk target',parentId:null});
+ const first=await repo.create(sample),second=await repo.create(sample);
+ const select=async()=>Promise.all([first,second].map(async r=>({id:r.id,expectedVersion:(await repo.get(r.id)).version})));
+ async function operation(action,sourceId,targetId,items){const input={action,sourceId,targetId,items,preview:true,fingerprint:''};const plan=await repo.labelBatch(input);assert.equal(plan.preview,true);await rejects(repo.labelBatch({...input,preview:false,fingerprint:'0'.repeat(64)}),409);return {input,plan,apply:()=>repo.labelBatch({...input,preview:false,fingerprint:plan.fingerprint})}}
+ let op=await operation('add',null,a.id,await select());assert.equal(op.plan.count,2);assert.deepEqual((await repo.get(first.id)).tagIds,[]);await op.apply();await rejects(op.apply(),409);
+ op=await operation('replace',a.id,b.id,await select());await op.apply();assert.deepEqual((await repo.get(first.id)).tagIds,[b.id]);
+ op=await operation('remove',b.id,null,await select());await op.apply();assert.deepEqual((await repo.get(first.id)).tagIds,[]);
+ op=await operation('add',null,a.id,await select());await op.apply();
+ await repo.publish(second.id,(await repo.get(second.id)).version);
+ op=await operation('merge',a.id,b.id,[]);assert.equal(op.plan.count,2);await op.apply();
+ const counts=await repo.labels();assert.equal(counts.find(t=>t.id===a.id).total,0);const target=counts.find(t=>t.id===b.id);assert.deepEqual([target.total,target.draft,target.published],[2,1,1]);assert.equal((await repo.get(second.id)).status,'published');assert.equal((await repo.revisions(first.id))[0].snapshot.tagIds[0],b.id);
+}
+test('local bulk label operations preserve city storage and revisions',async()=>{
+ const data=new Map([['yo-island-v1-preview','original']]);const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ await labelContract(localRepository(storage,{id:randomUUID}));assert.equal(data.get('yo-island-v1-preview'),'original');
+});
+
 test('server adapter matches local contract against actual Python development API',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'yo-repo-')),token=randomBytes(32).toString('hex');
  const child=spawn(process.env.PYTHON||'python',['backend/server.py','--db',join(dir,'test.sqlite3'),'--port','0'],{env:{...process.env,YO_DEV_TOKEN:token},stdio:['ignore','pipe','pipe']});
  const exited=once(child,'exit');let timer;
  try{
   const origin=await new Promise((resolve,reject)=>{let output='';timer=setTimeout(()=>reject(Error('Backend startup timeout')),10000);child.once('error',reject);child.once('exit',code=>reject(Error('Backend exited '+code)));child.stdout.on('data',chunk=>{output+=chunk;const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match)resolve(match[0])})});
-  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);
+  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);
  }finally{clearTimeout(timer);if(child.exitCode===null){child.kill();await exited}await rm(dir,{recursive:true,force:true})}
 });
 test('reject non-loopback origins and never send admin token to public reads',async()=>{
