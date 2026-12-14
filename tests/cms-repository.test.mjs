@@ -42,13 +42,41 @@ test('local sandbox follows repository contract and leaves existing city untouch
  assert.equal(items.get('yo-island-v1-preview'),'original city');assert.ok(items.has(LOCAL_KEY));
  assert.equal((await localRepository(storage).list()).items.length,4);
 });
+
+async function taxonomyContract(repo){
+ const root=await repo.createTerm({kind:'category',title:'Կրթություն',parentId:null});
+ const sub=await repo.createTerm({kind:'category',title:'Կրթաթոշակ',parentId:root.id});
+ const tag=await repo.createTerm({kind:'tag',title:'ուսանողական',parentId:null});
+ await rejects(repo.createTerm({kind:'tag',title:'ՈՒՍԱՆՈՂԱԿԱՆ',parentId:null}),409);
+ await rejects(repo.createTerm({kind:'category',title:'Third',parentId:sub.id}),422);
+ const row=await repo.create(sample);
+ await rejects(repo.assignTaxonomy(row.id,tag.id,[],1),422);
+ const saved=await repo.assignTaxonomy(row.id,sub.id,[tag.id],1);
+ assert.equal(saved.version,2);assert.equal(saved.categoryId,sub.id);assert.deepEqual(saved.tagIds,[tag.id]);
+ await rejects(repo.assignTaxonomy(row.id,null,[],1),409);
+ assert.equal((await repo.assignTaxonomy(row.id,sub.id,[tag.id],2)).version,2);
+ await repo.renameTerm(tag.id,'երիտասարդական',1);await rejects(repo.renameTerm(tag.id,'old',1),409);
+ assert.equal((await repo.terms()).find(t=>t.id===tag.id).title,'երիտասարդական');
+ assert.deepEqual((await repo.revisions(row.id))[0].snapshot.tagIds,[tag.id]);
+ await repo.publish(row.id,2);assert.equal((await repo.publicGet(row.id)).tagIds,undefined);
+ await rejects(repo.assignTaxonomy(row.id,null,[],3),409);
+ return row.id;
+}
+test('local taxonomy upgrades old sandbox without touching city data',async()=>{
+ const data=new Map([['yo-island-v1-preview','original'],[LOCAL_KEY,JSON.stringify({rows:[],revisions:[]})]]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const repo=localRepository(storage,{id:randomUUID});const id=await taxonomyContract(repo);
+ const reopened=localRepository(storage);assert.equal((await reopened.terms()).length,3);
+ assert.equal((await reopened.get(id)).tagIds.length,1);assert.equal(data.get('yo-island-v1-preview'),'original');
+});
+
 test('server adapter matches local contract against actual Python development API',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'yo-repo-')),token=randomBytes(32).toString('hex');
  const child=spawn(process.env.PYTHON||'python',['backend/server.py','--db',join(dir,'test.sqlite3'),'--port','0'],{env:{...process.env,YO_DEV_TOKEN:token},stdio:['ignore','pipe','pipe']});
  const exited=once(child,'exit');let timer;
  try{
   const origin=await new Promise((resolve,reject)=>{let output='';timer=setTimeout(()=>reject(Error('Backend startup timeout')),10000);child.once('error',reject);child.once('exit',code=>reject(Error('Backend exited '+code)));child.stdout.on('data',chunk=>{output+=chunk;const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match)resolve(match[0])})});
-  await contract(serverRepository({origin,token}));
+  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);
  }finally{clearTimeout(timer);if(child.exitCode===null){child.kill();await exited}await rm(dir,{recursive:true,force:true})}
 });
 test('reject non-loopback origins and never send admin token to public reads',async()=>{
