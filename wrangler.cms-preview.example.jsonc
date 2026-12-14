@@ -1,0 +1,20 @@
+{
+  "name": "yo-island-cms-preview",
+  "compatibility_date": "2026-12-13",
+  "main": "worker.js",
+  "assets": {
+    "directory": "./dist-cms",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "YO_CMS_DB",
+      "database_name": "yo-island-cms-preview",
+      "database_id": "REPLACE_WITH_PREVIEW_D1_DATABASE_ID",
+      "migrations_dir": "migrations/center-cms"
+    }
+  ]
+}
