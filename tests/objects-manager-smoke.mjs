@@ -37,5 +37,11 @@ try{
  await admin.locator('#customPresets summary').click();await admin.locator('#customPresetTitle').fill('My custom layout');await admin.locator('[data-capture-object]').first().check();await admin.locator('#customPresetSave').click();
  await admin.reload();await admin.locator('[data-tab="objects"]').click();await admin.locator('#objectPresets summary').click();await admin.locator('[name="x"]').fill('70');await admin.locator('[name="z"]').fill('70');
  const customOption=admin.locator('#presetKind option').filter({hasText:'My custom layout'});await customOption.waitFor({state:'attached'});await admin.locator('#presetKind').selectOption(await customOption.getAttribute('value'));assert.equal(await admin.locator('#presetApply').isEnabled(),true);await admin.locator('#presetApply').click();assert.equal(await admin.locator('[data-sign-edit]').count(),7);
+ await admin.locator('#bulkObjects summary').click();assert.equal(await admin.locator('#bulkApply').isEnabled(),false);
+ await admin.locator('#bulkSelectAll').click();assert.equal(await admin.locator('[data-bulk-id]:checked').count(),7);
+ await admin.locator('#bulkDX').fill('999');assert.equal(await admin.locator('#bulkApply').isEnabled(),false);
+ await admin.locator('#bulkDX').fill('0');await admin.locator('#bulkVisibility').selectOption('hide');assert.equal(await admin.locator('#bulkApply').isEnabled(),true);
+ admin.once('dialog',d=>d.accept());await admin.locator('#bulkApply').click();await admin.locator('#objectStatus').selectOption('hidden');assert.equal(await admin.locator('[data-sign-edit]').count(),7);
+ await admin.locator('#bulkObjects summary').click();await admin.locator('#bulkSelectAll').click();await admin.locator('#bulkVisibility').selectOption('show');admin.once('dialog',d=>d.accept());await admin.locator('#bulkApply').click();assert.equal(await admin.locator('[data-sign-edit]').count(),0);await admin.locator('#objectStatus').selectOption('visible');assert.equal(await admin.locator('[data-sign-edit]').count(),7);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
