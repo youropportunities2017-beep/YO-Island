@@ -1,7 +1,7 @@
 (function(root){
  'use strict';
  const limit=24;
- const kinds=Object.freeze({sign:'Տեղեկատվական ցուցանակ',terminal:'Թվային տերմինալ',bench:'Նստարան',lamp:'Լուսատու',planter:'Ծաղկաման'});
+ const kinds=Object.freeze({sign:'Տեղեկատվական ցուցանակ',terminal:'Թվային տերմինալ',bench:'Նստարան',lamp:'Լուսատու',planter:'Ծաղկաման',bin:'Թափոնների տարա',bollard:'Սահմանազատող սյուն'});
  const materials=Object.freeze({original:'Սկզբնական',matte:'Անփայլ',metal:'Մետաղական',wood:'Փայտանման',stone:'Քարանման'});
  function appearance(o){const scale=Number(o.scale??1);return {scale:Number.isFinite(scale)?Math.max(.5,Math.min(2,scale)):1,color:typeof o.color==='string'&&/^#[0-9a-f]{6}$/i.test(o.color)?o.color.toLowerCase():'',material:Object.hasOwn(materials,o.material)?o.material:'original'}}
  const interactive=o=>o.kind==='sign'||o.kind==='terminal';
