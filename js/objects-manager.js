@@ -49,5 +49,17 @@
   return {ok:true,objects};
  }
  function applyPreset(input,key,anchor,ids,custom=[]){const p=planPreset(input,key,anchor,custom),items=list(input);if(!p.ok||!Array.isArray(ids)||ids.length!==p.objects.length||new Set(ids).size!==ids.length||ids.some(id=>items.some(o=>o.id===id)))return null;const additions=p.objects.map((o,i)=>normalize({...o,id:ids[i]}));return additions.every(Boolean)?[...items,...additions]:null}
- root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset,presetLimit,customList,capturePreset,catalog});
+ function bulkPlan(input,ids,{dx=0,dz=0,rotation=0,visibility='keep'}={}){
+  const items=list(input);
+  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||!['keep','hide','show'].includes(visibility)||[dx,dz,rotation].some(v=>v===''||v==null))return {ok:false,error:'selection',objects:[]};
+  const selected=items.filter(o=>ids.includes(o.id));if(selected.length!==ids.length)return {ok:false,error:'selection',objects:[]};
+  dx=Number(dx);dz=Number(dz);rotation=Number(rotation);if(![dx,dz,rotation].every(Number.isFinite)||Math.abs(rotation)>360)return {ok:false,error:'position',objects:[]};
+  const pivot=selected.reduce((p,o)=>({x:p.x+o.x/selected.length,z:p.z+o.z/selected.length}),{x:0,z:0}),a=rotation*Math.PI/180;
+  const moving=!!(dx||dz||rotation),objects=selected.map(o=>{const x=o.x-pivot.x,z=o.z-pivot.z;return normalize({...o,x:moving?Math.round((pivot.x+x*Math.cos(a)+z*Math.sin(a)+dx)*10)/10:o.x,z:moving?Math.round((pivot.z-x*Math.sin(a)+z*Math.cos(a)+dz)*10)/10:o.z,yaw:(o.yaw+rotation)%360,hidden:visibility==='keep'?o.hidden:visibility==='hide'})});
+  if(objects.some(o=>!o))return {ok:false,error:'position',objects:[]};
+  const others=items.filter(o=>!ids.includes(o.id));if(moving&&objects.some(o=>others.some(v=>Math.hypot(v.x-o.x,v.z-o.z)<Math.max(2,v.scale+o.scale))))return {ok:false,error:'collision',objects:[]};
+  return {ok:true,objects};
+ }
+ function bulkApply(input,ids,options){const p=bulkPlan(input,ids,options);if(!p.ok)return null;return list(input).map(o=>p.objects.find(v=>v.id===o.id)||o)}
+ root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset,presetLimit,customList,capturePreset,catalog,bulkPlan,bulkApply});
 })(globalThis);
