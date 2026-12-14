@@ -11,13 +11,15 @@ from contextlib import closing
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit, parse_qs
+from urllib.parse import urlsplit, parse_qs, quote
+from html import escape
 
 TYPES = {"opportunity","event","notice","partner","program","banner","staff","game","history"}
 LIMIT = 32768
 BASE = "/api/v1"
 ROOT = Path(__file__).resolve().parent.parent
 STATIC = {
+    "/css/cms-public.css": ("css/cms-public.css", "text/css; charset=utf-8"),
     "/cms-connection.html": ("cms-connection.html", "text/html; charset=utf-8"),
     "/css/cms-connection.css": ("css/cms-connection.css", "text/css; charset=utf-8"),
     "/js/cms-connection.mjs": ("js/cms-connection.mjs", "text/javascript; charset=utf-8"),
@@ -450,6 +452,60 @@ def menu_write(path,data):
         db.execute("UPDATE dynamic_menu SET groups_json=?,version=version+1 WHERE id=1",(json.dumps(groups,ensure_ascii=False),))
         return menu_row(db,True)
 
+def render_public(db,url):
+    """Server-rendered, read-only development pages; no admin data or token."""
+    def esc(v):
+        return escape(str(v),quote=True)
+    def link(kind,id,title,after=None):
+        href="/cms-public/"+kind+"/"+quote(str(id),safe="")
+        if after:
+            href+="?after="+quote(str(after),safe="")
+        return '<a href="'+esc(href)+'">'+esc(title)+'</a>'
+    def cards(result):
+        items=result["items"]
+        return "".join('<article><h3>'+link("content",r["id"],r["title"])+'</h3><p>'+esc(r["body_text"][:220])+('</p>' if len(r["body_text"])<=220 else '…</p>')+'</article>' for r in items) or '<p>Համապատասխան հրապարակումներ չկան։</p>'
+    menu=menu_row(db,False)
+    nav=''.join('<details><summary>'+esc(g["title"])+'</summary><ul>'+''.join('<li>'+link("page",i["pageId"],i["title"])+'</li>' for i in g["items"])+'</ul></details>' for g in menu["groups"])
+    title="Your Opportunities"
+    body=""
+    if url.path in ("/cms-public","/cms-public/"):
+        body='<p>Փորձնական հանրային էջ։ Ընտրեք բաժինը մենյուից։</p>'
+        if not nav:
+            body+='<p>Ակտիվ մենյու դեռ չկա։</p>'
+    else:
+        parts=url.path.removeprefix("/cms-public/").split("/")
+        if len(parts)!=2 or not re.fullmatch(r"[0-9a-f-]{36}",parts[1]):
+            raise Problem(404,"Not found")
+        kind,id=parts
+        if kind=="page":
+            result=page_results(db,id,False)
+            title=result["page"]["title"]
+            body='<p class="intro">'+esc(result["page"]["intro"])+'</p>'
+            for s in result["sections"]:
+                c=s["collection"]
+                body+='<section><h2>'+esc(c["title"])+'</h2><p>'+esc(c["description"])+'</p><p>'+esc(s["total"])+' հրապարակում</p>'+cards(s)+link("collection",c["id"],"Դիտել հավաքածուն")+'</section>'
+        elif kind=="collection":
+            try:
+                params=parse_qs(url.query,keep_blank_values=True,max_num_fields=2)
+            except ValueError:
+                raise Problem(400,"Invalid pagination")
+            if set(params)-{"after"}:
+                raise Problem(400,"Invalid pagination")
+            result=collection_results(db,id,False,{**params,"limit":["25"]})
+            title=result["collection"]["title"]
+            body='<p>'+esc(result["collection"]["description"])+'</p><p>'+esc(result["total"])+' հրապարակում</p>'+cards(result)
+            if result["nextCursor"]:
+                body+=link("collection",id,"Հաջորդ էջ",result["nextCursor"])
+        elif kind=="content":
+            row=get_row(db,id)
+            if row["status"]!="published":
+                raise Problem(404,"Not found")
+            title=row["title"]
+            body='<article><p class="intro" lang="'+esc(row["locale"])+'">'+esc(row["body_text"])+'</p></article>'
+        else:
+            raise Problem(404,"Not found")
+    return '<!doctype html><html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(title)+' · YO</title><link rel="stylesheet" href="/css/cms-public.css"></head><body><header><a href="/cms-public">Your Opportunities</a><small>Տեղական փորձնական կայք</small></header><main><nav aria-label="Հիմնական մենյու">'+nav+'</nav><h1>'+esc(title)+'</h1>'+body+'</main></body></html>'
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -479,6 +535,18 @@ def handler(path,token):
             self.send_header("Content-Length",str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
+        def public_html(self,html):
+            raw=html.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type","text/html; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("X-Frame-Options","DENY")
+            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+            self.send_header("Content-Length",str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
         def input(self):
             if self.headers.get("Transfer-Encoding") or self.headers.get_content_type()!="application/json":
                 raise Problem(415,"JSON required")
@@ -498,6 +566,10 @@ def handler(path,token):
                 url=urlsplit(self.path)
                 if method=="GET" and url.path in STATIC:
                     return self.static(STATIC[url.path])
+                if method=="GET" and (url.path=="/cms-public" or url.path.startswith("/cms-public/")):
+                    with closing(connect(path)) as db:
+                        db.execute("BEGIN")
+                        return self.public_html(render_public(db,url))
                 if url.path==BASE+"/health" and method=="GET":
                     return self.reply(200,{"status":"ok","scope":"local-development"})
                 admin=url.path.startswith(BASE+"/admin/")
