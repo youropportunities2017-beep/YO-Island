@@ -10,3 +10,20 @@
  const doors=Object.freeze(rooms.map((r,i)=>Object.freeze({id:r.id,side:i<4?-1:1,z:[7,2,-3,-8][i%4]})));
  root.YOFloorTwo=Object.freeze({rooms,get,floor,name,doors});
 })(globalThis);
+
+ // Unified registry: preserve second-floor IDs and add floor three.
+(function(root){
+ const two=root.YOFloorTwo;
+ const names=['Վիկտորինա','Գործընկերների խաղեր','Կինոթատրոն','Երաժշտություն','Հանգիստ','Մշակույթ','Ստեղծագործություն','Ցուցահանդեսներ'];
+ const layouts=['quiz','games','cinema','music','lounge','gallery','creative','gallery'];
+ const colors=['#447fa0','#7568a0','#404e76','#9a647f','#548b78','#ac8058','#52839b','#8e785a'];
+ const descriptions=['Կրթական վիկտորինաների նախատեսվող տարածք։','Գործընկերների խաղերի նախատեսվող տարածք։','Ֆիլմերի և դիտումների նախատեսվող սրահ։','Երաժշտական միջոցառումների նախատեսվող տարածք։','Հանգստի և ազատ ժամանակի տարածք։','Մշակութային նախաձեռնությունների տարածք։','Ստեղծագործական աշխատանքի տարածք։','Թեմատիկ ցուցահանդեսների տարածք։'];
+ const rooms=Object.freeze(names.map((title,i)=>Object.freeze({id:17+i,title,layout:layouts[i],accent:colors[i],description:descriptions[i]})));
+ const doors=Object.freeze(rooms.map((r,i)=>Object.freeze({id:r.id,side:i<4?-1:1,z:[7,2,-3,-8][i%4]})));
+ const floors=Object.freeze([Object.freeze({floor:2,hall:7,title:'Կրթություն և ինքնազարգացում',rooms:two.rooms,doors:two.doors,get:two.get}),Object.freeze({floor:3,hall:16,title:'Ժամանց և մշակույթ',rooms,doors,get:id=>rooms.find(r=>r.id===id)})]);
+ const byFloor=n=>floors.find(f=>f.floor===n);
+ const byRoom=id=>floors.find(f=>f.hall===id||f.rooms.some(r=>r.id===id));
+ const get=id=>byRoom(id)?.get(id);
+ const name=id=>get(id)?.title||(byRoom(id)?byRoom(id).title+' · միջանցք':undefined);
+ root.YOUpperFloors=Object.freeze({floors,byFloor,byRoom,get,name});
+})(globalThis);
