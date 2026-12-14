@@ -1,4 +1,4 @@
-import './three-city.js?v=world2';
+import './three-city.js?v=boards1';
 import {createBabylonReception} from './babylon-reception.js';
 const original=window.YOThree;
 const chosen=new URLSearchParams(location.search).get('engine')==='babylon'?'babylon':'three';
