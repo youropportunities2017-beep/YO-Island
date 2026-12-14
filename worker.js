@@ -1,6 +1,8 @@
+import {cmsApi} from './js/cms-api.mjs';
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
+  if(url.pathname==='/api/center-cms')return cmsApi(request,env);
   if(url.pathname!=='/api/blogger-feed')return env.ASSETS.fetch(request);
   if(request.method!=='GET')return new Response('Method not allowed',{status:405});
   const sources=['https://youropportunities2017.blogspot.com/feeds/posts/default?alt=json&max-results=100','https://youropportunities2017.blogspot.com/feeds/posts/default?alt=json&max-results=25'];
