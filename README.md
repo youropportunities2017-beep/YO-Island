@@ -39,3 +39,7 @@ Cloudflare-ի համար ստեղծեք `dist` պանակ և պատճենեք ա
 ## YO CMS — Server Content Studio (2.90)
 
 [Փորձնական խմբագրիչ](cms-connection.html)՝ սևագրեր, հրապարակում, արխիվացում և խմբագրական պատմություն ընտրված փորձնական պահոցում։ [Գործարկման ուղեցույց](backend/README.md)։ Գործող քաղաքի խմբագրիչները չեն փոխվել։
+
+## YO CMS Core — 3.00 Alpha
+
+The city menu and YO City OS link to cms-core.html, the unified entry point. Browser-local city data and the CMS sandbox remain separate. On the local Python backend the hub detects the health endpoint and links to the actual server CMS and public renderer. Online static previews cannot use the server-only features. To build static assets, run `node scripts/build-preview.mjs` (only approved HTML, CSS, JS and assets are copied into dist). Wrangler custom builds use this command; if Cloudflare Workers Builds uses dashboard-controlled settings, set its build command to `node scripts/build-preview.mjs` and keep the existing deploy command. The backend and database must not be included in static deployment. Live publishing is not verified by repository integration tests.

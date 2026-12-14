@@ -2,6 +2,7 @@ import {localRepository,serverRepository} from './cms-repository.mjs';
 const $=id=>document.getElementById(id),mode=$('mode'),token=$('token');
 const localOrigin=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!!location.port;
 let active=null,epoch=0;
+$('hostMode').textContent=localOrigin?'Տեղական սերվերի հասցե։ Server Mode-ը պահանջում է փորձնական բանալի։':'Առցանց կամ ստատիկ նախադիտում։ Այստեղ հասանելի է միայն Local Mode-ը։ Server Mode-ի գործիքները պահանջում են առանձին տեղական backend։';$('publicPreviewLink').hidden=!localOrigin;
 const filterIds=['libraryQuery','libraryType','libraryStatus','libraryLocale','libraryLimit'];
 const libraryControls=[...filterIds,'librarySearch','libraryReset','librarySelectAll','libraryClear','libraryPrev','libraryNext'];
 const blankFilters=()=>({query:'',type:'',status:'',locale:'',limit:25});
