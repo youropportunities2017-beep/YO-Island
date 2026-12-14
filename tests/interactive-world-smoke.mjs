@@ -8,12 +8,12 @@ try{
  await page.route('https://api.open-meteo.com/**',r=>r.abort());
  await page.goto('http://127.0.0.1:8765/index.html?engine=three&quality=low');
  await page.waitForFunction(()=>window.YORendererStatus==='WebGL · Three.js',null,{timeout:60000});
- const hit=await page.evaluate(()=>{const r=document.getElementById('world').getBoundingClientRect();for(const fy of [.39,.4,.41,.42,.43,.44,.38,.37,.45]){const x=r.left+r.width/2,y=r.top+r.height*fy;if(window.YOThree.pick(x,y)==='world:center')return {x,y}}return null});
+ const hit=await page.evaluate(()=>{const r=document.getElementById('world').getBoundingClientRect();for(const fx of [.5,.45,.55,.4,.6])for(let fy=.12;fy<=.55;fy+=.015){const x=r.left+r.width*fx,y=r.top+r.height*fy;if(window.YOThree.pick(x,y)==='world:center')return {x,y}}return null});
  assert.ok(hit,'Tower sign is selectable from central plaza');
  await page.touchscreen.tap(hit.x,hit.y);await page.locator('#enterYouth3D').waitFor();
  await page.locator('#close').click();await page.locator('#menuToggle').click();await page.locator('nav [data-view="guide"]').click();
- await page.locator('[data-view="world-objects"]').click();assert.equal(await page.locator('[data-world-object]').count(),5);
+ await page.locator('[data-view="world-objects"]').click();assert.equal(await page.locator('[data-world-object]').count(),9);
  await page.locator('[data-world-object="world:plaza"]').click();await page.locator('#content h2').waitFor();assert.match(await page.locator('#content h2').textContent(),/YO Island/);
- assert.deepEqual(errors,[]);
+ await page.locator('#close').click();await page.locator('#menuToggle').click();await page.locator('nav [data-view="guide"]').click();await page.locator('[data-view="world-objects"]').click();await page.locator('[data-world-object="world:deadlines"]').click();assert.match(await page.locator('#content h2').textContent(),/Թեժ վերջնաժամկետներ/);assert.deepEqual(errors,[]);
  console.log('PASS: outdoor tower tap and landmark directory');
 }finally{await browser.close()}
