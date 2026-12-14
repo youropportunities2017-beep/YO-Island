@@ -41,3 +41,50 @@ class TaxonomyTest(BackendTest):
             self.assertEqual(db.execute("PRAGMA user_version").fetchone()[0],2)
             self.assertEqual(db.execute("SELECT title FROM content WHERE id='old'").fetchone()[0],"Original")
             self.assertEqual(db.execute("SELECT count(*) FROM taxonomy_terms").fetchone()[0],0)
+
+    def test_label_batch(self):
+        def term(title):
+            status,row=self.call("/admin/taxonomy","POST",{"kind":"tag","title":title,"parentId":None},True)
+            self.assertEqual(status,201)
+            return row["id"]
+        a,b=term("Source"),term("Target")
+        _,first=self.call("/admin/content","POST",self.sample(),True)
+        _,second=self.call("/admin/content","POST",self.sample(),True)
+        ids=[first["id"],second["id"]]
+        def get(id):
+            return self.call("/admin/content/"+id,auth=True)[1]
+        def batch(action,source,target,items,preview=True,fingerprint=""):
+            return self.call("/admin/labels/batch","POST",{"action":action,"sourceId":source,"targetId":target,"items":items,"preview":preview,"fingerprint":fingerprint},True)
+        def selected():
+            return [{"id":id,"expectedVersion":get(id)["version"]} for id in ids]
+        self.assertEqual(self.call("/admin/labels")[0],401)
+        selection=selected()
+        status,plan=batch("add",None,a,selection)
+        self.assertEqual((status,plan["count"]),(200,2))
+        self.assertEqual(get(ids[0])["tagIds"],[])
+        self.assertEqual(batch("add",None,a,selection,False,"0"*64)[0],409)
+        self.assertEqual(get(ids[0])["version"],1)
+        self.assertEqual(batch("add",None,a,selection,False,plan["fingerprint"])[0],200)
+        self.assertEqual(get(ids[0])["tagIds"],[a])
+        self.assertEqual(batch("add",None,a,selection,False,plan["fingerprint"])[0],409)
+        selection=selected()
+        _,plan=batch("replace",a,b,selection)
+        self.assertEqual(batch("replace",a,b,selection,False,plan["fingerprint"])[0],200)
+        self.assertEqual(get(ids[1])["tagIds"],[b])
+        selection=selected()
+        _,plan=batch("remove",b,None,selection)
+        self.assertEqual(batch("remove",b,None,selection,False,plan["fingerprint"])[0],200)
+        self.assertEqual(get(ids[0])["tagIds"],[])
+        selection=selected()
+        _,plan=batch("add",None,a,selection)
+        self.assertEqual(batch("add",None,a,selection,False,plan["fingerprint"])[0],200)
+        self.assertEqual(self.call("/admin/content/"+ids[1]+"/publish","POST",{"expectedVersion":get(ids[1])["version"]},True)[0],200)
+        _,plan=batch("merge",a,b,[])
+        self.assertEqual(plan["count"],2)
+        self.assertEqual(batch("merge",a,b,[],False,plan["fingerprint"])[0],200)
+        self.assertEqual(get(ids[0])["tagIds"],[b])
+        self.assertEqual(get(ids[1])["status"],"published")
+        counts={t["id"]:t for t in self.call("/admin/labels",auth=True)[1]["items"]}
+        self.assertEqual(counts[a]["total"],0)
+        self.assertEqual((counts[b]["total"],counts[b]["draft"],counts[b]["published"]),(2,1,1))
+        self.assertEqual(len(self.call("/admin/content/"+ids[0]+"/revisions",auth=True)[1]["items"]),6)
