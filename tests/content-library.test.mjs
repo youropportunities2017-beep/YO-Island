@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/content-studio.js';
+import '../js/content-library.js';
+const api=globalThis.YOContentLibrary;
+const base={title:'Scholarship',description:'Study abroad',district:'center',category:'scholarship',deadline:'2027-01-01',url:'https://example.com',contentStatus:'draft',id:'content-a'};
+const state={opportunities:[base],notices:[{title:'City news',district:'center'}],partners:[]};
+const opts={districts:['center'],eventRange:v=>!!v.date,now:'2026-12-15T00:00:00.000Z'};
+test('search, filters, statistics and legacy status',()=>{assert.deepEqual(api.stats(state),{total:2,published:1,draft:1,archived:0});assert.equal(api.search(state,{query:'abroad',status:'draft'}).length,1);assert.equal(api.search(state,{type:'notices',district:'center'}).length,1);assert.equal(api.search(state,{district:'other'}).length,0)});
+test('batch transitions are non-destructive and stale selections fail',()=>{const refs=api.records(state).map(api.ref),p=api.plan(state,refs,'archived',opts);assert.equal(p.changes.length,2);assert.equal(state.opportunities[0].contentStatus,'draft');assert.equal(api.stats(p.state).archived,2);assert.throws(()=>api.plan(p.state,refs,'published',opts));assert.throws(()=>api.plan(state,[refs[0],refs[0]],'published',opts));assert.equal(api.plan(state,[refs[0]],'published',opts).state.opportunities[0].published,opts.now)});
+test('invalid publication aborts whole batch including competing booth claims',()=>{const partner={title:'Partner',district:'center',booth:'1',brandColor:'#397f78',contentStatus:'draft'};const s={...state,partners:[{...partner,id:'content-p1'},{...partner,id:'content-p2'}]};assert.throws(()=>api.plan(s,api.search(s,{type:'partners'}).map(api.ref),'published',opts));assert.equal(s.partners[0].contentStatus,'draft')});
+test('copies receive a new identity and remain drafts',()=>{const next=api.duplicate(state,api.ref(api.records(state)[0]),'content-copy',opts);assert.equal(next.opportunities.length,2);assert.equal(next.opportunities[1].id,'content-copy');assert.equal(next.opportunities[1].contentStatus,'draft');assert.match(next.opportunities[1].title,/պատճեն/);assert.equal(state.opportunities.length,1)});

@@ -8,3 +8,5 @@
 #healthResults article span{min-width:0;flex:1}#healthResults article small{display:block;overflow-wrap:anywhere;margin-top:4px}#healthResults .health-ok{color:#286c42}#healthResults .health-warning{color:#856019}#healthResults .health-error{color:#a33434}#healthResults .health-unknown{color:#547082}#cityHealth button,#cityBackup button{margin:4px 4px 4px 0}
 
 .translation-row{width:100%;min-width:0;overflow-wrap:anywhere}.translation-row input{width:100%;box-sizing:border-box}.translation-row button{margin-top:4px}#translationRows{max-height:65vh;overflow:auto;padding:4px}
+
+#libraryList{max-height:55vh;overflow:auto;overscroll-behavior:contain}.library-row{min-width:0;width:100%;overflow-wrap:anywhere}.library-row button{margin-top:6px}#libraryPlan{max-height:35vh;overflow:auto}
