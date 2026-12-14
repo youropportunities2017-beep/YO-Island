@@ -30,5 +30,8 @@ try{
  assert.ok(stats.drawCalls>0&&stats.triangles>0);
  console.log('Mobile WebGL metrics (emulated device, not real phone):',JSON.stringify(stats));
  await action('room-return');await page.waitForFunction(()=>window.__mobileTest.room===43);
+ await page.locator('#menuToggle').click();await page.locator('nav [data-view="performance"]').click();await page.locator('#performanceMetrics').waitFor();assert.match(await page.locator('#performanceMetrics').textContent(),/FPS/);assert.equal(await page.locator('#performanceQuality').inputValue(),'low');assert.equal((await page.evaluate(()=>cityPerformanceReport())).quality,'low');assert.ok((await page.evaluate(()=>cityPerformanceReport())).drawCalls>0);
+ await page.locator('#close').click();await page.evaluate(()=>{insideYouth=false});await page.locator('#menuToggle').click();await page.locator('nav [data-view="performance"]').click();await page.locator('[data-performance-mode="map"]').click();await page.waitForFunction(()=>cityPerformanceReport().backend==='Classic 2D');assert.equal((await page.evaluate(()=>cityPerformanceReport())).triangles,null);
+ await page.locator('[data-performance-mode="lite"]').click();await page.waitForFunction(()=>cityPerformanceReport().backend==='Lite Canvas');await page.locator('[data-performance-mode="3d"]').click();await page.waitForFunction(()=>cityPerformanceReport().backend==='Three.js');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
