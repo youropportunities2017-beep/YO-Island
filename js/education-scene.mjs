@@ -56,15 +56,45 @@ export function educationScene(id,catalog){
   sign(room.title,0,3.6,-10.7,13,1);
   sign('ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ ԵՎ ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',0,2,-10.65,11,.8,0,'educationroom:'+id);
   if(['cinema','music','quiz','conference','stage'].includes(room.layout)){
+   const cinema=room.layout==='cinema',music=room.layout==='music';
+   const upholstery=cinema?'#683f55':music?'#52728a':accent;
    box(0,0,-8,8,.32,3,accent);
-   sign(room.layout==='cinema'?'ԴԻՏՄԱՆ ԷԿՐԱՆ':room.layout==='music'?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':room.layout==='conference'?'ՀԱՄԱԺՈՂՈՎԻ ԲԵՄ':room.layout==='stage'?'ՆԵՐԿԱՅԱՑՄԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.6,9,1.8,0,'educationroom:'+id);
-   for(const side of [-1,1])for(const z of [-4,0,4]){box(side*5.8,0,z,2.1,.48,1.1,accent);box(side*5.8,.48,z+.45,2.1,.7,.15,accent)}
-   }else if(['radio','podcast','media'].includes(room.layout)){
+   box(0,.32,-9.44,7.8,.09,.12,wood);
+   // Stage furnishings stay behind the existing collision boundary.
+   if(cinema){
+    box(0,.32,-10.38,8.6,3.05,.13,'#25303e');
+    box(0,.62,-10.25,7.8,2.65,.08,'#c4d6dd');
+   }else if(music){
+    for(const x of [-2.6,2.6]){box(x,.32,-8.9,1.1,1.55,.8,'#283947');box(x,.54,-8.48,.72,.64,.06,'#5a7181');}
+    box(0,.32,-8.6,.26,.08,.26,frame);box(0,.4,-8.6,.06,1.18,.06,frame);box(0,1.58,-8.6,.19,.18,.16,'#263947');
+   }else{
+    box(2.65,.32,-8.8,.8,1.12,.62,wood);box(2.65,1.44,-8.8,1.0,.1,.8,frame);
+    box(2.65,1.54,-8.8,.07,.22,.07,frame);
+   }
+   sign(cinema?'ԴԻՏՄԱՆ ԷԿՐԱՆ':music?'ԵՐԱԺՇՏԱԿԱՆ ԲԵՄ':room.layout==='conference'?'ՀԱՄԱԺՈՂՈՎԻ ԲԵՄ':room.layout==='stage'?'ՆԵՐԿԱՅԱՑՄԱՆ ԲԵՄ':'ՎԻԿՏՈՐԻՆԱ',0,2.6,-10.12,7.2,1.25,0,'educationroom:'+id);
+   // Rows of individual seats, with a wide central aisle.
+   for(const side of [-1,1])for(const z of [-4,-1,2,5])for(const offset of [0,1]){
+    const x=side*(5.25+offset*1.55);
+    box(x,0,z,.82,.35,.82,frame);box(x,.35,z,1.12,.18,.9,upholstery);
+    box(x,.53,z+.40,1.12,.72,.16,upholstery);
+    for(const dx of [-.56,.56]){box(x+dx,.30,z,.11,.42,.70,frame);box(x+dx,.72,z,.16,.10,.68,wood)}
+   }
+   for(const side of [-1,1]){box(side*4.48,.02,0,.10,.025,11.7,'#d1b990');for(const z of [-6,-2,2,6])box(side*8.40,1.5,z,.12,.46,1.2,'#a9bdc5')}
+  }else if(['radio','podcast','media'].includes(room.layout)){
+   const studio=room.layout!=='media';
    for(const side of [-1,1])for(const z of [-5,0,5]){
-    box(side*6.4,0,z,2.8,.75,1.8,accent);box(side*6.4,.75,z,2.9,.12,1.9,'#d1c5b4');
-    box(side*6.4,0,z+1.3,.65,.45,.65,'#536d7b');
-    if(room.layout==='media'){box(side*6.4,.87,z-.5,1.4,.72,.12,'#1c344b');box(side*6.4,.87,z+.3,1.25,.08,.42,'#263d50')}
-    else{box(side*6.4,.87,z-.25,.16,.08,.16,'#192f3e');box(side*6.4,.95,z-.25,.07,.38,.07,'#647d83');box(side*6.4,1.33,z-.25,.16,.2,.16,'#344c59');box(side*7.9,0,z,.12,2.9,2.7,'#697e8a')}
+    const x=side*6.4;desk(x,z,2.8,1.9);chair(x,z+1.36);
+    monitor(x,z-.45);
+    if(studio){
+     box(x+.66,.84,z+.08,.28,.06,.26,frame);
+     box(x+.66,.90,z+.08,.06,.38,.06,frame);
+     box(x+.66,1.28,z+.08,.17,.20,.17,'#344c59');
+     box(x-.64,.84,z+.12,.58,.09,.46,'#263947');
+     for(let k=0;k<4;k++)box(x-.84+k*.13,.93,z+.12,.05,.025,.14,'#a9bdc5');
+    }else{
+     box(x+.75,.84,z+.1,.32,.23,.30,frame);box(x+.75,.90,z+.27,.18,.15,.05,'#7397ab');
+    }
+    for(let j=0;j<3;j++)box(side*8.28,.65+j*.67,z,.14,.55,2.7,j%2?accent:'#667782');
    }
    sign(room.layout==='radio'?'ՌԱԴԻՈ ՍՏՈՒԴԻԱ':room.layout==='podcast'?'ՓՈԴՔԱՍԹ ՍՏՈՒԴԻԱ':'ՄԵԴԻԱ ՍՏՈՒԴԻԱ',0,2.8,-10.55,9,1.1,0,'educationroom:'+id);
   }else if(room.layout==='countries'){
