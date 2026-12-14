@@ -9,7 +9,7 @@ function assignment(row){const category=row?.taxonomyCategory??'';if(category!==
 function validateAssignment(terms,row){const {category,tags}=assignment(row),map=new Map(normalize(terms).map(t=>[t.id,t]));if(category&&map.get(category)?.kind!=='category'||tags.some(id=>map.get(id)?.kind!=='tag'))throw Error('Դասակարգման գրառումը չի գտնվել։');return {taxonomyCategory:category,taxonomyTags:tags.join(',')}}
 function matches(terms,row,{category='',tag=''}={}){const a=assignment(row);return (!category||a.category===category||terms.some(t=>t.id===a.category&&t.parent===category))&&(!tag||a.tags.includes(tag))}
 function used(state,id,includeHistory=false){const all=Object.keys(root.YOContentStudio.types).flatMap(k=>state[k]||[]);if(includeHistory)for(const e of state.contentRevisions||[])all.push(...[e.before,e.after].filter(Boolean));return all.filter(r=>{const a=assignment(r);return a.category===id||a.tags.includes(id)}).length}
-function remove(state,id){const terms=normalize(state.contentTaxonomy||[]);if(terms.some(t=>t.parent===id)||used(state,id,true))throw Error('Կատեգորիան կամ պիտակը դեռ օգտագործվում է։');return terms.filter(t=>t.id!==id)}
+function remove(state,id){const terms=normalize(state.contentTaxonomy||[]);if(terms.some(t=>t.parent===id)||used(state,id,true)||(state.smartCollections||[]).some(c=>c.category===id||c.tags?.includes(id)))throw Error('Կատեգորիան կամ պիտակը դեռ օգտագործվում է։');return terms.filter(t=>t.id!==id)}
 function label(terms,id){const t=terms.find(t=>t.id===id);return t?(t.parent?(terms.find(p=>p.id===t.parent)?.title||'')+' / ':'')+t.title:''}
 root.YOContentTaxonomy=Object.freeze({limit,tagLimit,normalize,upsert,assignment,validateAssignment,matches,used,remove,label});
 })(globalThis);
