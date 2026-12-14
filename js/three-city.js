@@ -1,6 +1,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import {placeRoomAsset} from './room-assets.js';
 import {createOptimizer} from './auto-optimizer.mjs';
+import {roomBlueprint,assembleScene} from './scene-builder.mjs';
 const optimizer=createOptimizer({mode:new URLSearchParams(location.search).get('quality')||'auto',deviceRatio:window.devicePixelRatio||1,memory:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0});
 let renderSize={w:0,h:0,ratio:0};
 import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
@@ -246,22 +247,8 @@ function buildYouthRoom(i){
   sign('ՏՐԱՆՍՊՈՐՏ ԵՎ ԵՐԹՈՒՂԻՆԵՐ',0,2.4,10.65,6,1,Math.PI);g.children[g.children.length-1].userData.action='transport';
   mapRoomStatus=sign('Բաց / փակ թաղամասեր',0,.9,-10.65,9,.55);
   for(let side of [-1,1]){B(side*6.5,0,3,2.2,.48,1,'#477d92');B(side*6.5,.48,3.42,2.2,.5,.15,'#477d92')}
- }else if(i===4){
-  for(let side of [-1,1]){B(side*6,0,-4,2.5,1.1,2,accent);B(side*6,1.1,-4,1.9,1.2,.15,'#25455d');sign(side<0?'ՄԵՏՐՈ':'ՔԱՂԱՔԱՅԻՆ ՏՐԱՆՍՊՈՐՏ',side*6,1.75,-3.89,1.7,.9);B(side*6,0,4,3,.48,1.1,'#587d93')}
-  sign('ԵՐԹՈՒՂԻՆԵՐ · ՏԵՂԵԿԱՏՎՈՒԹՅՈՒՆ',0,1.1,-10.6,12,.8);
-  for(const t of spec.terminals)prefabTerminal(B,sign,g,{...t,accent});
- }else if(i===5){
-  for(let side of [-1,1])for(let z of [-5,2]){B(side*5.7,0,z,3,.85,2,accent);B(side*5.7,.85,z,3.2,.12,2.2,'#e3dbcc');chair(side*5.7,z+1.65)}
-  sign('ՏԵՂԱԿԱՆ ԵՎ ՄԻՋԱԶԳԱՅԻՆ ԿԱՄԱՎՈՐՈՒԹՅՈՒՆ',0,1.1,-10.65,13,.75);
-  for(const t of spec.terminals)prefabTerminal(B,sign,g,{...t,accent});
- }else if(i===6){
-  sign('YO · ՊԱՇՏՈՆԱԿԱՆ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐ',0,1.5,-10.65,13,1.2);
-  for(let side of [-1,1])for(let j=0;j<3;j++){
-   latestScreens[j+(side>0?3:0)]=sign('ՏԵՂԵԿԱՏՎԱԿԱՆ ՎԱՀԱՆԱԿ',side*8.45,2,[-5,0,5][j],3.5,1.8,-side*Math.PI/2);
-   g.children[g.children.length-1].userData.action='youthupdates';
-  }
-  sign('ԲՈԼՈՐ ՀԱՅՏԱՐԱՐՈՒԹՅՈՒՆՆԵՐԸ',0,2.6,-10.55,8,.8);g.children[g.children.length-1].userData.action='youthroom:6';
-  for(let z of [-2,2])for(let side of [-1,1])B(side*5.5,0,z,2.8,.48,.8,'#795e91');
+ }else{
+  assembleScene(roomBlueprint(spec),{box:B,sign,chair,terminal:t=>prefabTerminal(B,sign,g,t),action:a=>g.children[g.children.length-1].userData.action=a,screen:(i,draw)=>latestScreens[i]=draw});
  }
  B(0,0,10.7,2.8,3,.15,'#32657a').userData.action='room-return';sign('ԵԼՔ · ԸՆԴՈՒՆԱՐԱՆ',0,3.25,10.55,3.7,.55,Math.PI);g.children[g.children.length-1].userData.action='room-return';const l=new THREE.HemisphereLight('#ffffff','#e0e9ec',1.2);g.add(l);return g;
 }
