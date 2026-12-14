@@ -16,3 +16,5 @@
 #taxonomyList{max-height:45vh;overflow:auto}#studioTaxonomy{min-width:0;border:1px solid #b5cfcb;border-radius:10px;padding:10px}#studioTags{max-height:35vh;overflow:auto}#studioTags label{overflow-wrap:anywhere}
 
 #labelsStats,#labelsRecords,#labelsPlan{max-height:45vh;overflow:auto;overscroll-behavior:contain}#labelsRecords label{overflow-wrap:anywhere}#labelsRecords small{display:block}
+
+#collectionList,#collectionResult,#collectionTags{max-height:45vh;overflow:auto;overscroll-behavior:contain}#collectionTags label{overflow-wrap:anywhere}

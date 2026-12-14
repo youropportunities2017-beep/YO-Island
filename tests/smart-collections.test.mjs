@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/content-studio.js';
+import '../js/content-taxonomy.js';
+import '../js/smart-collections.js';
+const api=globalThis.YOSmartCollections,tax=globalThis.YOContentTaxonomy;
+const terms=[{id:'term-edu',kind:'category',title:'Education',parent:''},{id:'term-scholar',kind:'category',title:'Scholarship',parent:'term-edu'},{id:'term-youth',kind:'tag',title:'Youth',parent:''},{id:'term-funded',kind:'tag',title:'Funded',parent:''}];
+const row={title:'Youth scholarship',description:'Study abroad',district:'center',taxonomyCategory:'term-scholar',taxonomyTags:'term-youth,term-funded'};
+const rule={id:'collection-test',title:'Scholarships',description:'',type:'opportunities',category:'term-edu',tags:['term-youth','term-funded'],match:'all',query:'scholarship',enabled:true};
+const state={contentTaxonomy:terms,opportunities:[row,{...row,title:'Draft scholarship',contentStatus:'draft'},{...row,title:'Archived scholarship',contentStatus:'archived'},{...row,title:'Other scholarship',taxonomyTags:'term-youth'},{...row,title:'Closed scholarship',district:'education'}]};
+test('combined rules match published, accessible records and parent categories',()=>{assert.deepEqual(api.results(state,rule,{closed:d=>d==='education'}).map(r=>r.row.title),['Youth scholarship']);assert.equal(api.results(state,{...rule,match:'any'},{closed:d=>d==='education'}).length,2);assert.equal(api.results(state,{...rule,query:'not found'}).length,0)});
+test('saved rules automatically include new matching records without editing collection',()=>{const next={...state,opportunities:[...state.opportunities,{...row,title:'New scholarship',published:'2027-01-01'}]};assert.equal(api.results(next,rule)[0].row.title,'New scholarship');assert.equal(api.results(next,rule).length,3)});
+test('rules reject missing labels, duplicates, invalid categories and protect taxonomy references',()=>{assert.throws(()=>api.normalize([{...rule,tags:['term-missing']}],terms));assert.throws(()=>api.normalize([rule,rule],terms));assert.throws(()=>api.normalize([{...rule,category:'term-youth'}],terms));assert.throws(()=>tax.remove({contentTaxonomy:terms,smartCollections:[rule]},'term-funded'));assert.deepEqual(api.upsert([],rule,terms),[rule])});
