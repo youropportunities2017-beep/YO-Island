@@ -27,3 +27,6 @@ aside{z-index:5}
 #location{font-size:12px;padding:6px;top:6px;left:6px;max-width:calc(100% - 12px);pointer-events:none}
 @media(max-width:350px){.controls{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,36px);gap:2px;left:5px}.controls button,.actions button{height:36px}.actions{right:5px;width:calc(100% - 122px)}.actions button{font-size:12px}}
 @media(min-width:700px){.controls{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px)}.controls button,.actions button{height:48px}.actions{width:260px;grid-template-columns:repeat(2,minmax(0,1fr))}.actions button{font-size:15px}}
+
+/* Non-modal first-visit invitation; the main navigation remains usable. */
+.menu-bar{gap:6px;flex-wrap:wrap}#firstVisitTour{min-height:36px;font-size:13px;background:#e1eedf;color:#16384c;padding:6px 12px}.tour-count{font-size:13px;color:#426071}#content progress{width:100%;accent-color:#387e81}.tour-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.tour-controls button{min-height:42px}.tour-controls [data-tour-next]{background:#083477;color:white}.tour-controls button:disabled{opacity:.5;cursor:default}
