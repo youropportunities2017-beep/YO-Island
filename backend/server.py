@@ -101,6 +101,33 @@ def mutate(path,id,action,data):
         revision(db,row,action)
         return row
 
+def batch(path,data):
+    if not isinstance(data,dict) or set(data)!={"action","items","preview"} or data["action"] not in ("publish","archive") or type(data["preview"]) is not bool or not isinstance(data["items"],list) or not 1<=len(data["items"])<=50:
+        raise Problem(422,"Invalid batch")
+    action=data["action"]
+    required="draft" if action=="publish" else "published"
+    target="published" if action=="publish" else "archived"
+    seen=set()
+    with closing(connect(path)) as db, db:
+        db.execute("BEGIN" if data["preview"] else "BEGIN IMMEDIATE")
+        rows=[]
+        for item in data["items"]:
+            if not isinstance(item,dict) or set(item)!={"id","expectedVersion"} or not isinstance(item["id"],str) or type(item["expectedVersion"]) is not int or item["id"] in seen:
+                raise Problem(422,"Invalid or duplicate selection")
+            seen.add(item["id"])
+            row=get_row(db,item["id"])
+            if row["version"]!=item["expectedVersion"] or row["status"]!=required:
+                raise Problem(409,"Batch conflict: refresh selection")
+            rows.append(row)
+        plan=[{"id":r["id"],"title":r["title"],"version":r["version"],"from":required,"to":target} for r in rows]
+        if data["preview"]:
+            return {"preview":True,"items":plan,"count":len(plan)}
+        at=now()
+        for row in rows:
+            db.execute("UPDATE content SET status=?,version=version+1,updated_at=?,published_at=? WHERE id=?",(target,at,at if action=="publish" else row["published_at"],row["id"]))
+            revision(db,get_row(db,row["id"]),action)
+        return {"preview":False,"items":plan,"count":len(plan)}
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -155,6 +182,8 @@ def handler(path,token):
                 if admin and not hmac.compare_digest(self.headers.get("Authorization","").encode("utf-8"),("Bearer "+token).encode("utf-8")):
                     raise Problem(401,"Development authorization required")
                 prefix=BASE+("/admin/content" if admin else "/public/content")
+                if admin and method=="POST" and url.path==prefix+"/batch":
+                    return self.reply(200,batch(path,self.input()))
                 if url.path==prefix:
                     if method=="POST" and admin:
                         return self.reply(201,mutate(path,None,"create",self.input()))
