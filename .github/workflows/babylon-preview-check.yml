@@ -43,6 +43,7 @@ jobs:
           node tests/floor-two-smoke.mjs
           node tests/floor-three-smoke.mjs
           node tests/floor-four-smoke.mjs
+          node tests/mobile-menu-smoke.mjs
 
       - name: Save center screenshots
         if: always()
