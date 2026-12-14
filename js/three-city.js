@@ -58,7 +58,7 @@ function youthTower(b){
  box(x,5.5,f+1.9,w*.7,.42,3.8,silver,world,.35);
  for(let side of [-1,1])box(x+side*w*.31,.4,f+2.9,.28,5.2,.28,'#b9d0d5');
  for(const part of towerExterior(b))box(...part);
- signSurface('YO YOUTH CENTER',x,6.55,f+.26,w*.7,1.5);
+ signSurface('YO YOUTH CENTER',x,6.55,f+.26,w*.7,1.5);world.children[world.children.length-1].userData.action='world:center';
  towerScreen=signSurface('Բարի գալուստ YO Island',x,10.0,f+.28,w*.72,3.5);towerScreenText='';
  const logo=new THREE.TextureLoader().load('assets/yo-logo.webp');logo.colorSpace=THREE.SRGBColorSpace;
  mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:logo,transparent:true}),x,14,f+.3);
@@ -97,7 +97,7 @@ function administrativeCenter(b){
  }
  box(x,.45,f+.08,w*.38,3.8,.18,'#83c5d4',world,.3);
  box(x,4.3,f+.8,w*.55,.35,1.6,silver);
- signSurface('YO ADMIN & SERVICES',x,5.4,f+.23,w*.76,1.6);
+ signSurface('YO ADMIN & SERVICES',x,5.4,f+.23,w*.76,1.6);world.children[world.children.length-1].userData.action='world:services';
  box(x,23.4,z,w*.65,.3,d*.65,'#699365');
  box(x,23.7,z,w*.37,1.1,d*.35,'#39738a',world,.3);
 }
@@ -117,7 +117,7 @@ function expoCenter(b){
  }
  box(x,7.5,f+.45,w+.3,.35,1.3,'#d8e3e1');
  box(x,.4,f+.12,w*.33,4.8,.2,'#a6d6df',world,.25);
- signSurface('YO EXPO',x,6.1,f+.25,w*.5,1.8);
+ signSurface('YO EXPO',x,6.1,f+.25,w*.5,1.8);world.children[world.children.length-1].userData.action='world:expo';
  for(let side of [-1,1])box(x+side*w*.39,.4,z,1.1,8,d,'#b9d3d5');
 }
 function stoneLighthouse(b){
@@ -143,7 +143,7 @@ function harborDetails(){
  for(let x of [-30,7]){box(x,.35,170,3,.3,.9,wood);box(x-1,0,170,.3,.4,.7,'#5a6465');box(x+1,0,170,.3,.4,.7,'#5a6465')}
  function boat(x,z,col){let hull=mesh(new THREE.CylinderGeometry(1,1,1,6),mat(col),x,.2,z);hull.scale.set(2,1,4.2);box(x,.65,z,2.7,.35,5,'#e4dfd3');box(x,1,z-1,1.8,1.25,2.2,'#e8edf0');box(x,1.4,z+.18,1.5,.55,.1,'#42798c')}
  boat(-23,206,'#315e80');boat(0,207,'#477b69');
- signSurface('YO HARBOUR',-12,2.5,177,7,1.5);
+ signSurface('YO HARBOUR',-12,2.5,177,7,1.5);world.children[world.children.length-1].userData.action='world:harbor';
 }
 function building(b){if(b.kind==='lighthouse'){stoneLighthouse(b);return}if(b.kind==='tower'){youthTower(b);return}if(b.kind==='admin'){administrativeCenter(b);return}if(b.kind==='expo'){expoCenter(b);return}let {x,z,w,d,h,id,kind}=b;const classical=['heritage','education'].includes(id), glass=['center','business','media','innovation'].includes(id), korean=kind==='korean';let c=classical?'#d1b99a':glass?'#477f9b':b.color;
 box(x,0,z,w+.8,.5,d+.8,'#c5c8bc');box(x,.5,z,w,h-.5,d,c,world,glass?.35:0);
@@ -305,7 +305,7 @@ function buildYouthInterior(){
  cylinder(0,1.5,-9.35,.11,.16,'#c4a38c',g);let head=sphere(0,1.82,-9.35,.23,'#c4a38c',g);head.scale.set(.9,1.12,.9);let hair=sphere(0,1.94,-9.38,.218,'#394854',g);hair.scale.set(1,.55,1);for(let side of [-1,1])sphere(side*.075,1.84,-9.15,.025,'#283744',g);
  signSurface('ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',0,2.55,-9.1,3.5,.6);g.children[g.children.length-1].userData.action='youthguide';signSurface('ԻՆՉՊԵ՞Ս ԿԱՐՈՂ ԵՄ ՕԳՆԵԼ',0,.7,-7.16,3.7,.52);g.children[g.children.length-1].userData.action='youthguide';
 
- signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);
+ signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);world.children[world.children.length-1].userData.action='world:plaza';
  signSurface('ԵԼՔ',0,3.6,13.8,4,.8);let exitSign=g.children[g.children.length-1];exitSign.rotation.y=Math.PI;exitSign.userData.action='center-exit';
  for(let side of [-1,1]){B(side*5.8,.02,-1,3,.04,9,'#c1d6da');for(let z of [-4,3]){B(side*7.6,0,z,.8,.65,.8,'#e0e6e5');sphere(side*7.6,1.12,z,.65,'#568b69',g)}B(side*4,5.55,-2,.12,.15,18,'#a5e6f4')}
  lobbyScreen=signSurface('Բարի գալուստ YO',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
@@ -361,7 +361,7 @@ function refreshMiniature(data){
  }
  const active=new Set();for(const v of data.routes||[]){if(!Number.isFinite(v.x)||!Number.isFinite(v.z))continue;active.add(v.id);let o=mapVehicles.get(v.id);if(!o){o=box(0,py+.06,0,.06,.045,.095,v.color||'#e6be57',mapModel);o.userData.action='transport';mapVehicles.set(v.id,o)}o.position.x=v.x*sx;o.position.z=pz+v.z*sz;o.visible=true}for(const [id,o] of mapVehicles)o.visible=active.has(id);
 }
-window.YOThree={pick(clientX,clientY){const room=youthInterior?.visible?youthInterior:Array.from(youthRooms.values()).find(g=>g.visible);if(!renderer||!view||!room?.visible)return null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),view);const hits=ray.intersectObjects(room.children,true).filter(hit=>{let o=hit.object;while(o){if(!o.visible||o.userData.decoration)return false;if(o===room)break;o=o.parent}return true});return hits[0]?.object?.userData?.action||null},render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(optimizer.profile().ratio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
+window.YOThree={pick(clientX,clientY){const outdoor=world?.visible===true;const room=outdoor?world:youthInterior?.visible?youthInterior:Array.from(youthRooms.values()).find(g=>g.visible);if(!renderer||!view||!room?.visible)return null;const rect=renderer.domElement.getBoundingClientRect();if(!rect.width||!rect.height)return null;const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2),view);const hits=ray.intersectObjects(room.children,true).filter(hit=>{let o=hit.object;while(o){if(!o.visible||o.userData.decoration)return false;if(o===room)break;o=o.parent}return true});const action=hits[0]?.object?.userData?.action||null;return outdoor?(window.YOInteractiveWorld?.resolve(action)?action:null):action},render(data){try{if(!renderer){renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(optimizer.profile().ratio);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';data.canvas.parentNode.insertBefore(renderer.domElement,data.canvas);data.canvas.style.position='relative';scene=new THREE.Scene();view=new THREE.PerspectiveCamera(65,1,.2,1100);ambient=new THREE.HemisphereLight('#d8efff','#6f7760',2);scene.add(ambient);sun=new THREE.DirectionalLight('#fff0d3',2.2);sun.position.set(-100,160,80);scene.add(sun);const waterMat=new THREE.MeshStandardMaterial({color:'#438ca9',metalness:.22,roughness:.38});waterMat.onBeforeCompile=shader=>{shader.uniforms.yoTime=waterTime;shader.fragmentShader='uniform float yoTime;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat yoWave=sin(gl_FragCoord.x*.05+gl_FragCoord.y*.13+yoTime)*sin(gl_FragCoord.y*.09-yoTime*.7); diffuseColor.rgb += vec3(.025,.045,.055)*yoWave;')};sea=mesh(new THREE.PlaneGeometry(1600,1600),waterMat,0,-.3,0,scene);sea.rotation.x=-Math.PI/2}
 let sig=JSON.stringify([data.buildings,data.roads,data.closed]);if(sig!==signature){rebuild(data);signature=sig}
 let w=data.canvas.clientWidth,h=data.canvas.clientHeight;if(!w||!h)return false;const quality=optimizer.sample(data.t);if(renderSize.ratio!==quality.ratio){renderer.setPixelRatio(quality.ratio);renderSize.ratio=quality.ratio;renderSize.w=0}if(renderSize.w!==w||renderSize.h!==h){renderer.setSize(w,h,false);renderSize.w=w;renderSize.h=h}view.far=data.inside?100:quality.far;
 view.aspect=w/h;view.updateProjectionMatrix();let p=data.camera;if(data.cameraView==='aerial'){view.position.set(p.x- Math.sin(p.yaw)*65,115,p.z+Math.cos(p.yaw)*65);view.lookAt(p.x,0,p.z)}
