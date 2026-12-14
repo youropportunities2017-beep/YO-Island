@@ -4,7 +4,7 @@ const types=Object.freeze({opportunities:'Հնարավորություններ',
 const common=['title','district','description'];
 const fields=Object.freeze({opportunities:[...common,'category','deadline','url'],events:[...common,'kind','date','endDate','decor','url'],notices:common,partners:[...common,'booth','url','focus','region','resources','brandColor','logoUrl','videoUrl','programUrl','resourceUrl','gameUrl'],programs:common,banners:[...common,'start','end'],staff:common,games:common,history:common});
 const states=['draft','published','archived'];
-function status(row){return states.includes(row?.contentStatus)?row.contentStatus:'published'}
+function status(row){return row?.contentStatus===undefined?'published':states.includes(row.contentStatus)?row.contentStatus:'archived'}
 function publicRows(rows){return (Array.isArray(rows)?rows:[]).filter(r=>status(r)==='published')}
 function date(v){return /^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v}
 function time(v){if(!v)return '';if(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v)){if(!date(v.slice(0,10))||!/^([01]\d|2[0-3]):[0-5]\d$/.test(v.slice(11)))throw Error('Սխալ ամսաթիվ կամ ժամ։');return new Date(v+':00+04:00').toISOString()}if(typeof v==='string'&&Number.isFinite(Date.parse(v))&&/^\d{4}-\d{2}-\d{2}T/.test(v))return new Date(v).toISOString();throw Error('Սխալ ամսաթիվ կամ ժամ։')}
