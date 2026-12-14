@@ -20,7 +20,8 @@ jobs:
           node --check js/world-kit.mjs
           node --check js/world-studio.mjs
           node --check js/functional-engine.js
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs
+          node --check js/auto-optimizer.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
