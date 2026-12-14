@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.m
 import {placeRoomAsset} from './room-assets.js';
 import {createOptimizer} from './auto-optimizer.mjs';
 import {roomBlueprint,assembleScene} from './scene-builder.mjs';
+import {applyReceptionDetails} from './reception-design.mjs';
 const optimizer=createOptimizer({mode:new URLSearchParams(location.search).get('quality')||'auto',deviceRatio:window.devicePixelRatio||1,memory:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0});
 let renderSize={w:0,h:0,ratio:0};
 import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
@@ -263,7 +264,7 @@ function buildYouthInterior(){
  for(let j=-5;j<=5;j++)B(j*2,0,0,.025,.015,28,'#aebdc0');
  for(let j=-6;j<=6;j++)B(0,.015,j*2,24,.015,.025,'#aebdc0');
  for(let z of [-10,-5,0,5,10]){B(-10.8,0,z,.45,5.8,.5,'#346b84');B(10.8,0,z,.45,5.8,.5,'#346b84');B(0,5.65,z,8,.1,.25,'#f7ffff')}
- B(0,0,-8,5,1.1,1.4,'#195575');B(0,.22,-7.27,4.65,.72,.08,'#e5e8df');B(0,.12,-7.2,4.7,.065,.06,'#77d1e7');for(let i=-4;i<=4;i++)B(i*.48,.24,-7.18,.055,.67,.05,'#b4c9cb');B(0,1.1,-8,5.3,.12,1.6,'#c4d9df');
+ B(0,0,-8,5,1.1,1.4,'#195575').userData.action='youthguide';B(0,.22,-7.27,4.65,.72,.08,'#e5e8df').userData.action='youthguide';B(0,.12,-7.2,4.7,.065,.06,'#77d1e7');for(let i=-4;i<=4;i++)B(i*.48,.24,-7.18,.055,.67,.05,'#b4c9cb');B(0,1.1,-8,5.3,.12,1.6,'#c4d9df').userData.action='youthguide';
  B(0,1.22,-8,.85,.55,.12,'#263e4f');B(0,.015,8,4,.035,5,'#305f7d');
  const old=world;world=g;
  signSurface('YO • ԸՆԴՈՒՆԱՐԱՆ',0,3.7,-13.8,9,1.4);
@@ -289,6 +290,7 @@ function buildYouthInterior(){
  signSurface(rooms[i],x-side*.24,3.65,z,3.8,.75);g.children[g.children.length-1].rotation.y=-side*Math.PI/2;g.children[g.children.length-1].userData.action='room-enter:'+(i+1);
  }
  for(let side of [-1,1]){const seat=B(side*6,.4,10,3,.45,1.1,'#477d92'),back=B(side*6,.85,10.45,3,.65,.2,'#477d92'),base=B(side*6,0,10,3,.4,.9,'#b0bdc1');placeRoomAsset(g,'sofa',{x:side*6,z:10,width:3,depth:1.1,height:1.5,fallback:[seat,back,base]});cylinder(side*9,0,-11,.55,.7,'#a7b7b3',g);sphere(side*9,1.3,-11,.7,'#61935d',g)}
+ applyReceptionDetails({box:B,ring:(x,y,z,r,t,color)=>{const o=mesh(new THREE.TorusGeometry(r,t,8,64),mat(color),x,y,z,g);o.rotation.x=Math.PI/2;o.userData.ceiling=true;return o}});
  world=old;
  const light=new THREE.HemisphereLight('#ffffff','#d1e0df',1.3);g.add(light);
 }
