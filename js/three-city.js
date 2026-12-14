@@ -21,6 +21,7 @@ let lobbyDoors=[],lobbyScreen=null,lobbyMessage='';
 let rainLines=null, youthInterior=null, youthRooms=new Map();
 let precipitation=null, weatherGeometry=null, avatar=null;
 let harborFlame=null, harborGlow=null, waterTime={value:0};
+let smartBoards=[];
 let parkFountain=null, towerClock=null, towerScreen=null, towerScreenText='', nightLights=[];
 const materials=new Map(), cube=new THREE.BoxGeometry(1,1,1);
 function mat(color,metal=0,rough=.8){let k=[color,metal,rough].join();if(!materials.has(k))materials.set(k,new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough}));return materials.get(k)}
@@ -319,7 +320,7 @@ function buildYouthInterior(){
  world=old;
  const light=new THREE.HemisphereLight('#ffffff','#d1e0df',1.3);g.add(light);
 }
-function rebuild(data){if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];seasonalTrees=[];harborFlame=null;harborGlow=null;
+function rebuild(data){smartBoards=[];if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];seasonalTrees=[];harborFlame=null;harborGlow=null;
 let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;seasonalLand=land;
 for(let [a,b,w] of data.roads)road(a,b,w);
 cylinder(0,.04,0,27,.13,'#e5dfcf');parkDetails();
@@ -328,6 +329,9 @@ for(const part of plazaInlays())box(...part);
  for(let j=0;j<24;j++){let a=j*Math.PI/12;let p=box(18*Math.sin(a),.18,18*Math.cos(a),.11,.025,17,'#bac1ba');p.rotation.y=a}
  for(let side of [-1,1])for(let z of [15,21,27,33,39]){let x=side*5;box(x,0,z,.28,1,.28,'#304f61');let m=new THREE.MeshStandardMaterial({color:'#e9f6ff',emissive:'#8edaff',emissiveIntensity:.2});nightLights.push(m);mesh(new THREE.SphereGeometry(.18,8,6),m,x,1.05,z)}
  signSurface('Սովորիր, գործիր, ստեղծիր ապագան',-12,2.0,35,7,1.6);world.children[world.children.length-1].userData.action='world:plaza';
+ for(const [id,x,z] of [['latest',-5,27],['deadlines',5,27],['events',-5,21],['notices',5,21]]){
+ const draw=signSurface('YO · '+id,x,2.55,z+.2,3.4,1.1,'#123d56');world.children[world.children.length-1].userData.action='world:'+id;smartBoards.push({id,draw,last:''})
+ }
 
 // Central park illuminated fountain, independent from the two plaza pools.
 const fx=-21,fz=-13;
@@ -387,7 +391,8 @@ if(data.inside){
 if(!data.inside){waterTime.value=data.t*.001;if(harborFlame){harborFlame.visible=!data.day;harborFlame.scale.set(.8,1.1+.09*Math.sin(data.t*.003),.8);harborGlow.intensity=data.day?0:18}
 if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attributes.position;let time=data.t*.001;let hue=(time/24)%1;let color=new THREE.Color().setHSL(hue,.75,.62);if(data.mourning)color.set('#e3edf5');jets.material.color.copy(data.day?new THREE.Color('#a9e7fa'):color);glow.color.copy(color);glow.intensity=data.day?0:28;for(let lamp of lamps){lamp.material.emissive.copy(color);lamp.material.emissiveIntensity=data.day?.15:2}let k=0;for(let j=0;j<13;j++){let a=j*Math.PI/6;for(let n=0;n<24;n++){let u=(n/24+time*.38)%1;let r=j===12?.08:3.5*(1-u);p.setXYZ(k++,Math.cos(a)*r,(j===12?5:3.2)*4*u*(1-u),Math.sin(a)*r)}}p.needsUpdate=true}
 if(towerClock){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Yerevan',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);towerClock.hour.rotation.z=-(parts[0]%12+parts[1]/60)*Math.PI/6;towerClock.minute.rotation.z=-parts[1]*Math.PI/30}
-if(towerScreen){let next=data.notice||'Բարի գալուստ YO Island';if(next!==towerScreenText){towerScreen(next);towerScreenText=next}}
+for(const b of smartBoards){const next=data.informationBoards?.[b.id];if(next&&next!==b.last){b.draw(next);b.last=next}}
+ if(towerScreen){let next=data.notice||'Բարի գալուստ YO Island';if(next!==towerScreenText){towerScreen(next);towerScreenText=next}}
 for(let m of nightLights)m.emissiveIntensity=data.day?.15:2.0;
 if(beacon){beacon.material=mat(data.beacon||'#67d6ff',.25);beacon.userData.ring.rotation.z=data.t*.0004}
 const active=new Set();for(let v of data.routes){if(v.type==='metro')continue;active.add(v.id);let o=vehicles.get(v.id);if(!o){o=new THREE.Group();world.add(o);box(0,0,0,3,2.7,6,v.color,o);box(0,1.4,3.05,2.5,.8,.12,'#9ed2e2',o);vehicles.set(v.id,o)}o.position.set(v.x,.15,v.z);o.visible=true}for(let [id,o] of vehicles)o.visible=active.has(id);}
