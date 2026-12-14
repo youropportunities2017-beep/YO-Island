@@ -58,8 +58,8 @@ function youthTower(b){
  box(x,5.5,f+1.9,w*.7,.42,3.8,silver,world,.35);
  for(let side of [-1,1])box(x+side*w*.31,.4,f+2.9,.28,5.2,.28,'#b9d0d5');
  for(const part of towerExterior(b))box(...part);
- signSurface('YO YOUTH CENTER',x,6.55,f+.26,w*.7,1.5);world.children[world.children.length-1].userData.action='world:center';
- towerScreen=signSurface('Բարի գալուստ YO Island',x,10.0,f+.28,w*.72,3.5);towerScreenText='';
+ signSurface('YO YOUTH CENTER',x,6.55,f+.8,w*.7,1.5);world.children[world.children.length-1].userData.action='world:center';
+ towerScreen=signSurface('Բարի գալուստ YO Island',x,10.0,f+.28,w*.72,3.5);towerScreenText='';world.children[world.children.length-1].userData.action='world:center';
  const logo=new THREE.TextureLoader().load('assets/yo-logo.webp');logo.colorSpace=THREE.SRGBColorSpace;
  mesh(new THREE.PlaneGeometry(3,3),new THREE.MeshBasicMaterial({map:logo,transparent:true}),x,14,f+.3);
  const clockGroup=new THREE.Group();clockGroup.position.set(x,19,f+.4);world.add(clockGroup);
@@ -305,7 +305,7 @@ function buildYouthInterior(){
  cylinder(0,1.5,-9.35,.11,.16,'#c4a38c',g);let head=sphere(0,1.82,-9.35,.23,'#c4a38c',g);head.scale.set(.9,1.12,.9);let hair=sphere(0,1.94,-9.38,.218,'#394854',g);hair.scale.set(1,.55,1);for(let side of [-1,1])sphere(side*.075,1.84,-9.15,.025,'#283744',g);
  signSurface('ԹՎԱՅԻՆ ՈՒՂԵՑՈՒՅՑ',0,2.55,-9.1,3.5,.6);g.children[g.children.length-1].userData.action='youthguide';signSurface('ԻՆՉՊԵ՞Ս ԿԱՐՈՂ ԵՄ ՕԳՆԵԼ',0,.7,-7.16,3.7,.52);g.children[g.children.length-1].userData.action='youthguide';
 
- signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);world.children[world.children.length-1].userData.action='world:plaza';
+ signSurface('Սովորիր, գործիր, ստեղծիր ապագան',0,4.8,-13.75,13,.8);
  signSurface('ԵԼՔ',0,3.6,13.8,4,.8);let exitSign=g.children[g.children.length-1];exitSign.rotation.y=Math.PI;exitSign.userData.action='center-exit';
  for(let side of [-1,1]){B(side*5.8,.02,-1,3,.04,9,'#c1d6da');for(let z of [-4,3]){B(side*7.6,0,z,.8,.65,.8,'#e0e6e5');sphere(side*7.6,1.12,z,.65,'#568b69',g)}B(side*4,5.55,-2,.12,.15,18,'#a5e6f4')}
  lobbyScreen=signSurface('Բարի գալուստ YO',-4.4,2.7,-13.4,3,.7);signSurface('YO · ԾԱՌԱՅՈՒԹՅՈՒՆՆԵՐ',4.4,2.7,-13.4,3,.7);
@@ -327,7 +327,7 @@ for(const part of plazaInlays())box(...part);
  // Inlaid radial paving and illuminated pedestrian approach.
  for(let j=0;j<24;j++){let a=j*Math.PI/12;let p=box(18*Math.sin(a),.18,18*Math.cos(a),.11,.025,17,'#bac1ba');p.rotation.y=a}
  for(let side of [-1,1])for(let z of [15,21,27,33,39]){let x=side*5;box(x,0,z,.28,1,.28,'#304f61');let m=new THREE.MeshStandardMaterial({color:'#e9f6ff',emissive:'#8edaff',emissiveIntensity:.2});nightLights.push(m);mesh(new THREE.SphereGeometry(.18,8,6),m,x,1.05,z)}
- signSurface('Սովորիր, գործիր, ստեղծիր ապագան',-12,2.0,35,7,1.6);
+ signSurface('Սովորիր, գործիր, ստեղծիր ապագան',-12,2.0,35,7,1.6);world.children[world.children.length-1].userData.action='world:plaza';
 
 // Central park illuminated fountain, independent from the two plaza pools.
 const fx=-21,fz=-13;
