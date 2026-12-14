@@ -23,12 +23,16 @@ async function contract(repo){
  assert.deepEqual((await repo.revisions(a.id)).map(r=>r.action),['archive','publish','edit','create']);
  assert.equal((await repo.revisions(a.id))[0].snapshot.status,'archived');
  assert.equal((await repo.list()).items.length,1);await rejects(repo.list({limit:101}),400);
+ const draft=await repo.create({...sample,title:'Հայերեն ՈՐՈՆՈՒՄ',bodyText:'Unique body',type:'event'});const second=await repo.create({...sample,title:'Search test',locale:'en'});await repo.publish(second.id,1);
+ const result=await repo.list({query:'որոնում',type:'event',status:'draft',locale:'hy',limit:1});assert.equal(result.total,1);assert.equal(result.items[0].id,draft.id);assert.deepEqual(result.counts,{draft:1,published:1,archived:1,total:3});assert.equal((await repo.list({query:'unique BODY'})).total,1);
+ const page=await repo.list({limit:1});assert.ok(page.nextCursor);const next=await repo.list({limit:1,after:page.nextCursor});assert.notEqual(next.items[0].id,page.items[0].id);assert.equal(next.total,3);
+ assert.equal((await repo.publicList({query:'Search'})).total,1);assert.equal((await repo.publicList({query:'որոնում'})).total,0);assert.equal((await repo.publicList()).counts,undefined);await rejects(repo.publicList({status:'draft'}),400);await rejects(repo.list({type:'invalid'}),400);
 }
 test('local sandbox follows repository contract and leaves existing city untouched',async()=>{
  const items=new Map([['yo-island-v1-preview','original city']]),storage={getItem:k=>items.get(k)??null,setItem:(k,v)=>items.set(k,v)};
  const repo=localRepository(storage,{id:randomUUID});await contract(repo);
  assert.equal(items.get('yo-island-v1-preview'),'original city');assert.ok(items.has(LOCAL_KEY));
- assert.equal((await localRepository(storage).list()).items.length,1);
+ assert.equal((await localRepository(storage).list()).items.length,3);
 });
 test('server adapter matches local contract against actual Python development API',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'yo-repo-')),token=randomBytes(32).toString('hex');
