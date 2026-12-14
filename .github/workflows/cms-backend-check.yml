@@ -1,7 +1,7 @@
 name: YO CMS Backend Checks
 on:
   push:
-    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, main]
+    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, main]
     paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
   pull_request:
     paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
