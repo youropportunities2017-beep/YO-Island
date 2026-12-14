@@ -1,0 +1,15 @@
+(function(root){
+'use strict';
+const limit=160,tagLimit=24;
+const validId=v=>typeof v==='string'&&/^term-[a-z0-9-]{1,48}$/.test(v);
+function normalize(input){if(!Array.isArray(input)||input.length>limit)throw Error('Սխալ դասակարգման ցանկ։');const ids=new Set(),names=new Set(),out=input.map(t=>{if(!t||!validId(t.id)||ids.has(t.id)||!['category','tag'].includes(t.kind)||typeof t.title!=='string'||!t.title.trim()||t.title.length>80||/[<>\u0000-\u001f]/.test(t.title)||typeof t.parent!=='string'||t.parent&&!validId(t.parent)||t.kind==='tag'&&t.parent)throw Error('Սխալ պիտակ կամ կատեգորիա։');ids.add(t.id);const title=t.title.trim(),key=t.kind+':'+t.parent+':'+title.toLocaleLowerCase();if(names.has(key))throw Error('Կրկնվող անվանում։');names.add(key);return {id:t.id,kind:t.kind,title,parent:t.parent}});const map=new Map(out.map(t=>[t.id,t]));for(const t of out){if(t.parent){const p=map.get(t.parent);if(!p||p.kind!=='category'||p.parent||p.id===t.id)throw Error('Ենթակատեգորիան պետք է ունենա հիմնական կատեգորիա։')}}return out}
+function upsert(input,term){const rows=normalize(input),i=rows.findIndex(t=>t.id===term.id);if(i>=0&&rows[i].kind!==term.kind)throw Error('Գործող գրառման տեսակը չի փոխվում։');return normalize(i<0?[...rows,term]:rows.map((t,j)=>j===i?term:t))}
+function tagIds(row){const raw=row?.taxonomyTags;if(raw===undefined||raw==='')return [];if(typeof raw!=='string')throw Error('Սխալ պիտակների ցանկ։');const ids=raw.split(',');if(ids.length>tagLimit||ids.some(id=>!validId(id))||new Set(ids).size!==ids.length)throw Error('Սխալ պիտակների ցանկ։');return ids}
+function assignment(row){const category=row?.taxonomyCategory??'';if(category!==''&&!validId(category))throw Error('Սխալ կատեգորիա։');return {category,tags:tagIds(row)}}
+function validateAssignment(terms,row){const {category,tags}=assignment(row),map=new Map(normalize(terms).map(t=>[t.id,t]));if(category&&map.get(category)?.kind!=='category'||tags.some(id=>map.get(id)?.kind!=='tag'))throw Error('Դասակարգման գրառումը չի գտնվել։');return {taxonomyCategory:category,taxonomyTags:tags.join(',')}}
+function matches(terms,row,{category='',tag=''}={}){const a=assignment(row);return (!category||a.category===category||terms.some(t=>t.id===a.category&&t.parent===category))&&(!tag||a.tags.includes(tag))}
+function used(state,id,includeHistory=false){const all=Object.keys(root.YOContentStudio.types).flatMap(k=>state[k]||[]);if(includeHistory)for(const e of state.contentRevisions||[])all.push(...[e.before,e.after].filter(Boolean));return all.filter(r=>{const a=assignment(r);return a.category===id||a.tags.includes(id)}).length}
+function remove(state,id){const terms=normalize(state.contentTaxonomy||[]);if(terms.some(t=>t.parent===id)||used(state,id,true))throw Error('Կատեգորիան կամ պիտակը դեռ օգտագործվում է։');return terms.filter(t=>t.id!==id)}
+function label(terms,id){const t=terms.find(t=>t.id===id);return t?(t.parent?(terms.find(p=>p.id===t.parent)?.title||'')+' / ':'')+t.title:''}
+root.YOContentTaxonomy=Object.freeze({limit,tagLimit,normalize,upsert,assignment,validateAssignment,matches,used,remove,label});
+})(globalThis);
