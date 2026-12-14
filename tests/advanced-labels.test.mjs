@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/content-studio.js';
+import '../js/content-taxonomy.js';
+import '../js/content-library.js';
+import '../js/content-revisions.js';
+import '../js/advanced-labels.js';
+const api=globalThis.YOAdvancedLabels,lib=globalThis.YOContentLibrary;
+const term=id=>({id:'term-'+id,title:id,kind:'tag',parent:''});
+const a={id:'content-a',title:'First',district:'center',taxonomyTags:'term-a,term-b'},b={id:'content-b',title:'Second',district:'center',taxonomyTags:'term-a'};
+const state={contentTaxonomy:['a','b','c'].map(term),notices:[a,b],contentRevisions:[]};
+const refs=lib.records(state).map(lib.ref);
+const opts={now:'2026-12-15T00:00:00Z',makeId:()=> 'test-id'};
+test('bulk add, remove and replace deduplicate without mutating sources',()=>{assert.equal(api.plan(state,[refs[0]],'add','term-a','',opts).changes.length,0);assert.equal(api.plan(state,refs,'add','term-c','',opts).changes.length,2);assert.equal(api.plan(state,[refs[0]],'remove','term-a','',opts).state.notices[0].taxonomyTags,'term-b');assert.equal(api.plan(state,[refs[0]],'replace','term-a','term-b',opts).state.notices[0].taxonomyTags,'term-b');assert.equal(a.taxonomyTags,'term-a,term-b');assert.throws(()=>api.plan(state,refs,'replace','term-a','term-a',opts))});
+test('merge includes all current references, preserves source term and records changes',()=>{const p=api.plan(state,[],'merge','term-a','term-b',opts);assert.equal(p.changes.length,2);assert.equal(p.state.contentTaxonomy.length,3);assert.equal(api.stats(p.state).find(t=>t.id==='term-a').count,0);let n=0;const next=api.record(p,state,{...opts,makeId:()=> 'rev-'+(++n)});assert.equal(next.contentRevisions.length,2);assert.equal(api.stats(next).find(t=>t.id==='term-a').historical,2);assert.throws(()=>api.plan(next,refs,'add','term-c','',opts))});
+test('reject over-limit labels without modifying any row',()=>{const terms=Array.from({length:25},(_,i)=>term('x'+i));const s={contentTaxonomy:terms,notices:[{...a,taxonomyTags:terms.slice(0,24).map(t=>t.id).join(',')}]};assert.throws(()=>api.plan(s,lib.records(s).map(lib.ref),'add','term-x24','',opts));assert.equal(s.notices[0].taxonomyTags.split(',').length,24)});
