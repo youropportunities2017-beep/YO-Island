@@ -11,25 +11,25 @@ function normalizePacks(input){if(!input||typeof input!=='object'||Array.isArray
 let packState={packs:[],disabled:[],primary:'hy'};
 function loadPacks(storage){try{packState=normalizePacks(JSON.parse(storage.getItem(packKey)||'{"packs":[],"disabled":[],"primary":"hy"}'))}catch{packState={packs:[],disabled:[],primary:'hy'}}return currentPacks()}
 function currentPacks(){return structuredClone(packState)}
-function savePacks(storage,input){const next=normalizePacks(input);storage.setItem(packKey,JSON.stringify(next));packState=next;return currentPacks()}
+function savePacks(storage,input){const next=normalizePacks(input);const raw=encodePacks(next);if(new TextEncoder().encode(raw).length>maxBytes)throw Error('Փաթեթը գերազանցում է չափի սահմանը։');storage.setItem(packKey,JSON.stringify(next));packState=next;return currentPacks()}
 function available(input=packState){return [...languages.map(code=>({code,name:builtinNames[code]})),...input.packs.map(({code,name})=>({code,name}))].map(p=>({...p,enabled:!input.disabled.includes(p.code)}))}
 function activeLanguages(){return available().filter(p=>p.enabled)}
 function resolveLanguage(code){return activeLanguages().some(p=>p.code===code)?code:packState.primary}
-function encodePacks(input=packState){return JSON.stringify({format:'yo-language-packs',version:1,data:normalizePacks(input)},null,2)}
+function encodePacks(input=packState){return JSON.stringify({format:'yo-language-packs',version:1,data:normalizePacks(input)})}
 function decodePacks(raw){if(typeof raw!=='string'||new TextEncoder().encode(raw).length>maxBytes)throw Error('Ֆայլը չափազանց մեծ է։');const p=JSON.parse(raw);if(p?.format!=='yo-language-packs'||p.version!==1)throw Error('Չաջակցվող փաթեթ։');return normalizePacks(p.data)}
 function packValue(key,code){return packState.packs.find(p=>p.code===code)?.values[key]??''}
 try{if(root.localStorage)loadPacks(root.localStorage)}catch{}
 
 function load(storage){try{overrides=normalizeOverrides(JSON.parse(storage.getItem(storageKey)||'{}'))}catch{overrides={}}return overrides}
-function save(storage,input){const next=normalizeOverrides(input);storage.setItem(storageKey,JSON.stringify(next));overrides=next;return next}
+function save(storage,input){const next=normalizeOverrides(input);const raw=encode(next);if(new TextEncoder().encode(raw).length>maxBytes)throw Error('Բառարանը գերազանցում է չափի սահմանը։');storage.setItem(storageKey,JSON.stringify(next));overrides=next;return next}
 function current(){return structuredClone(overrides)}
 function value(key,language,input=overrides){return Object.hasOwn(input[language]||{},key)?input[language][key]:dictionaries[language]?.[key]??packValue(key,language)}
 function stats(language,input=overrides){const keys=Object.keys(dictionaries.hy),translated=keys.filter(k=>!!value(k,language,input)).length;return {total:keys.length,translated,missing:keys.length-translated,percent:Math.round(translated/keys.length*100),custom:Object.keys(input[language]||{}).length}}
-function encode(input=overrides){return JSON.stringify({format:'yo-translations',version:1,overrides:normalizeOverrides(input)},null,2)}
+function encode(input=overrides){return JSON.stringify({format:'yo-translations',version:1,overrides:normalizeOverrides(input)})}
 function decode(raw){if(typeof raw!=='string'||new TextEncoder().encode(raw).length>maxBytes)throw Error('Ֆայլի չափը գերազանցում է սահմանը։');const parsed=JSON.parse(raw);if(parsed?.format!=='yo-translations'||parsed.version!==1)throw Error('Չաջակցվող բառարան։');return normalizeOverrides(parsed.overrides)}
 try{if(root.localStorage)load(root.localStorage)}catch{}
 function t(key,language='hy'){if(!Object.hasOwn(dictionaries.hy,key))return key;return value(key,language)||value(key,'hy')||dictionaries.hy[key]}
 function phrase(value,language='hy'){return t(byArmenian.get(value)||value,language)}
-function translateStatic(container,language){if(!container)return;const walker=container.ownerDocument.createTreeWalker(container,4);let node;while(node=walker.nextNode()){const value=node.nodeValue,trimmed=value.trim();if(byArmenian.has(trimmed))node.nodeValue=value.replace(trimmed,phrase(trimmed,language))}}
+function translateStatic(container,language){if(!container)return;const walker=container.ownerDocument.createTreeWalker(container,4);let node;while(node=walker.nextNode()){const value=node.nodeValue,trimmed=value.trim();if(byArmenian.has(trimmed))node.nodeValue=value.replace(trimmed,()=>phrase(trimmed,language))}}
 root.YOLocalization=Object.freeze({languages,dictionaries:Object.freeze(dictionaries),t,phrase,translateStatic,storageKey,maxBytes,normalizeOverrides,load,save,current,value,stats,encode,decode,packKey,normalizePacks,loadPacks,currentPacks,savePacks,available,activeLanguages,resolveLanguage,encodePacks,decodePacks});
 })(globalThis);

@@ -1,6 +1,6 @@
 (function(root){
 'use strict';
-const modules=Object.freeze({YOObjects:['list','historyList','effectiveProfile'],YOEnvironment:['options','theme'],YOSmartBoards:['range','snapshot'],YOVisualObjects:['mount'],YOCityBackup:['encode','decode','summary']});
+const modules=Object.freeze({YOObjects:['list','historyList','effectiveProfile'],YOEnvironment:['options','theme'],YOSmartBoards:['range','snapshot'],YOVisualObjects:['mount'],YOCityBackup:['encode','decode','summary'],YOContentStudio:['validate','publicRows'],YOContentLibrary:['search','plan'],YOContentRevisions:['append','restore'],YOContentTaxonomy:['normalize','validateAssignment'],YOAdvancedLabels:['plan','record'],YOSmartCollections:['normalize','results'],YODynamicPages:['normalize','sections'],YODynamicMenu:['normalize','layout'],YOCMSDashboard:['summary','recent'],YOLocalization:['load','loadPacks'],YOContentTranslations:['project','decode']});
 const bytes=v=>new TextEncoder().encode(v).length;
 function inspect({raw=null,rollback=null,defaults,api,backup,globals=root,storageError=false,now=Date.now()}={}){
  const checks=[],add=(id,status,message)=>checks.push({id,status,message});
