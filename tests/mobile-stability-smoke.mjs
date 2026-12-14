@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:360,height:800},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/**',r=>r.fulfill({status:503,contentType:'application/json',body:'{}'}));
+ await page.route('https://api.open-meteo.com/**',r=>r.abort());
+ await page.goto('http://127.0.0.1:8765/index.html?engine=three&quality=low');
+ await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
+ await page.locator('#menuToggle').click();await page.locator('nav [data-view="center"]').click();await page.locator('#enterYouth3D').click();
+ await page.waitForFunction(()=>window.YOQualityStatus?.inside===true,null,{timeout:60000});
+ await page.evaluate(()=>{const renderer=window.YOThree,render=renderer.render.bind(renderer);window.__mobileTest={frames:0};renderer.render=data=>{Object.assign(window.__mobileTest,{x:data.camera.x,z:data.camera.z,room:data.room,frames:window.__mobileTest.frames+1});return render(data)}});
+ const pos=()=>page.evaluate(()=>({...window.__mobileTest}));
+ await page.waitForFunction(()=>window.__mobileTest.frames>0);
+ const initial=await pos(),b=await page.locator('[data-key="ArrowUp"]').boundingBox();
+ await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();
+ await page.waitForFunction(p=>Math.hypot(window.__mobileTest.x-p.x,window.__mobileTest.z-p.z)>.1,initial,{timeout:20000});
+ await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+ const stopped=await pos();
+ await page.waitForFunction(n=>window.__mobileTest.frames>=n+8,stopped.frames,{timeout:30000});
+ const after=await pos();assert.ok(Math.hypot(after.x-stopped.x,after.z-stopped.z)<.001,'Movement persisted after focus loss');
+ await page.mouse.up();
+ const action=a=>page.evaluate(a=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:a})),a);
+ await action('youthlift');await page.locator('#content [data-room-enter="43"]').click();
+ await page.waitForFunction(()=>window.__mobileTest.room===43&&window.YOQualityStatus?.inside===true);
+ await action('youthplan');await page.locator('#content [data-room-enter="44"]').click();
+ await page.waitForFunction(()=>window.__mobileTest.room===44&&window.YORendererStatus==='WebGL · Three.js');
+ const stats=await page.evaluate(()=>window.YOQualityStatus);assert.equal(stats.name,'low');assert.ok(stats.ratio<=.8);
+ assert.ok(stats.drawCalls>0&&stats.triangles>0);
+ console.log('Mobile WebGL metrics (emulated device, not real phone):',JSON.stringify(stats));
+ await action('room-return');await page.waitForFunction(()=>window.__mobileTest.room===43);
+ assert.deepEqual(errors,[]);
+}finally{await browser.close()}
