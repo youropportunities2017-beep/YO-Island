@@ -1,10 +1,10 @@
 name: YO CMS Backend Checks
 on:
   push:
-    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, feature/server-taxonomy-ui, feature/server-label-manager, feature/server-smart-collections, feature/server-dynamic-pages, feature/server-dynamic-menu, feature/server-public-renderer, feature/cms-core-300, feature/local-taxonomy, feature/local-label-manager, main]
-    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
+    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, feature/server-taxonomy-ui, feature/server-label-manager, feature/server-smart-collections, feature/server-dynamic-pages, feature/server-dynamic-menu, feature/server-public-renderer, feature/cms-core-300, feature/local-taxonomy, feature/local-label-manager, feature/admin-access-303, main]
+    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'worker.js', 'admin-access.mjs', 'package.json', 'tests/admin-access.test.mjs', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
   pull_request:
-    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
+    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'worker.js', 'admin-access.mjs', 'package.json', 'tests/admin-access.test.mjs', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
 permissions:
   contents: read
 jobs:
@@ -23,5 +23,7 @@ jobs:
       - run: node scripts/build-preview.mjs
       - run: node --test tests/cms-repository.test.mjs
       - run: npm install --no-save --package-lock=false playwright
+      - run: node --test tests/admin-access.test.mjs
+      - run: npx --yes wrangler deploy --dry-run --outdir /tmp/yo-worker-bundle
       - run: npx playwright install --with-deps chromium
       - run: node tests/cms-connection-smoke.mjs
