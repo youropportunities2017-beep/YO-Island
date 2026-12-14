@@ -43,3 +43,7 @@ Cloudflare-ի համար ստեղծեք `dist` պանակ և պատճենեք ա
 ## YO CMS Core — 3.00 Alpha
 
 The city menu and YO City OS link to cms-core.html, the unified entry point. Browser-local city data and the CMS sandbox remain separate. On the local Python backend the hub detects the health endpoint and links to the actual server CMS and public renderer. Online static previews cannot use the server-only features. To build static assets, run `node scripts/build-preview.mjs` (only approved HTML, CSS, JS and assets are copied into dist). Wrangler custom builds use this command; if Cloudflare Workers Builds uses dashboard-controlled settings, set its build command to `node scripts/build-preview.mjs` and keep the existing deploy command. The backend and database must not be included in static deployment. Live publishing is not verified by repository integration tests.
+
+## YO CMS 3.01 Alpha — Local Taxonomy
+
+The CMS Connection Center now supports the taxonomy editor in both Local and Server Mode. Local Mode can create and rename categories and tags, assign one category and up to 24 tags to a saved draft, and retain revision snapshots. Existing sandbox data is read compatibly; classification remains in the browser's isolated sandbox, not the city store or production server. Local Mode is not multi-user storage; simultaneous writes across tabs are not guaranteed safe. Advanced bulk label management, collections, pages and menu remain server-only in this milestone.
