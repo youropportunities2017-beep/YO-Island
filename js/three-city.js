@@ -23,6 +23,7 @@ let precipitation=null, weatherGeometry=null, avatar=null;
 let harborFlame=null, harborGlow=null, waterTime={value:0};
 let parkFountain=null, towerClock=null, towerScreen=null, towerScreenText='', nightLights=[];
 let smartBoards=[];
+let eventDecor=null;
 const materials=new Map(), cube=new THREE.BoxGeometry(1,1,1);
 function mat(color,metal=0,rough=.8){let k=[color,metal,rough].join();if(!materials.has(k))materials.set(k,new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough}));return materials.get(k)}
 function mesh(geo,m,x,y,z,parent=world){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);parent.add(o);return o}
@@ -324,7 +325,25 @@ function buildYouthInterior(){
  world=old;
  const light=new THREE.HemisphereLight('#ffffff','#d1e0df',1.3);g.add(light);
 }
-function rebuild(data){smartBoards=[];if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];seasonalTrees=[];harborFlame=null;harborGlow=null;
+function buildEventDecor(){
+ const g=new THREE.Group();world.add(g);g.visible=false;
+ const cloth=new THREE.MeshStandardMaterial({color:'#67b6a0',emissive:'#67b6a0',emissiveIntensity:.12,roughness:.85});
+ for(const side of [-1,1])for(const z of [24,30,36]){
+  const x=side*8;box(x,0,z,.12,3.4,.12,'#c5d4d9',g);
+  const flag=mesh(cube,cloth,x+side*.72,2.9,z,g);flag.scale.set(1.32,.82,.055);
+ }
+ const prior=world;world=g;
+ const draw=signSurface('YO · Միջոցառում',0,4.1,13.95,7,.8,'#153e54');const sign=g.children[g.children.length-1];sign.userData.action='board:events';
+ world=prior;eventDecor={g,cloth,draw,last:null};
+}
+function updateEventDecor(theme,day){
+ if(!eventDecor)return;eventDecor.g.visible=!!theme;
+ if(!theme){eventDecor.last=null;return}
+ const k=theme.title+'|'+theme.color;
+ if(eventDecor.last!==k){eventDecor.cloth.color.set(theme.color);eventDecor.cloth.emissive.set(theme.color);eventDecor.draw(theme.title);eventDecor.last=k}
+ eventDecor.cloth.emissiveIntensity=day?.12:.6;
+}
+function rebuild(data){smartBoards=[];eventDecor=null;if(world){scene.remove(world);world.traverse(o=>{if(o.geometry&&o.geometry!==cube)o.geometry.dispose()})}world=new THREE.Group();scene.add(world);vehicles.clear();nightLights=[];seasonalTrees=[];harborFlame=null;harborGlow=null;
 let land=mesh(new THREE.CylinderGeometry(181,181,2,96),mat('#83a96d'),0,-1,0);land.scale.z=193/181;seasonalLand=land;
 for(let [a,b,w] of data.roads)road(a,b,w);
 cylinder(0,.04,0,27,.13,'#e5dfcf');parkDetails();
@@ -349,7 +368,7 @@ parkFountain={jets,glow,lamps};
 for(let x of [-14,14]){cylinder(x,.18,18,5,.35,'#c6c8bb');cylinder(x,.54,18,4.5,.04,'#65bbd1');cylinder(x,.58,18,.18,2,'#b1e8f1')}
 const landscape=landscapePlan();for(const part of landscape.boxes)box(...part);for(const flower of landscape.flowers)sphere(...flower);
 for(let x of [-9,9]){cylinder(x,0,12,.08,8,'#d9e0e5');for(let j=0;j<3;j++)box(x+1.2,7.4-j*.48,12,2.4,.48,.09,x<0?['#d94a45','#235bb0','#e9a445'][j]:['#083477','#ffffff','#609c65'][j])}
-harborDetails();for(let b of data.buildings)building(b);
+harborDetails();for(let b of data.buildings)building(b);buildEventDecor();
 for(let [x,z] of data.trees){cylinder(x,0,z,.35,3,'#806244');seasonalTrees.push(sphere(x,4,z,2.3,'#4c8054'),sphere(x+.8,5,z-.3,1.5,'#61985c'))}
 for(let d of data.districts){if(data.closed.includes(d[0]))continue;box(d[4]-7,0,d[5]+19,4,2.5,3,'#28667f');box(d[4]-7,2.5,d[5]+19,4.5,.3,3.5,'#d1e6df')}
 }
@@ -394,6 +413,7 @@ if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attribut
 if(towerClock){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Yerevan',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);towerClock.hour.rotation.z=-(parts[0]%12+parts[1]/60)*Math.PI/6;towerClock.minute.rotation.z=-parts[1]*Math.PI/30}
  if(towerScreen){let next=data.boards?.news||data.notice||'Բարի գալուստ YO Island';if(next!==towerScreenText){towerScreen(next);towerScreenText=next}}for(const b of smartBoards){const next=data.boards?.[b.id];if(next&&next!==b.last){b.draw(next);b.last=next}}
 for(let m of nightLights)m.emissiveIntensity=data.day?.15:2.0;
+updateEventDecor(data.eventTheme,data.day);
 if(beacon){beacon.material=mat(data.beacon||'#67d6ff',.25);beacon.userData.ring.rotation.z=data.t*.0004}
 const active=new Set();for(let v of data.routes){if(v.type==='metro')continue;active.add(v.id);let o=vehicles.get(v.id);if(!o){o=new THREE.Group();world.add(o);box(0,0,0,3,2.7,6,v.color,o);box(0,1.4,3.05,2.5,.8,.12,'#9ed2e2',o);vehicles.set(v.id,o)}o.position.set(v.x,.15,v.z);o.visible=true}for(let [id,o] of vehicles)o.visible=active.has(id);}
 renderer.domElement.style.display='block';data.canvas.style.opacity='0';renderer.render(scene,view);window.YOQualityStatus={...quality,width:renderer.domElement.width,height:renderer.domElement.height,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,inside:data.inside};window.YORendererStatus='WebGL · Three.js';return true}catch(e){window.YORendererStatus='Canvas · WebGL error';console.warn('YO Three fallback',e);this.hide(data.canvas);return false}},hide(canvas){if(renderer)renderer.domElement.style.display='none';optimizer.reset();canvas.style.opacity='1';window.YOQualityStatus=null}};
