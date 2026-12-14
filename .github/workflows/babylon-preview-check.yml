@@ -31,7 +31,8 @@ jobs:
           node --check js/learning-services.js
           node --check js/quiz-engine.js
           node --check js/culture-services.js
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs tests/culture-services.test.mjs
+          node --check js/event-planner.js
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs tests/culture-services.test.mjs tests/event-planner.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
@@ -52,6 +53,7 @@ jobs:
           node tests/learning-services-smoke.mjs
           node tests/quiz-browser-smoke.mjs
           node tests/culture-browser-smoke.mjs
+          node tests/event-planner-smoke.mjs
 
       - name: Save center screenshots
         if: always()
