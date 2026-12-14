@@ -4,6 +4,7 @@ import {createOptimizer} from './auto-optimizer.mjs';
 import {roomBlueprint,assembleScene} from './scene-builder.mjs';
 import {applyReceptionDetails} from './reception-design.mjs';
 import {applyInteriorDetails} from './interior-design.mjs';
+import {educationScene} from './education-scene.mjs';
 const optimizer=createOptimizer({mode:new URLSearchParams(location.search).get('quality')||'auto',deviceRatio:window.devicePixelRatio||1,memory:navigator.deviceMemory||0,cores:navigator.hardwareConcurrency||0});
 let renderSize={w:0,h:0,ratio:0};
 import {loadStudio,roomSpec,prefabShell,prefabChair,prefabTerminal} from './world-kit.mjs';
@@ -184,7 +185,22 @@ function atmosphere(data,quality){
  if(kind==='thunder'){sun.intensity=.1;ambient.intensity=data.day?.8:.45}
  avatar.visible=data.cameraView==='third';avatar.position.set(data.camera.x,0,data.camera.z);avatar.rotation.y=-data.camera.yaw;
 }
+function buildEducationRoom(i){
+ const g=new THREE.Group();scene.add(g);youthRooms.set(i,g);
+ const layout=educationScene(i,window.YOFloorTwo);
+ const B=(...args)=>box(...args,g);
+ prefabShell(B,layout.accent);
+ const prev=world;world=g;
+ for(const cmd of layout.commands){
+  if(cmd.type==='box')B(...cmd.args);
+  else {const [label,x,y,z,w,h,rot]=cmd.args;signSurface(label,x,y,z,w,h,layout.accent);const o=g.children[g.children.length-1];o.rotation.y=rot;if(cmd.action)o.userData.action=cmd.action}
+ }
+ world=prev;
+ g.add(new THREE.HemisphereLight('#ffffff','#d1e0df',1.3));
+ return g;
+}
 function buildYouthRoom(i){
+ if(i>=7)return buildEducationRoom(i);
  const g=new THREE.Group();scene.add(g);youthRooms.set(i,g);
  const B=(x,y,z,w,h,d,c)=>box(x,y,z,w,h,d,c,g);
  const spec=roomSpec(i,studioConfig),accent=spec.accent;
