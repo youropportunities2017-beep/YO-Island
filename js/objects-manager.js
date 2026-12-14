@@ -15,6 +15,11 @@
  function layerCatalog(input){return {...layers,...Object.fromEntries(layerList(input).map(v=>[v.id,v.title]))}}
  function disabledLayers(input){return [...new Set((Array.isArray(input)?input:[]).filter(validLayer))].sort().slice(0,17)}
  function activeObjects(input,disabled=[]){const off=disabledLayers(disabled);return list(input).filter(o=>!off.includes(o.layer))}
+ function parseLayerTime(value){if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return null;const t=Date.parse(value+':00+04:00');return Number.isFinite(t)&&formatLayerTime(t)===value?t:null}
+ function formatLayerTime(t){if(!Number.isFinite(t)||Math.abs(t)>8.63e15)return '';return new Date(t+4*3600000).toISOString().slice(0,16)}
+ function scheduleList(input){const seen=new Set();return (Array.isArray(input)?input:[]).filter(v=>v&&validLayer(v.id)&&Number.isSafeInteger(v.start)&&Number.isSafeInteger(v.end)&&v.start<v.end&&!!formatLayerTime(v.start)&&!!formatLayerTime(v.end)&&!seen.has(v.id)&&seen.add(v.id)).slice(0,17).map(v=>({id:v.id,start:v.start,end:v.end})).sort((a,b)=>a.id.localeCompare(b.id))}
+ function setSchedule(input,id,start,end){const a=parseLayerTime(start),b=parseLayerTime(end);if(!validLayer(id)||a===null||b===null||a>=b)return null;return scheduleList([...scheduleList(input).filter(v=>v.id!==id),{id,start:a,end:b}])}
+ function effectiveDisabled(manual,schedules,now=Date.now()){return disabledLayers([...disabledLayers(manual),...scheduleList(schedules).filter(v=>now<v.start||now>=v.end).map(v=>v.id)])}
  function normalize(o){
   if(!o||!/^sign-[a-z0-9-]{1,48}$/.test(o.id)||!text(o.title,80)||(o.kind!==undefined&&!Object.hasOwn(kinds,o.kind))||!districts.includes(o.district))return null;
   if(o.x===''||o.z===''||o.x==null||o.z==null)return null;
@@ -69,10 +74,10 @@
  }
  function bulkApply(input,ids,options){const p=bulkPlan(input,ids,options);if(!p.ok)return null;return list(input).map(o=>p.objects.find(v=>v.id===o.id)||o)}
  const historyLimit=20;
- function snapshot(s){return {interactiveObjects:list(s?.interactiveObjects),customObjectPresets:customList(s?.customObjectPresets),customObjectLayers:layerList(s?.customObjectLayers),disabledObjectLayers:disabledLayers(s?.disabledObjectLayers)}}
+ function snapshot(s){return {interactiveObjects:list(s?.interactiveObjects),customObjectPresets:customList(s?.customObjectPresets),customObjectLayers:layerList(s?.customObjectLayers),disabledObjectLayers:disabledLayers(s?.disabledObjectLayers),objectLayerSchedules:scheduleList(s?.objectLayerSchedules)}}
  function same(a,b){return JSON.stringify(snapshot(a))===JSON.stringify(snapshot(b))}
  function historyList(h){const clean=a=>(Array.isArray(a)?a:[]).slice(-historyLimit).filter(e=>e&&e.before&&e.after&&typeof e.label==='string'&&Number.isFinite(e.at)).map(e=>({before:snapshot(e.before),after:snapshot(e.after),label:text(e.label,100),at:e.at}));return {past:clean(h?.past),future:clean(h?.future)}}
  function recordHistory(h,before,after,label,at=Date.now()){const history=historyList(h);if(same(before,after))return history;const last=history.past.at(-1);if(last&&!same(last.after,before))history.past=[];return {past:[...history.past,{before:snapshot(before),after:snapshot(after),label:text(label,100)||'Օբյեկտների փոփոխություն',at}].slice(-historyLimit),future:[]}}
  function travelHistory(h,current,direction){const history=historyList(h);if(!['undo','redo'].includes(direction))return null;const from=direction==='undo'?history.past:history.future,to=direction==='undo'?history.future:history.past,entry=from.at(-1);if(!entry||!same(current,direction==='undo'?entry.after:entry.before))return null;from.pop();to.push(entry);return {state:snapshot(direction==='undo'?entry.before:entry.after),history}}
- root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset,presetLimit,customList,capturePreset,catalog,bulkPlan,bulkApply,historyLimit,snapshot,historyList,recordHistory,travelHistory,layers,defaultLayer,layerList,layerCatalog,disabledLayers,activeObjects});
+ root.YOObjects=Object.freeze({limit,kinds,materials,appearance,interactive,views,districts,normalize,list,visible,resolve,upsert,filter,duplicate,presets,planPreset,applyPreset,presetLimit,customList,capturePreset,catalog,bulkPlan,bulkApply,historyLimit,snapshot,historyList,recordHistory,travelHistory,layers,defaultLayer,layerList,layerCatalog,disabledLayers,activeObjects,parseLayerTime,formatLayerTime,scheduleList,setSchedule,effectiveDisabled});
 })(globalThis);
