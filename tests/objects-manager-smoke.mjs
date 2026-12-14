@@ -43,5 +43,9 @@ try{
  await admin.locator('#bulkDX').fill('0');await admin.locator('#bulkVisibility').selectOption('hide');assert.equal(await admin.locator('#bulkApply').isEnabled(),true);
  admin.once('dialog',d=>d.accept());await admin.locator('#bulkApply').click();await admin.locator('#objectStatus').selectOption('hidden');assert.equal(await admin.locator('[data-sign-edit]').count(),7);
  await admin.locator('#bulkObjects summary').click();await admin.locator('#bulkSelectAll').click();await admin.locator('#bulkVisibility').selectOption('show');admin.once('dialog',d=>d.accept());await admin.locator('#bulkApply').click();assert.equal(await admin.locator('[data-sign-edit]').count(),0);await admin.locator('#objectStatus').selectOption('visible');assert.equal(await admin.locator('[data-sign-edit]').count(),7);
+ assert.equal(await admin.locator('#objectUndo').isEnabled(),true);assert.equal(await admin.locator('#objectRedo').isEnabled(),false);
+ admin.once('dialog',d=>d.accept());await admin.locator('#objectUndo').click();assert.equal(await admin.locator('[data-sign-edit]').count(),0);
+ await admin.reload();await admin.locator('[data-tab="objects"]').click();await admin.locator('#objectStatus').selectOption('hidden');assert.equal(await admin.locator('[data-sign-edit]').count(),7);assert.equal(await admin.locator('#objectRedo').isEnabled(),true);
+ admin.once('dialog',d=>d.accept());await admin.locator('#objectRedo').click();assert.equal(await admin.locator('[data-sign-edit]').count(),0);await admin.locator('#objectStatus').selectOption('visible');assert.equal(await admin.locator('[data-sign-edit]').count(),7);
  assert.deepEqual(errors,[]);console.log('PASS: create, edit, hide, restore and cross-tab directory');
 }finally{await browser.close()}
