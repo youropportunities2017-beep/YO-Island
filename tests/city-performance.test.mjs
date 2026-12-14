@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import '../js/city-performance.js';
+const m=globalThis.YOCityPerformance;
+test('FPS uses measured frame intervals and resets on hidden page or long gap',()=>{const meter=m.createMeter();for(let i=0;i<20;i++)meter.sample(i*1000/60);assert.equal(meter.value(),60);meter.sample(5000);assert.equal(meter.value(),null);for(let i=1;i<20;i++)meter.sample(5000+i*50);assert.equal(meter.value(),20);meter.sample(7000,false);assert.equal(meter.value(),null);meter.reset();assert.equal(meter.value(),null)});
+test('reports only active renderer metrics and suggests lower quality at low FPS',()=>{const three={name:'high',mode:'auto',width:800,height:600,drawCalls:100,triangles:5000};const r=m.report({mode:'3d',fps:20,renderer:'WebGL · Three.js',three});assert.equal(r.drawCalls,100);assert.equal(r.triangles,5000);assert.deepEqual(r.advice,['low','lite','map']);assert.equal(m.report({mode:'map',fps:50,three,renderer:'WebGL · Three.js'}).drawCalls,null);assert.equal(m.report({mode:'lite',three}).backend,'Lite Canvas');assert.equal(m.report({renderer:'WebGL · Babylon.js reception preview',babylon:{width:400,height:300},three}).width,400);assert.equal(m.report({}).device.memory,null)});
