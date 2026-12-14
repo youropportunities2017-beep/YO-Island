@@ -24,6 +24,7 @@ export function createOptimizer({mode='auto',deviceRatio=1,memory=0,cores=0}={})
    }
    return profile();
   },
+  setMode(next){if(!['auto',...levels].includes(next)||next===mode)return profile();mode=next;if(mode!=='auto')level=levels.indexOf(mode);previous=null;frames=[];slow=fast=0;fps=null;lastChange=-Infinity;return profile()},
   reset(){previous=null;frames=[];slow=fast=0;fps=null},
   profile
  };
