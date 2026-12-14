@@ -1,10 +1,10 @@
 name: YO CMS Backend Checks
 on:
   push:
-    branches: [feature/cms-backend-foundation, main]
-    paths: ['backend/**', '.github/workflows/cms-backend-check.yml']
+    branches: [feature/cms-backend-foundation, feature/cms-data-repository, main]
+    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', '.github/workflows/cms-backend-check.yml']
   pull_request:
-    paths: ['backend/**', '.github/workflows/cms-backend-check.yml']
+    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', '.github/workflows/cms-backend-check.yml']
 permissions:
   contents: read
 jobs:
@@ -17,3 +17,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s backend -p 'test_*.py' -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/cms-repository.test.mjs
