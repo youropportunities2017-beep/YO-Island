@@ -98,8 +98,12 @@ export function educationScene(id,catalog){
    }
    sign(room.layout==='radio'?'ՌԱԴԻՈ ՍՏՈՒԴԻԱ':room.layout==='podcast'?'ՓՈԴՔԱՍԹ ՍՏՈՒԴԻԱ':'ՄԵԴԻԱ ՍՏՈՒԴԻԱ',0,2.8,-10.55,9,1.1,0,'educationroom:'+id);
   }else if(room.layout==='countries'){
-   for(const side of [-1,1])for(const z of [-6,0,6]){
-    box(side*7.4,0,z,1.0,.9,2.7,accent);sign('ԵՐԿՐՆԵՐ ԵՎ ՄՇԱԿՈՒՅԹՆԵՐ',side*8.45,2.2,z,3.5,1.35,-side*Math.PI/2,'educationroom:'+id)
+   for(const side of [-1,1])for(const [i,z] of [-6,0,6].entries()){
+    box(side*7.4,0,z,1.0,.88,2.7,wood);box(side*7.4,.88,z,1.12,.10,2.82,'#e6ddcd');
+    box(side*8.31,0,z,.14,3.0,3.5,accent);
+    sign(['ԿՐԹՈՒԹՅՈՒՆ','ՄՇԱԿՈՒՅԹ','ՀԱՄԱԳՈՐԾԱԿՑՈՒԹՅՈՒՆ'][i],side*8.20,2.37,z,3.16,1.4,-side*Math.PI/2,'educationroom:'+id);
+    box(side*7.35,.98,z-.60,.34,.26,.60,'#8aaeb3');
+    box(side*7.35,.98,z+.6,.42,.035,.72,'#f4f0e7');
    }
   }else if(['office','cowork','grant'].includes(room.layout)){
    for(const side of [-1,1])for(const z of [-5,0,5]){
@@ -111,9 +115,35 @@ export function educationScene(id,catalog){
   }else if(room.layout==='discussion'){
    for(const side of [-1,1])for(const z of [-5,0,5]){box(side*6.4,0,z,2.8,.72,2.2,accent);box(side*6.4,.72,z,2.9,.12,2.3,'#dfd4bf');for(const offset of [-1.5,1.5])box(side*6.4,0,z+offset,.65,.48,.65,'#597580')}
   }else if(room.layout==='gallery'){
-   for(const side of [-1,1])for(const z of [-6,0,6]){box(side*7.3,0,z,1.1,.9,2.4,accent);sign('ՑՈՒՑԱԴՐՈՒԹՅՈՒՆ',side*8.48,2.25,z,3.5,1.6,-side*Math.PI/2,'educationroom:'+id)}
+   for(const side of [-1,1])for(const [i,z] of [-6,0,6].entries()){
+    if(id===49){
+     // Six unassigned exhibition booths; no fictional partner identities.
+     box(side*7.25,0,z,1.65,.06,3.8,accent);
+     box(side*8.32,.06,z,.15,3.05,3.8,accent);
+     for(const dz of [-1.78,1.78])box(side*6.30,.06,z+dz,.14,2.96,.14,frame);
+     box(side*7.28,3.02,z,2.08,.14,3.8,accent);
+     box(side*7.02,.06,z+.80,1.28,.95,1.25,wood);
+     box(side*7.02,1.01,z+.80,1.36,.10,1.33,'#f1e9db');
+     sign('ՏԱՂԱՎԱՐ '+String(i+1+(side>0?3:0)).padStart(2,'0'),side*6.18,2.62,z,2.9,.54,-side*Math.PI/2,'educationroom:'+id);
+    }else{
+     box(side*8.27,.45,z,.12,2.75,3.75,wood);
+     sign(id===22?'ՄՇԱԿՈՒԹԱՅԻՆ ԲԱԺԻՆ '+(i+1):'ՑՈՒՑԱԴՐՈՒԹՅՈՒՆ '+(i+1),side*8.18,2.15,z,3.45,1.8,-side*Math.PI/2,'educationroom:'+id);
+     box(side*7.25,0,z,1.0,.86,1.55,accent);box(side*7.25,.86,z,1.12,.09,1.67,'#e6ddcd');
+     box(side*7.25,.95,z,.45,.35,.65,'#a8bdc0');
+    }
+   }
   }else if(room.layout==='lounge'){
-   for(const side of [-1,1])for(const z of [-5,1,6]){box(side*6.4,0,z,2.8,.45,1.4,accent);box(side*7.55,.45,z,.35,.75,1.4,accent);box(side*5.2,0,z,.8,.45,.8,'#d5c6ac')}
+   for(const side of [-1,1])for(const z of [-5,1,6]){
+    const x=side*6.5;
+    box(x,0,z,2.7,.25,1.42,frame);
+    for(const dz of [-.44,.44])box(x,.25,z+dz,2.33,.20,.85,accent);
+    box(side*7.62,.45,z,.36,.74,1.65,accent);
+    for(const dz of [-.74,.74])box(x,.45,z+dz,2.55,.27,.18,accent);
+    box(side*5.15,0,z,.70,.36,.82,frame);box(side*5.15,.36,z,.88,.10,1.0,wood);
+    box(side*7.8,0,z-1.6,.50,.48,.50,'#a78359');
+    box(side*7.8,.48,z-1.6,.13,.76,.13,'#597d6a');
+    for(const dx of [-.16,.16])box(side*7.8+dx,.84,z-1.6,.30,.35,.30,'#6a9b75');
+   }
   }else {
   for(const side of [-1,1]){
    for(const z of [-5,0,5]){
