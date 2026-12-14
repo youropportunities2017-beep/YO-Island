@@ -127,7 +127,8 @@ function frame(t){let dt=Math.max(0,Math.min(.07,(t-last)/1000));last=t;if(!sett
 function citizen(){try{return JSON.parse(localStorage.getItem('yo-citizen-demo')||'null')}catch{return null}}
 let lastStamp=0;function stampVisit(){let c=citizen();if(c&&Date.now()-lastStamp>10000){c.stamps.push(new Date().toISOString());localStorage.setItem('yo-citizen-demo',JSON.stringify(c));lastStamp=Date.now()}}
 function citizenHTML(){let c=citizen();return c?'<h2>YO Passport · տեղական օրինակ</h2><article><b>'+escapeHTML(c.name)+'</b><p>'+escapeHTML(c.id)+'</p>0 YC · առանց դրամական արժեքի</article><h3>Այցելության կնիքներ</h3>'+c.stamps.map((v,i)=>'<article>🔏 YO Youth Center · '+(i+1)+' · '+new Date(v).toLocaleString("hy-AM",{timeZone:"Asia/Yerevan"})+'</article>').join('')+'<button id="citizenDelete">Ջնջել տեղական պրոֆիլը</button>':'<h2>YO Citizen</h2><p>Փորձնական տեղական պրոֆիլ, ոչ իրական գրանցում։</p><input id="citizenName" maxlength="32" placeholder="Կեղծանուն"><button id="citizenCreate">Ստեղծել</button>'}
-let visitorStep=0;function dismissVisitorTour(){try{window.YOVisitorGuide.dismiss(localStorage)}catch{}}
+let visitorStep=0;function dismissVisitorTour(){try{window.YOVisitorGuide.dismiss(localStorage)}catch{}if($('firstVisitTour'))$('firstVisitTour').hidden=true}
+if($('firstVisitTour')){try{$('firstVisitTour').hidden=window.YOVisitorGuide.dismissed(localStorage)}catch{$('firstVisitTour').hidden=false}}
 function showPanel(view){keys.clear();if(view==='youthlift')window.YOAudio?.chime('lift');activePanel=view;$('panel').hidden=false;renderPanel()}function hidePanel(){$('panel').hidden=true;activePanel=''}$('close').onclick=()=>{if(activePanel==='visitor-tour')dismissVisitorTour();hidePanel()};
 function allOpportunities(){const list=[...(settings.opportunities||[]),...(window.YOFeed?.items||[])];const seen=new Set();return list.filter(v=>{const k=v.url||v.title;if(seen.has(k))return false;seen.add(k);return true})}
 function deadlineDate(v){
