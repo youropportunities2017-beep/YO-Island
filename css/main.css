@@ -30,3 +30,5 @@ aside{z-index:5}
 
 /* Non-modal first-visit invitation; the main navigation remains usable. */
 .menu-bar{gap:6px;flex-wrap:wrap}#firstVisitTour{min-height:36px;font-size:13px;background:#e1eedf;color:#16384c;padding:6px 12px}.tour-count{font-size:13px;color:#426071}#content progress{width:100%;accent-color:#387e81}.tour-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}.tour-controls button{min-height:42px}.tour-controls [data-tour-next]{background:#083477;color:white}.tour-controls button:disabled{opacity:.5;cursor:default}
+
+.explorer-collection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.explorer-stamp{border:1px solid #b5cfcb;border-radius:12px;text-align:center;padding:12px 6px;background:#edf5f1;overflow-wrap:anywhere}.explorer-stamp span{display:block;font-size:30px;margin-bottom:6px}.explorer-stamp b{font-size:13px}
