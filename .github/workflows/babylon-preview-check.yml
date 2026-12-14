@@ -1,7 +1,7 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide, feature/interactive-world, feature/objects-manager, feature/objects-catalog]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide, feature/interactive-world, feature/objects-manager, feature/objects-catalog, feature/object-presets]
 permissions:
   contents: read
 jobs:
@@ -12,6 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check both renderers
         run: |
+          node --check js/admin.js
           node --check js/app.js
           node --check js/visitor-guide.js
           node --check js/discovery.js
