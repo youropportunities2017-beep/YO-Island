@@ -1,0 +1,31 @@
+name: Booking preview checks
+on:
+  pull_request:
+    paths:
+      - 'booking-api.js'
+      - 'booking.html'
+      - 'migrations/**'
+      - 'tests/**'
+      - 'worker.js'
+      - '.github/workflows/booking-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python tests/booking_schema_test.py
+      - run: |
+          node --input-type=module --check < booking-api.js
+          node --input-type=module --check < worker.js
+          python -c 'from pathlib import Path; s=Path("booking.html").read_text(); Path("/tmp/booking-ui.js").write_text(s.split("<script>",1)[1].split("</script>",1)[0])'
+          node --check /tmp/booking-ui.js
+      - run: node --test tests/booking_api_test.mjs

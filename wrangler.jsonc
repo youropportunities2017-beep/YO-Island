@@ -1,5 +1,5 @@
 {
-  "name": "yo-island-preview",
+  "name": "yo-island-bookings-preview",
   "compatibility_date": "2026-12-13",
   "assets": {
     "directory": "./dist",
@@ -8,5 +8,13 @@
       "/api/*"
     ]
   },
-  "main": "worker.js"
+  "main": "worker.js",
+  "d1_databases": [
+    {
+      "binding": "BOOKINGS_DB",
+      "database_name": "yo-island-bookings-preview",
+      "database_id": "e775d1e9-5938-4ef1-bf4e-15520f0e48e6",
+      "migrations_dir": "migrations"
+    }
+  ]
 }
