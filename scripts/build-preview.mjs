@@ -7,5 +7,5 @@ for(const name of entries){const info=await lstat(join(root,name));if(info.isSym
 await rm(dist,{recursive:true,force:true});
 await mkdir(dist,{recursive:true});
 for(const name of entries)await cp(join(root,name),join(dist,name),{recursive:true,filter:async source=>{const info=await lstat(source);if(info.isSymbolicLink())throw Error('Unexpected symbolic link');return true}});
-for(const file of ['index.html','cms-core.html','cms-connection.html']){const content=await readFile(join(dist,file),'utf8');if(!content.includes('3.00 Alpha'))throw Error('Incorrect preview version: '+file)}
-console.log('YO 3.00 static preview assembled in dist (no backend or database included).');
+for(const file of ['index.html','cms-core.html','cms-connection.html']){const content=await readFile(join(dist,file),'utf8');if(!content.includes('3.01 Alpha'))throw Error('Incorrect preview version: '+file)}
+console.log('YO 3.01 static preview assembled in dist (no backend or database included).');
