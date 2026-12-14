@@ -24,7 +24,8 @@ jobs:
           node --check js/npc-engine.js
           node --check js/navigation-engine.js
           node --check js/scene-builder.mjs
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs
+          node --check js/reception-design.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
