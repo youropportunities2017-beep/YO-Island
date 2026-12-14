@@ -25,7 +25,13 @@
  const eventColors=['#4a8b83','#487b99','#655e91','#527e9e','#8b795d','#7d5c91','#a27e47','#558478'];
  const eventRooms=Object.freeze(eventNames.map((title,i)=>Object.freeze({id:26+i,title,layout:eventLayouts[i],accent:eventColors[i],description:title+' · նախատեսվող երիտասարդական ծառայությունների տարածք։'})));
  const eventDoors=Object.freeze(eventRooms.map((r,i)=>Object.freeze({id:r.id,side:i<4?-1:1,z:[7,2,-3,-8][i%4]})));
- const floors=Object.freeze([Object.freeze({floor:2,hall:7,title:'Կրթություն և ինքնազարգացում',rooms:two.rooms,doors:two.doors,get:two.get}),Object.freeze({floor:3,hall:16,title:'Ժամանց և մշակույթ',rooms,doors,get:id=>rooms.find(r=>r.id===id)}),Object.freeze({floor:4,hall:25,title:'Նախաձեռնություններ և միջոցառումներ',rooms:eventRooms,doors:eventDoors,get:id=>eventRooms.find(r=>r.id===id)})]);
+ const sectorNames=['Համագործակցության կենտրոն','Գրասենյակներ','Coworking','Դրամաշնորհներ','Մասնագիտական գրադարան','Գործընկերություն','Գործիքներ','Արխիվ'];
+ const sectorLayouts=['discussion','office','cowork','grant','library','discussion','lab','archive'];
+ const sectorColors=['#387e81','#527b93','#547b68','#a58149','#8b745b','#687b9e','#486b90','#77738a'];
+ const sectorDescriptions=['Երիտասարդական կազմակերպությունների համագործակցության տարածք։','Կազմակերպությունների համար նախատեսվող աշխատանքային գրասենյակներ։','Համատեղ աշխատանքի և նախագծերի մշակման տարածք։','Երիտասարդական դրամաշնորհների և ֆինանսավորման տեղեկատվական տարածք։','Երիտասարդական աշխատանքի մասնագիտական ռեսուրսների տարածք։','Գործընկերային նախաձեռնությունների և կապերի տարածք։','Երիտասարդական աշխատողների թվային գործիքների տարածք։','Երիտասարդական ոլորտի նյութերի և ծրագրերի արխիվի տարածք։'];
+ const sectorRooms=Object.freeze(sectorNames.map((title,i)=>Object.freeze({id:35+i,title,layout:sectorLayouts[i],accent:sectorColors[i],description:sectorDescriptions[i]})));
+ const sectorDoors=Object.freeze(sectorRooms.map((r,i)=>Object.freeze({id:r.id,side:i<4?-1:1,z:[7,2,-3,-8][i%4]})));
+ const floors=Object.freeze([Object.freeze({floor:2,hall:7,title:'Կրթություն և ինքնազարգացում',rooms:two.rooms,doors:two.doors,get:two.get}),Object.freeze({floor:3,hall:16,title:'Ժամանց և մշակույթ',rooms,doors,get:id=>rooms.find(r=>r.id===id)}),Object.freeze({floor:4,hall:25,title:'Նախաձեռնություններ և միջոցառումներ',rooms:eventRooms,doors:eventDoors,get:id=>eventRooms.find(r=>r.id===id)}),Object.freeze({floor:5,hall:34,title:'Երիտասարդական ոլորտի զարգացում',rooms:sectorRooms,doors:sectorDoors,get:id=>sectorRooms.find(r=>r.id===id)})]);
  const byFloor=n=>floors.find(f=>f.floor===n);
  const byRoom=id=>floors.find(f=>f.hall===id||f.rooms.some(r=>r.id===id));
  const get=id=>byRoom(id)?.get(id);
