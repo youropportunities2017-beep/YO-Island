@@ -190,3 +190,27 @@ class TaxonomyTest(BackendTest):
         self.assertEqual([g["title"] for g in self.call("/public/menu")[1]["groups"]],["Community"])
         self.assertEqual(self.call("/admin/menu","PATCH",{"expectedVersion":2,"groups":list(reversed(groups))},True)[0],200)
         self.assertEqual(self.call("/admin/menu",auth=True)[1]["groups"],list(reversed(groups)))
+
+    def test_dynamic_menu(self):
+        def page(title,enabled):
+            status,p=self.call("/admin/pages","POST",{"title":title,"intro":"","enabled":enabled,"collectionIds":[]},True)
+            self.assertEqual(status,201)
+            return p
+        a,b,c=page("First",True),page("Second",True),page("Hidden",False)
+        self.assertEqual(self.call("/admin/menu")[0],401)
+        self.assertEqual(self.call("/public/menu")[1],{"groups":[]})
+        menu=self.call("/admin/menu",auth=True)[1]
+        def item(p,title="",visible=True):
+            return {"pageId":p["id"],"title":title,"visible":visible}
+        groups=[{"title":"Learning","visible":True,"items":[item(b,"Custom"),item(c),item(a,visible=False)]},{"title":"Hidden group","visible":False,"items":[item(a)]},{"title":"Other","visible":True,"items":[item(a)]}]
+        data={"expectedVersion":menu["version"],"groups":groups}
+        status,saved=self.call("/admin/menu","PATCH",data,True)
+        self.assertEqual(status,200)
+        self.assertEqual(saved["groups"],groups)
+        self.assertEqual(self.call("/admin/menu","PATCH",data,True)[0],409)
+        expected={"groups":[{"title":"Learning","items":[{"pageId":b["id"],"title":"Custom"}]},{"title":"Other","items":[{"pageId":a["id"],"title":"First"}]}]}
+        self.assertEqual(self.call("/public/menu")[1],expected)
+        self.assertEqual(self.call("/admin/pages/"+b["id"],"PATCH",{"title":"Second","intro":"","enabled":False,"collectionIds":[],"expectedVersion":1},True)[0],200)
+        self.assertEqual(self.call("/public/menu")[1],{"groups":[expected["groups"][1]]})
+        self.assertEqual(self.call("/admin/menu","PATCH",{"expectedVersion":saved["version"],"groups":[{"title":"Bad","visible":True,"items":[item(a),item(a)]}]},True)[0],422)
+        self.assertEqual(self.call("/admin/menu",auth=True)[1],saved)
