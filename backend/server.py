@@ -1,6 +1,7 @@
 """Loopback-only YO CMS development server. Not production authentication."""
 import argparse
 import hmac
+import hashlib
 import json
 import os
 import re
@@ -206,6 +207,77 @@ def assign_taxonomy(path,id,data):
         revision(db,row,"edit")
         return row
 
+def label_counts(db):
+    return [dict(r) for r in db.execute("""SELECT t.id,t.title,t.version,count(ct.content_id) AS total,
+        sum(CASE WHEN c.status='draft' THEN 1 ELSE 0 END) AS draft,
+        sum(CASE WHEN c.status='published' THEN 1 ELSE 0 END) AS published,
+        sum(CASE WHEN c.status='archived' THEN 1 ELSE 0 END) AS archived
+        FROM taxonomy_terms t LEFT JOIN content_tags ct ON ct.term_id=t.id
+        LEFT JOIN content c ON c.id=ct.content_id WHERE t.kind='tag'
+        GROUP BY t.id ORDER BY t.title_key,t.id""")]
+
+def label_batch(path,data):
+    if not isinstance(data,dict) or set(data)!={"action","sourceId","targetId","items","preview","fingerprint"}:
+        raise Problem(422,"Invalid label operation")
+    action,source,target,items,preview,fingerprint=(data[k] for k in ("action","sourceId","targetId","items","preview","fingerprint"))
+    if action not in ("add","remove","replace","merge") or type(preview) is not bool or not isinstance(items,list) or not isinstance(fingerprint,str):
+        raise Problem(422,"Invalid label operation")
+    if (action in ("remove","replace","merge") and not isinstance(source,str)) or (action=="add" and source is not None) or (action in ("add","replace","merge") and not isinstance(target,str)) or (action=="remove" and target is not None) or source==target:
+        raise Problem(422,"Invalid labels")
+    if (action=="merge" and items) or (action!="merge" and not 1<=len(items)<=50):
+        raise Problem(422,"Invalid selection")
+    with closing(connect(path)) as db, db:
+        db.execute("BEGIN" if preview else "BEGIN IMMEDIATE")
+        labels=[]
+        for id in (source,target):
+            if id is not None:
+                term=term_row(db,id)
+                if term["kind"]!="tag":
+                    raise Problem(422,"Tag required")
+                labels.append(term)
+        if action=="merge":
+            ids=[r[0] for r in db.execute("SELECT content_id FROM content_tags WHERE term_id=? ORDER BY content_id LIMIT 501",(source,))]
+            if len(ids)>500:
+                raise Problem(422,"Merge limited to 500 records")
+            rows=[get_row(db,id) for id in ids]
+        else:
+            rows=[]
+            seen=set()
+            for item in items:
+                if not isinstance(item,dict) or set(item)!={"id","expectedVersion"} or not isinstance(item["id"],str) or type(item["expectedVersion"]) is not int or item["id"] in seen:
+                    raise Problem(422,"Invalid selection")
+                seen.add(item["id"])
+                row=get_row(db,item["id"])
+                if row["version"]!=item["expectedVersion"] or row["status"]!="draft":
+                    raise Problem(409,"Draft version conflict")
+                rows.append(row)
+        plan=[]
+        for row in sorted(rows,key=lambda r:r["id"]):
+            before=set(row["tagIds"])
+            after=set(before)
+            if action=="add":
+                after.add(target)
+            elif action=="remove":
+                after.discard(source)
+            elif source in after:
+                after.remove(source)
+                after.add(target)
+            if len(after)>24:
+                raise Problem(422,"Tag limit exceeded")
+            plan.append({"id":row["id"],"title":row["title"],"status":row["status"],"version":row["version"],"before":sorted(before),"after":sorted(after),"changed":before!=after})
+        digest=hashlib.sha256(json.dumps([action,labels,plan],sort_keys=True,ensure_ascii=False,separators=(",",":")).encode("utf-8")).hexdigest()
+        changed=[p for p in plan if p["changed"]]
+        if not preview:
+            if not hmac.compare_digest(digest,fingerprint):
+                raise Problem(409,"Label preview changed")
+            at=now()
+            for p in changed:
+                db.execute("DELETE FROM content_tags WHERE content_id=?",(p["id"],))
+                db.executemany("INSERT INTO content_tags VALUES (?,?)",[(p["id"],t) for t in p["after"]])
+                db.execute("UPDATE content SET version=version+1,updated_at=? WHERE id=?",(at,p["id"]))
+                revision(db,get_row(db,p["id"]),"edit")
+        return {"preview":preview,"fingerprint":digest,"items":plan,"count":len(changed)}
+
 def handler(path,token):
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):
@@ -259,6 +331,11 @@ def handler(path,token):
                 admin=url.path.startswith(BASE+"/admin/")
                 if admin and not hmac.compare_digest(self.headers.get("Authorization","").encode("utf-8"),("Bearer "+token).encode("utf-8")):
                     raise Problem(401,"Development authorization required")
+                if admin and url.path==BASE+"/admin/labels" and method=="GET":
+                    with closing(connect(path)) as db:
+                        return self.reply(200,{"items":label_counts(db)})
+                if admin and url.path==BASE+"/admin/labels/batch" and method=="POST":
+                    return self.reply(200,label_batch(path,self.input()))
                 taxonomy_path=BASE+"/admin/taxonomy"
                 if admin and url.path==taxonomy_path:
                     if method=="GET":
