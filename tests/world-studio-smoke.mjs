@@ -18,12 +18,13 @@ try{
  await page.locator('#floors').fill('3');await page.locator('#count').fill('5');await page.locator('#generate').click();
  assert.equal(await page.locator('#plan .room').count(),15);
  const downloadPromise=page.waitForEvent('download');await page.locator('#export').click();assert.equal((await downloadPromise).suggestedFilename(),'yo-room-studio.json');
- await page.goto('http://127.0.0.1:8765/index.html?studio=1&engine=three');
+ await page.goto('http://127.0.0.1:8765/index.html?studio=1&engine=three&quality=low');
  await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
  await page.locator('nav [data-view="center"]').click();await page.locator('#enterYouth3D').click();
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthplan'})));
  await page.locator('#content [data-room-enter="4"]').click();
  await page.waitForFunction(()=>window.YORendererStatus==='WebGL · Three.js'&&document.getElementById('location').textContent.includes('Շարժուն'),null,{timeout:30000});
+ const quality=await page.evaluate(()=>window.YOQualityStatus);assert.equal(quality.name,'low');assert.equal(quality.ratio,.8);assert.ok(quality.inside&&quality.drawCalls>0);console.log('QUALITY',JSON.stringify(quality));
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'room-return'})));
  await page.waitForFunction(()=>window.YOEnginePreviewStats?.backend==='Three.js');
  assert.deepEqual(errors,[]);
