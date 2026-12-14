@@ -1,7 +1,7 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/center-cms-server]
 permissions:
   contents: read
 jobs:
@@ -36,7 +36,8 @@ jobs:
           node --check js/media-services.js
           node --check js/center-cms.js
           node --check js/cms-editor.js
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs tests/culture-services.test.mjs tests/event-planner.test.mjs tests/sector-services.test.mjs tests/media-services.test.mjs tests/center-cms.test.mjs
+          node --check js/cms-api.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs tests/culture-services.test.mjs tests/event-planner.test.mjs tests/sector-services.test.mjs tests/media-services.test.mjs tests/center-cms.test.mjs tests/cms-api.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
