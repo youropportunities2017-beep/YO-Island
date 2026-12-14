@@ -1,7 +1,7 @@
 name: YO Babylon Preview Checks
 on:
   push:
-    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide, feature/interactive-world, feature/objects-manager, feature/objects-catalog, feature/object-presets, feature/custom-presets, feature/bulk-objects, feature/object-history, feature/object-layers, feature/scheduled-layers, feature/world-profiles, feature/world-profile-scheduler, feature/world-control-center, feature/city-backup-restore, feature/city-health-monitor, feature/city-performance-center, feature/adaptive-experience, feature/visitor-settings, feature/accessibility-center, feature/localization-center, feature/translation-manager, feature/language-packs]
+    branches: [feature/babylon-engine-preview, feature/room-assets-preview, feature/world-studio-preview, feature/learning-services-preview, feature/interior-polish, feature/mobile-stability, feature/visitor-guide, feature/interactive-world, feature/objects-manager, feature/objects-catalog, feature/object-presets, feature/custom-presets, feature/bulk-objects, feature/object-history, feature/object-layers, feature/scheduled-layers, feature/world-profiles, feature/world-profile-scheduler, feature/world-control-center, feature/city-backup-restore, feature/city-health-monitor, feature/city-performance-center, feature/adaptive-experience, feature/visitor-settings, feature/accessibility-center, feature/localization-center, feature/translation-manager, feature/language-packs, feature/multilingual-content]
 permissions:
   contents: read
 jobs:
@@ -19,6 +19,7 @@ jobs:
           node --check js/adaptive-experience.js
           node --check js/visitor-settings.js
           node --check js/localization.js
+          node --check js/content-translations.js
           node --check js/app.js
           node --check js/visitor-guide.js
           node --check js/discovery.js
@@ -51,7 +52,7 @@ jobs:
           node --check js/event-planner.js
           node --check js/sector-services.js
           node --check js/media-services.js
-          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs tests/culture-services.test.mjs tests/event-planner.test.mjs tests/sector-services.test.mjs tests/media-services.test.mjs tests/corridor-polish.test.mjs tests/furniture-polish.test.mjs tests/auditorium-polish.test.mjs tests/exhibition-polish.test.mjs tests/interior-lighting.test.mjs tests/environment-design.test.mjs tests/landscape-design.test.mjs tests/discovery.test.mjs tests/passport.test.mjs tests/explorer.test.mjs tests/interactive-world.test.mjs tests/information-boards.test.mjs tests/smart-boards.test.mjs tests/environment-manager.test.mjs tests/objects-manager.test.mjs tests/visual-objects.test.mjs tests/city-backup.test.mjs tests/city-health.test.mjs tests/city-performance.test.mjs tests/adaptive-experience.test.mjs tests/visitor-settings.test.mjs tests/localization.test.mjs
+          node --test tests/world-kit.test.mjs tests/functional-engine.test.mjs tests/auto-optimizer.test.mjs tests/navigation-scene.test.mjs tests/npc-engine.test.mjs tests/reception-design.test.mjs tests/interior-design.test.mjs tests/floor-two.test.mjs tests/floor-three.test.mjs tests/floor-four.test.mjs tests/floor-five.test.mjs tests/floor-six.test.mjs tests/learning-services.test.mjs tests/quiz-engine.test.mjs tests/culture-services.test.mjs tests/event-planner.test.mjs tests/sector-services.test.mjs tests/media-services.test.mjs tests/corridor-polish.test.mjs tests/furniture-polish.test.mjs tests/auditorium-polish.test.mjs tests/exhibition-polish.test.mjs tests/interior-lighting.test.mjs tests/environment-design.test.mjs tests/landscape-design.test.mjs tests/discovery.test.mjs tests/passport.test.mjs tests/explorer.test.mjs tests/interactive-world.test.mjs tests/information-boards.test.mjs tests/smart-boards.test.mjs tests/environment-manager.test.mjs tests/objects-manager.test.mjs tests/visual-objects.test.mjs tests/city-backup.test.mjs tests/city-health.test.mjs tests/city-performance.test.mjs tests/adaptive-experience.test.mjs tests/visitor-settings.test.mjs tests/localization.test.mjs tests/content-translations.test.mjs
       - name: Install browser test dependencies
         run: |
           npm install --no-save --package-lock=false playwright
