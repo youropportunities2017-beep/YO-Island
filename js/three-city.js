@@ -182,8 +182,8 @@ function atmosphere(data,quality){
   for(let side of [-1,1]){box(side*.18,0,0,.24,.75,.28,'#263c50',avatar);box(side*.46,.78,0,.20,.78,.24,'#28628a',avatar)}
  }
  if(data.inside){precipitation.visible=false;rainLines.visible=false;avatar.visible=false;return}
- let kind=data.weatherKind||'clear',snow=kind==='snow',wet=['rain','freezing','thunder'].includes(kind)||snow;
- precipitation.visible=snow;rainLines.visible=wet&&!snow;
+ let kind=data.weatherKind||'clear',snow=kind==='snow',wet=!data.reducedMotion&&(['rain','freezing','thunder'].includes(kind)||snow);
+ precipitation.visible=wet&&snow;rainLines.visible=wet&&!snow;
  if(wet){let arr=weatherGeometry.attributes.position,t=data.t*.001,wind=Math.min(4,(data.wind||0)*.08);
   const count=Math.min(arr.count,quality.particles);weatherGeometry.setDrawRange(0,count);rainLines.geometry.setDrawRange(0,count*2);
   for(let i=0;i<count;i++){let x=((i*17.31+t*wind)%46+46)%46-23,z=(i*9.73)%46-23,y=((i*3.71-t*(snow?1.3:12))%22+22)%22;arr.setXYZ(i,data.camera.x+x,y,data.camera.z+z)}
@@ -444,7 +444,7 @@ if(data.inside){
  else{view.position.set(p.x,1.7,p.z);view.lookAt(p.x+Math.sin(p.yaw)*10,1.7,p.z-Math.cos(p.yaw)*10)}
  avatar.position.set(p.x,0,p.z);avatar.rotation.y=-p.yaw;
 }else{world.visible=true;sea.visible=true;if(youthInterior)youthInterior.visible=false;for(const g of youthRooms.values())g.visible=false}
-if(!data.inside){waterTime.value=data.t*.001;if(harborFlame){harborFlame.visible=!data.day;harborFlame.scale.set(.8,1.1+.09*Math.sin(data.t*.003),.8);harborGlow.intensity=data.day?0:18}
+if(!data.inside){waterTime.value=data.reducedMotion?0:data.t*.001;if(harborFlame){harborFlame.visible=!data.day;harborFlame.scale.set(.8,1.1+(data.reducedMotion?0:.09*Math.sin(data.t*.003)),.8);harborGlow.intensity=data.day?0:18}
 if(parkFountain){let {jets,glow,lamps}=parkFountain;let p=jets.geometry.attributes.position;let time=data.t*.001;let hue=(time/24)%1;let color=new THREE.Color().setHSL(hue,.75,.62);if(data.mourning)color.set('#e3edf5');jets.material.color.copy(data.day?new THREE.Color('#a9e7fa'):color);glow.color.copy(color);glow.intensity=data.day?0:28;for(let lamp of lamps){lamp.material.emissive.copy(color);lamp.material.emissiveIntensity=data.day?.15:2}let k=0;for(let j=0;j<13;j++){let a=j*Math.PI/6;for(let n=0;n<24;n++){let u=(n/24+time*.38)%1;let r=j===12?.08:3.5*(1-u);p.setXYZ(k++,Math.cos(a)*r,(j===12?5:3.2)*4*u*(1-u),Math.sin(a)*r)}}p.needsUpdate=true}
 if(towerClock){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Yerevan',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':').map(Number);towerClock.hour.rotation.z=-(parts[0]%12+parts[1]/60)*Math.PI/6;towerClock.minute.rotation.z=-parts[1]*Math.PI/30}
  if(towerScreen){let next=data.boards?.news||data.notice||'Բարի գալուստ YO Island';if(next!==towerScreenText){towerScreen(next);towerScreenText=next}}for(const b of smartBoards){const next=data.boards?.[b.id];if(next&&next!==b.last){b.draw(next);b.last=next}}
