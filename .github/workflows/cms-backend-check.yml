@@ -1,10 +1,10 @@
 name: YO CMS Backend Checks
 on:
   push:
-    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, feature/server-taxonomy-ui, feature/server-label-manager, feature/server-smart-collections, feature/server-dynamic-pages, feature/server-dynamic-menu, main]
-    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
+    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, feature/server-taxonomy-ui, feature/server-label-manager, feature/server-smart-collections, feature/server-dynamic-pages, feature/server-dynamic-menu, feature/server-public-renderer, main]
+    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
   pull_request:
-    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
+    paths: ['backend/**', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
 permissions:
   contents: read
 jobs:
