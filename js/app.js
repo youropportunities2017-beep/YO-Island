@@ -279,3 +279,5 @@ setInterval(updatePerformancePanel,1000);
 $('mode').textContent=mode==='3d'?'Full 3D':mode==='lite'?'Lite 3D':'Classic 2D';
 
 applyReadingPrefs();$('cameraView').textContent=cameraLabel();
+
+window.addEventListener('storage',e=>{if(e.key===window.YOLocalization.storageKey){window.YOLocalization.load(localStorage);translate()}});
