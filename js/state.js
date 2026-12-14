@@ -9,5 +9,5 @@ function cityHourOpen(s,id,now=new Date()){let h=s.hours?.[id];if(!h||h.always)r
 function cityDistrictClosed(s,id){return s.cityClosed||cityClosedAt(s,'city','all')||s.closed.includes(id)||cityClosedAt(s,'district',id)||!cityHourOpen(s,id)}
 function cityBuildingClosed(s,id,district){return cityDistrictClosed(s,district)||s.closedBuildings.includes(id)||cityClosedAt(s,'building',id)||!cityHourOpen(s,id)}
 
-function youthFloorOpen(s,n){return !cityBuildingClosed(s,'youth','center')&&n===1&&s.floorAccess?.[n]!==false}
-function youthRoomOpen(s,i){return youthFloorOpen(s,1)&&s.rooms?.[i]!==false}
+function youthFloorOpen(s,n){return !cityBuildingClosed(s,'youth','center')&&(n===1||n===2)&&s.floorAccess?.[n]!==false}
+function youthRoomOpen(s,i){return Number.isInteger(i)&&i>=0&&i<=15&&youthFloorOpen(s,i>=7?2:1)&&s.rooms?.[i]!==false}
