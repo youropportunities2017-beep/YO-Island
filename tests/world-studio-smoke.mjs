@@ -21,6 +21,13 @@ try{
  await page.goto('http://127.0.0.1:8765/index.html?studio=1&engine=three&quality=low');
  await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
  await page.locator('nav [data-view="center"]').click();await page.locator('#enterYouth3D').click();
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthguide'})));
+ await page.locator('[data-npc-topic="opportunities"]').click();
+ assert.ok((await page.locator('#npcAnswer').textContent()).includes('Հնարավորությունների սրահում'));
+ await page.locator('[data-npc-open="opportunities"]').click();
+ await page.locator('#content [data-view="annualcalendar"]').waitFor();
+ await page.locator('#close').click();
+
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:'youthplan'})));
  await page.locator('#content [data-room-enter="4"]').click();
  await page.waitForFunction(()=>window.YORendererStatus==='WebGL · Three.js'&&document.getElementById('location').textContent.includes('Շարժուն'),null,{timeout:30000});
