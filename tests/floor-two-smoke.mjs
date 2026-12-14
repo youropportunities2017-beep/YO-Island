@@ -9,7 +9,7 @@ try{
  await page.route('https://api.open-meteo.com/**',r=>r.abort());
  await page.goto('http://127.0.0.1:8765/index.html?engine=three&quality=low');
  await page.waitForFunction(()=>!!window.YOThree,null,{timeout:60000});
- await page.locator('nav [data-view="center"]').click();
+ await page.locator('#menuToggle').click();await page.locator('nav [data-view="center"]').click();
  await page.locator('#enterYouth3D').click();
  const action=a=>page.evaluate(a=>window.dispatchEvent(new CustomEvent('yo-room-action',{detail:a})),a);
  const locationHas=s=>page.waitForFunction(s=>window.YORendererStatus==='WebGL · Three.js'&&document.getElementById('location').textContent.includes(s),s,{timeout:30000});
