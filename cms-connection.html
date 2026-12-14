@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 2.89 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
-<body><header><strong>YO CMS</strong><small>2.89 Alpha · Connection Center</small></header>
+<html lang="hy"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 2.90 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
+<body><header><strong>YO CMS</strong><small>2.90 Alpha · Connection Center</small></header>
 <main>
 <h1>Կապի կառավարման կենտրոն</h1>
 <p class="notice">Միայն փորձնական տվյալներ։ Այս էջը չի տեղափոխում քաղաքի կամ Blogger-ի տվյալները և չի փոխում գործող CMS-ի ռեժիմը։</p>
@@ -11,8 +11,18 @@
 <p id="status" role="status" aria-live="polite">Կապը դեռ չի ստուգվել։</p>
 <p id="localHint" hidden>Սերվերային ռեժիմն աշխատում է միայն backend-ի տրամադրած նույն loopback հասցեում։ Համակարգչում գործարկեք տեղական backend-ը, ապա բացեք <a href="http://127.0.0.1:8766/cms-connection.html">տեղական կապի էջը</a>։</p>
 </section>
-<section><h2>Փորձնական տվյալների ընթերցում</h2><p>Ցուցադրվում են առավելագույնը 25 գրառում յուրաքանչյուր ցանկում։ Այս էջից հնարավոր չէ հրապարակել կամ փոխել տվյալները։</p>
+<section><h2>Փորձնական տվյալների ընթերցում</h2><p>Ցուցադրվում են առավելագույնը 25 գրառում յուրաքանչյուր ցանկում։ Ստորև խմբագրիչը աշխատում է միայն ընտրված փորձնական պահոցում։</p>
 <button type="button" id="refresh" disabled>Թարմացնել ցուցակները</button>
 <h3>Վարչական ցանկ</h3><p id="adminCount">—</p><div id="adminRows"></div>
 <h3>Հրապարակված նյութերի ցանկ</h3><p id="publicCount">—</p><div id="publicRows"></div></section>
-</main><script type="module" src="js/cms-connection.mjs"></script></body></html>
+<section id="studio" hidden><h2>Server Content Studio</h2><p id="studioMode"></p>
+<p>Միայն փորձնական բովանդակություն։ Հրապարակումը չի փոխանցվում գործող YO կայքին։</p>
+<button id="studioNew" type="button">Նոր սևագիր</button>
+<p id="studioRecord">Գրառում ընտրված չէ։</p>
+<label for="studioType">Բովանդակության տեսակ</label><select id="studioType"><option value="opportunity">Հնարավորություն</option><option value="event">Միջոցառում</option><option value="notice">Հայտարարություն</option><option value="partner">Գործընկեր</option><option value="program">Ծրագիր</option><option value="banner">Բաններ</option><option value="staff">Աշխատակազմ</option><option value="game">Խաղ</option><option value="history">Պատմություն</option></select>
+<label for="studioLocale">Լեզու</label><select id="studioLocale"><option value="hy">Հայերեն</option><option value="en">English</option><option value="ru">Русский</option></select>
+<label for="studioTitle">Վերնագիր</label><input id="studioTitle" maxlength="120">
+<label for="studioBody">Նկարագրություն</label><textarea id="studioBody" maxlength="4000" rows="6"></textarea>
+<div class="actions"><button id="studioSave" type="button">Պահպանել սևագիրը</button><button id="studioPublish" type="button" disabled>Հրապարակել</button><button id="studioArchive" type="button" disabled>Արխիվացնել</button></div>
+<p id="studioMessage" role="status" aria-live="polite"></p><details><summary>Փոփոխությունների պատմություն</summary><div id="studioHistory"></div></details></section>
+</main><script type="module" src="js/cms-connection.mjs?v=290"></script></body></html>
