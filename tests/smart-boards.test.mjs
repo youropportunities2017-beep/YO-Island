@@ -11,3 +11,5 @@ test('board data excludes past, undated, invalid and closed-district events',()=
 });
 
 test('multi-day events remain active through the final date',()=>{const e={title:'Expo',date:'2026-12-12',endDate:'2026-12-16',kind:'exhibition'};assert.equal(b.upcoming([e],'2026-12-14')[0].phase,'active');assert.equal(b.upcoming([e],'2026-12-17').length,0);assert.equal(b.range({...e,endDate:'2026-12-11'}),null);assert.match(b.snapshot({status:'offline'}).deadlines,/Տվյալներ չկան$/)});
+
+test('scheduled plaza theme is reversible, respects disabled decor and closures',()=>{const e={title:'Expo',date:'2026-12-12',endDate:'2026-12-16',kind:'exhibition',district:'center'};assert.equal(b.theme([e],'2026-12-14').preset,'exhibition');assert.equal(b.theme([e],'2026-12-17'),null);assert.equal(b.theme([e],'2026-12-11'),null);assert.equal(b.theme([e],'2026-12-14',['center']),null);assert.equal(b.theme([e],'2026-12-14',[],true),null);assert.equal(b.theme([{...e,decor:'off'}],'2026-12-14'),null);assert.equal(b.theme([{...e,decor:'festival'}],'2026-12-14').preset,'festival');assert.equal(b.theme([{...e,district:'coast'}],'2026-12-14'),null)});
