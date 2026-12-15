@@ -65,3 +65,7 @@ Local Mode supports versioned dynamic pages with title, introduction, enabled fl
 ## YO CMS 3.06 Alpha — Local Dynamic Menu
 
 Local Mode supports the same versioned menu editor as Server Mode: up to 12 groups and 50 page references, ordered groups/items, custom item titles, visibility and confirmed saving. The visitor projection excludes hidden groups, hidden items, disabled pages and empty groups; default titles follow current page names. Data remains in the isolated browser sandbox, not the real public city menu. No authentication or shared online publication is introduced; hosted Admin Access remains a separate configuration-dependent PR.
+
+## YO CMS 3.07 Alpha — Local Public Renderer
+
+Open the visitor preview from the CMS Core or Connection Center (`cms-local-preview.html`). It renders the saved local menu, enabled pages/collections and published records only, with read-only links and pagination. It uses the current browser/origin sandbox, updates on cross-tab storage changes, and does not share publications online. No administrative navigation is included. This is a rendering boundary, not authentication: localStorage is accessible to the browser owner. Existing city data and the hosted Admin Access PR are unchanged.
