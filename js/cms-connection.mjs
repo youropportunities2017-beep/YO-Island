@@ -1,4 +1,4 @@
-import {localRepository,serverRepository} from './cms-repository.mjs?v=308';
+import {localRepository,serverRepository} from './cms-repository.mjs?v=309';
 const $=id=>document.getElementById(id),mode=$('mode'),token=$('token');
 const localOrigin=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&!!location.port;
 let active=null,epoch=0;
