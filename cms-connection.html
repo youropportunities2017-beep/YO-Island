@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="hy"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 3.06 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
-<body><header><strong>YO CMS</strong><small>3.06 Alpha · Connection Center</small></header>
+<html lang="hy"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YO CMS · 3.07 Connection Center</title><link rel="stylesheet" href="css/cms-connection.css"></head>
+<body><header><strong>YO CMS</strong><small>3.07 Alpha · Connection Center</small></header>
 <main>
 <h1>Կապի կառավարման կենտրոն</h1><p><a href="cms-core.html">← YO CMS Core</a></p>
-<p id="hostMode" role="status"></p><p id="publicPreviewLink" hidden><a href="/cms-public">🌐 Բացել տեղական հանրային կայքը</a></p><p class="notice">Միայն փորձնական տվյալներ։ Այս էջը չի տեղափոխում քաղաքի կամ Blogger-ի տվյալները և չի փոխում գործող CMS-ի ռեժիմը։</p>
+<p><a href="cms-local-preview.html">🌐 Local Mode · Այցելուի տեսքի նախադիտում</a></p><p id="hostMode" role="status"></p><p id="publicPreviewLink" hidden><a href="/cms-public">🌐 Բացել տեղական հանրային կայքը</a></p><p class="notice">Միայն փորձնական տվյալներ։ Այս էջը չի տեղափոխում քաղաքի կամ Blogger-ի տվյալները և չի փոխում գործող CMS-ի ռեժիմը։</p>
 <section><h2>Աշխատանքային ռեժիմ</h2>
 <label for="mode">Ռեժիմ</label><select id="mode"><option value="local">Local Mode — առանձին փորձնական պահոց</option><option value="server">Server Mode — տեղական API</option></select>
 <div id="serverOptions" hidden><p id="originHint"></p><label for="token">Տեղական փորձնական բանալի</label><input type="password" id="token" autocomplete="off" maxlength="512" spellcheck="false"><small>Բանալին չի պահպանվում դիտարկիչի պահոցում։</small></div>
@@ -31,4 +31,4 @@
 <label for="studioBody">Նկարագրություն</label><textarea id="studioBody" maxlength="4000" rows="6"></textarea>
 <div class="actions"><button id="studioSave" type="button">Պահպանել սևագիրը</button><button id="studioPublish" type="button" disabled>Հրապարակել</button><button id="studioArchive" type="button" disabled>Արխիվացնել</button></div>
 <details id="studioTaxonomy" hidden><summary>🏷️ Կատեգորիա և պիտակներ</summary><p>Նախ պահպանեք սևագիրը, ապա ընտրեք դասակարգումը։ Կատեգորիան և պիտակները պահպանվում են առանձին գործողությամբ։</p><label for="studioCategory">Կատեգորիա</label><select id="studioCategory"><option value="">Առանց կատեգորիայի</option></select><label for="tagSearch">Որոնել պիտակ</label><input id="tagSearch" type="search" maxlength="80"><p id="tagCount">Ընտրված՝ 0 / 24</p><div id="studioTags"></div><div class="actions"><button id="assignmentSave" type="button">Պահպանել դասակարգումը</button><button id="assignmentReset" type="button">Չեղարկել փոփոխությունը</button></div><p id="assignmentMessage" role="status" aria-live="polite"></p></details><p id="studioMessage" role="status" aria-live="polite"></p><details><summary>Փոփոխությունների պատմություն</summary><div id="studioHistory"></div></details></section>
-</main><script type="module" src="js/cms-connection.mjs?v=306"></script></body></html>
+</main><script type="module" src="js/cms-connection.mjs?v=307"></script></body></html>

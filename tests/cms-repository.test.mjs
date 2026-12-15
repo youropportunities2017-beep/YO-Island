@@ -173,3 +173,17 @@ test('reject non-loopback origins and never send admin token to public reads',as
  await repo.publicList();assert.equal(request.options.headers.Authorization,undefined);assert.equal(request.options.redirect,'error');
  await repo.list();assert.equal(request.options.headers.Authorization,'Bearer '+token);
 });
+
+
+test('local visitor projections hide disabled pages and collections and omit internal metadata',async()=>{
+ const data=new Map();const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const repo=localRepository(storage,{id:randomUUID});
+ const base={title:'Public collection',description:'',type:'opportunity',categoryId:null,query:'',match:'all',enabled:true,tagIds:[]};
+ const a=await repo.saveCollection(base),b=await repo.saveCollection({...base,title:'Hidden',enabled:false});
+ const p=await repo.savePage({title:'Public page',intro:'Hello',enabled:true,collectionIds:[a.id,b.id]});
+ const hidden=await repo.savePage({title:'Hidden page',intro:'',enabled:false,collectionIds:[a.id]});
+ const draft=await repo.create(sample),live=await repo.create({...sample,title:'Live'});await repo.publish(live.id,1);
+ const result=await repo.publicPageResults(p.id);assert.deepEqual(Object.keys(result.page).sort(),['id','intro','title']);assert.equal(result.sections.length,1);assert.equal(result.sections[0].total,1);assert.equal(result.sections[0].items[0].id,live.id);assert.equal(result.sections[0].items[0].version,undefined);
+ await rejects(repo.publicPageResults(hidden.id),404);await rejects(repo.publicCollectionResults(b.id),404);await rejects(repo.publicGet(draft.id),404);
+ const before=data.get(LOCAL_KEY);const col=await repo.publicCollectionResults(a.id);assert.deepEqual(Object.keys(col.collection).sort(),['description','id','title']);assert.equal(col.total,1);assert.equal(data.get(LOCAL_KEY),before);
+});
