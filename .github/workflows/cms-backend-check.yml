@@ -1,10 +1,10 @@
 name: YO CMS Backend Checks
 on:
   push:
-    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, feature/server-taxonomy-ui, feature/server-label-manager, feature/server-smart-collections, feature/server-dynamic-pages, feature/server-dynamic-menu, feature/server-public-renderer, feature/cms-core-300, feature/local-taxonomy, feature/local-label-manager, feature/local-smart-collections, feature/local-dynamic-pages, feature/local-dynamic-menu, feature/local-public-renderer, feature/cms-backup-308, main]
-    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'cms-local-preview.html', 'cms-backup.html', 'js/cms-backup*.mjs', 'tests/cms-backup.test.mjs', 'js/cms-local-preview.mjs', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
+    branches: [feature/cms-backend-foundation, feature/cms-data-repository, feature/cms-connection-center, feature/server-content-studio, feature/server-content-library, feature/server-bulk-content, feature/server-taxonomy, feature/server-taxonomy-ui, feature/server-label-manager, feature/server-smart-collections, feature/server-dynamic-pages, feature/server-dynamic-menu, feature/server-public-renderer, feature/cms-core-300, feature/local-taxonomy, feature/local-label-manager, feature/local-smart-collections, feature/local-dynamic-pages, feature/local-dynamic-menu, feature/local-public-renderer, feature/cms-backup-308, feature/cms-import-309, main]
+    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'cms-local-preview.html', 'cms-backup.html', 'cms-import.html', 'js/cms-import*.mjs', 'tests/cms-import.test.mjs', 'js/cms-backup*.mjs', 'tests/cms-backup.test.mjs', 'js/cms-local-preview.mjs', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
   pull_request:
-    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'cms-local-preview.html', 'cms-backup.html', 'js/cms-backup*.mjs', 'tests/cms-backup.test.mjs', 'js/cms-local-preview.mjs', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
+    paths: ['backend/**', 'index.html', 'admin.html', 'cms-core.html', 'css/cms-core.css', 'js/cms-core.mjs', 'scripts/**', 'wrangler.jsonc', 'js/cms-repository.mjs', 'tests/cms-repository.test.mjs', 'cms-connection.html', 'cms-local-preview.html', 'cms-backup.html', 'cms-import.html', 'js/cms-import*.mjs', 'tests/cms-import.test.mjs', 'js/cms-backup*.mjs', 'tests/cms-backup.test.mjs', 'js/cms-local-preview.mjs', 'css/cms-connection.css', 'css/cms-public.css', 'js/cms-connection.mjs', 'tests/cms-connection-smoke.mjs', '.github/workflows/cms-backend-check.yml']
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/build-preview.mjs
-      - run: node --test tests/cms-repository.test.mjs tests/cms-backup.test.mjs
+      - run: node --test tests/cms-repository.test.mjs tests/cms-backup.test.mjs tests/cms-import.test.mjs
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/cms-connection-smoke.mjs

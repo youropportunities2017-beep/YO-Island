@@ -1,0 +1,12 @@
+import {localRepository,LOCAL_KEY} from './cms-repository.mjs?v=309';
+import {parseImport,MAX_IMPORT_BYTES} from './cms-import.mjs?v=309';
+const $=id=>document.getElementById(id),repo=localRepository(localStorage);
+let pending=null,epoch=0;
+function controls(){$('confirmImport').disabled=!pending||!pending.plan.ready;$('apply').disabled=!pending||!pending.plan.ready||!$('confirmImport').checked}
+function reset(){epoch++;pending=null;$('confirmImport').checked=false;$('counts').textContent='';$('rows').replaceChildren();controls()}
+for(const id of ['format','type','locale','file'])$(id).onchange=()=>{reset();$('status').textContent='Կրկին կատարեք նախադիտումը։'};
+$('confirmImport').onchange=controls;
+$('preview').onclick=async()=>{reset();const current=epoch;try{const file=$('file').files[0];if(!file||file.size>MAX_IMPORT_BYTES)throw Error('File missing or too large');const raw=await file.text();const items=parseImport(raw,$('format').value,{type:$('type').value,locale:$('locale').value});const plan=await repo.previewImport(items);if(current!==epoch)return;pending={items,plan};$('counts').textContent='Պատրաստ՝ '+plan.ready+' · Կրկնվող՝ '+plan.duplicates+' · Անվավեր՝ '+plan.invalid;const names={ready:'Պատրաստ',duplicate:'Կրկնվող',invalid:'Անվավեր'};for(const item of plan.items){const p=document.createElement('p');p.textContent=item.index+'. '+(item.title||'—')+' · '+names[item.status];$('rows').append(p)}$('status').textContent='Նախադիտումն ավարտված է։';controls()}catch{if(current===epoch)$('status').textContent='Չհաջողվեց կարդալ ֆայլը։ Ստուգեք ձևաչափը, չափը և գրառումների քանակը։'}};
+$('apply').onclick=async()=>{if($('apply').disabled||!confirm('Ներմուծե՞լ պատրաստ նյութերը որպես սևագրեր։'))return;const job=pending;reset();try{const result=await repo.applyImport(job.items,job.plan.baseline);$('status').textContent='Ներմուծված սևագրեր՝ '+result.created+' · Բաց թողնված՝ '+(result.duplicates+result.invalid);$('file').value=''}catch{$('status').textContent='Ներմուծումը չի կատարվել։ Կրկին ստուգեք ֆայլը և պահոցը։'}};
+window.addEventListener('storage',e=>{if(e.key===LOCAL_KEY||e.key===null){reset();$('status').textContent='Պահոցը փոխվել է։ Կրկին կատարեք նախադիտումը։'}});
+controls();
