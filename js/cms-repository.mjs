@@ -20,7 +20,7 @@ function page(rows,options,admin=true){const {limit,after,query,type,status,loca
 function find(rows,id){const row=rows.find(r=>r.id===id);if(!row)fail(404,'Not found');return row}
 function batchInput(action,items,preview){if(!['publish','archive'].includes(action)||!Array.isArray(items)||!items.length||items.length>50||typeof preview!=='boolean'||items.some(i=>!i||Object.keys(i).sort().join(',')!=='expectedVersion,id'||typeof i.id!=='string'||!Number.isInteger(i.expectedVersion))||new Set(items.map(i=>i.id)).size!==items.length)fail(422,'Invalid batch');return {action,items,preview}}
 export function localRepository(storage,{id=()=>crypto.randomUUID(),now=()=>new Date().toISOString()}={}){
- function read(){try{const raw=storage.getItem(LOCAL_KEY);if(raw===null)return {rows:[],revisions:[],terms:[]};const data=JSON.parse(raw);if(!data||!Array.isArray(data.rows)||!Array.isArray(data.revisions))fail(500,'Invalid sandbox data');if(data.terms===undefined)data.terms=[];if(!Array.isArray(data.terms))fail(500,'Invalid taxonomy data');data.rows=data.rows.map(r=>({...r,categoryId:r.categoryId??null,tagIds:r.tagIds??[]}));return data}catch(e){if(e instanceof RepositoryError)throw e;fail(500,'Cannot read sandbox')}}
+ function read(){try{const raw=storage.getItem(LOCAL_KEY);if(raw===null)return {rows:[],revisions:[],terms:[],collections:[]};const data=JSON.parse(raw);if(!data||!Array.isArray(data.rows)||!Array.isArray(data.revisions))fail(500,'Invalid sandbox data');if(data.terms===undefined)data.terms=[];if(!Array.isArray(data.terms))fail(500,'Invalid taxonomy data');if(data.collections===undefined)data.collections=[];if(!Array.isArray(data.collections))fail(500,'Invalid collection data');data.rows=data.rows.map(r=>({...r,categoryId:r.categoryId??null,tagIds:r.tagIds??[]}));return data}catch(e){if(e instanceof RepositoryError)throw e;fail(500,'Cannot read sandbox')}}
  function write(data){try{storage.setItem(LOCAL_KEY,JSON.stringify(data))}catch{fail(507,'Cannot save sandbox')}}
  async function mutate(key,action,input,expectedVersion){
   const data=read(),at=now();let row;
@@ -51,7 +51,31 @@ export function localRepository(storage,{id=()=>crypto.randomUUID(),now=()=>new 
   return {preview,fingerprint:signature,items:clone(plan),count:changed.length};
  }
 
- return Object.freeze({mode:'local',batch,labels,labelBatch,async terms(){return clone(read().terms)},createTerm,renameTerm,assignTaxonomy,async list(options){return page(read().rows,options)},async get(id){return clone(find(read().rows,id))},async publicList(options){return page(read().rows.filter(r=>r.status==='published').map(published),options,false)},async publicGet(id){const row=find(read().rows,id);if(row.status!=='published')fail(404,'Not found');return published(row)},create:input=>mutate(null,'create',input),edit:(id,input,version)=>mutate(id,'edit',input,version),publish:(id,version)=>mutate(id,'publish',null,version),archive:(id,version)=>mutate(id,'archive',null,version),async revisions(id){const d=read();find(d.rows,id);return clone(d.revisions.filter(r=>r.contentId===id).sort((a,b)=>b.version-a.version).slice(0,100))}})
+ 
+ async function collections(){return clone(read().collections).sort((a,b)=>a.title.localeCompare(b.title)||a.id.localeCompare(b.id))}
+ async function saveCollection(input,key=null){
+  const keys='categoryId,description,enabled,match,query,tagIds,title,type';
+  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).sort().join(',')!==(key===null?keys:'categoryId,description,enabled,expectedVersion,match,query,tagIds,title,type'))fail(422,'Invalid collection');
+  for(const [name,limit] of [['title',120],['description',500],['query',120]]){const v=input[name];if(typeof v!=='string'||[...v.trim()].length>limit||(name==='title'&&!v.trim())||/[<>\u0000-\u001f]/.test(v))fail(422,'Invalid collection text')}
+  const {type,categoryId,tagIds,match,enabled}=input;
+  if(typeof type!=='string'||(type&&!TYPES.has(type))||(categoryId!==null&&typeof categoryId!=='string')||!Array.isArray(tagIds)||tagIds.length>24||tagIds.some(t=>typeof t!=='string')||new Set(tagIds).size!==tagIds.length||!['all','any'].includes(match)||typeof enabled!=='boolean')fail(422,'Invalid collection filters');
+  const d=read();if(categoryId!==null&&find(d.terms,categoryId).kind!=='category')fail(422,'Category required');if(tagIds.some(t=>find(d.terms,t).kind!=='tag'))fail(422,'Tag required');
+  let version=1,old=null;
+  if(key===null){key=id();if(d.collections.some(c=>c.id===key))fail(409,'Duplicate ID')}
+  else{old=find(d.collections,key);if(!Number.isInteger(input.expectedVersion)||old.version!==input.expectedVersion)fail(409,'Collection version conflict');version=old.version+1}
+  const c={id:key,title:input.title.trim(),description:input.description.trim(),type,categoryId,query:input.query.trim(),match,enabled,tagIds:[...tagIds].sort(),version};
+  if(old)d.collections[d.collections.indexOf(old)]=c;else d.collections.push(c);
+  write(d);return clone(c);
+ }
+ async function collectionResults(key,options={}){
+  if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>!['after','limit'].includes(k)))fail(400,'Invalid pagination');
+  const {limit=25,after=''}=options;if(!Number.isInteger(limit)||limit<1||limit>100||typeof after!=='string'||after.length>100)fail(400,'Invalid pagination');
+  const d=read(),c=find(d.collections,key),q=c.query.toLowerCase();
+  const rows=d.rows.filter(r=>r.status==='published'&&(!c.type||r.type===c.type)&&(!c.categoryId||r.categoryId===c.categoryId)&&(!q||r.title.toLowerCase().includes(q)||r.bodyText.toLowerCase().includes(q))&&(!c.tagIds.length||(c.match==='all'?c.tagIds.every(t=>r.tagIds.includes(t)):c.tagIds.some(t=>r.tagIds.includes(t)))));
+  return {collection:clone(c),...page(rows.map(published),{limit,after},false)};
+ }
+
+ return Object.freeze({mode:'local',batch,labels,labelBatch,collections,saveCollection,collectionResults,async terms(){return clone(read().terms)},createTerm,renameTerm,assignTaxonomy,async list(options){return page(read().rows,options)},async get(id){return clone(find(read().rows,id))},async publicList(options){return page(read().rows.filter(r=>r.status==='published').map(published),options,false)},async publicGet(id){const row=find(read().rows,id);if(row.status!=='published')fail(404,'Not found');return published(row)},create:input=>mutate(null,'create',input),edit:(id,input,version)=>mutate(id,'edit',input,version),publish:(id,version)=>mutate(id,'publish',null,version),archive:(id,version)=>mutate(id,'archive',null,version),async revisions(id){const d=read();find(d.rows,id);return clone(d.revisions.filter(r=>r.contentId===id).sort((a,b)=>b.version-a.version).slice(0,100))}})
 }
 export function serverRepository({origin='http://127.0.0.1:8766',token='',fetcher=globalThis.fetch}={}){
  let base;try{base=new URL(origin)}catch{fail(400,'Invalid server origin')}

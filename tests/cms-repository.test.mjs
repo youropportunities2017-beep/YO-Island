@@ -89,13 +89,38 @@ test('local bulk label operations preserve city storage and revisions',async()=>
  await labelContract(localRepository(storage,{id:randomUUID}));assert.equal(data.get('yo-island-v1-preview'),'original');
 });
 
+
+async function collectionContract(repo){
+ const root=await repo.createTerm({kind:'category',title:'Collection root',parentId:null});
+ const a=await repo.createTerm({kind:'tag',title:'Collection A',parentId:null}),b=await repo.createTerm({kind:'tag',title:'Collection B',parentId:null});
+ const first=await repo.create({...sample,title:'COLLECTION test first'}),second=await repo.create({...sample,title:'Collection test second'}),draft=await repo.create({...sample,title:'Collection test draft'});
+ for(const [r,tags] of [[first,[a.id,b.id]],[second,[a.id]],[draft,[a.id,b.id]]])await repo.assignTaxonomy(r.id,root.id,tags,1);
+ await repo.publish(first.id,2);await repo.publish(second.id,2);
+ const data={title:'Collection parity',description:'Demo',type:'opportunity',categoryId:root.id,query:'collection test',match:'all',enabled:false,tagIds:[a.id,b.id]};
+ await rejects(repo.saveCollection({...data,tagIds:[root.id]}),422);
+ const c=await repo.saveCollection(data);assert.equal(c.version,1);assert.equal((await repo.collections()).find(x=>x.id===c.id).enabled,false);
+ let results=await repo.collectionResults(c.id);assert.equal(results.total,1);assert.equal(results.items[0].id,first.id);assert.equal(results.items[0].version,undefined);
+ const updated=await repo.saveCollection({...data,match:'any',enabled:true,expectedVersion:1},c.id);assert.equal(updated.version,2);
+ await rejects(repo.saveCollection({...data,expectedVersion:1},c.id),409);
+ results=await repo.collectionResults(c.id,{limit:1});assert.equal(results.total,2);assert.ok(results.nextCursor);assert.equal((await repo.collectionResults(c.id,{limit:1,after:results.nextCursor})).items.length,1);
+ await repo.publish(draft.id,2);assert.equal((await repo.collectionResults(c.id)).total,3);
+ await repo.archive(second.id,3);assert.equal((await repo.collectionResults(c.id)).total,2);
+ return c.id;
+}
+test('local collections persist without changing city data',async()=>{
+ const data=new Map([['yo-island-v1-preview','original'],[LOCAL_KEY,JSON.stringify({rows:[],revisions:[],terms:[]})]]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const id=await collectionContract(localRepository(storage,{id:randomUUID}));
+ assert.equal((await localRepository(storage).collectionResults(id)).total,2);assert.equal(data.get('yo-island-v1-preview'),'original');
+});
+
 test('server adapter matches local contract against actual Python development API',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'yo-repo-')),token=randomBytes(32).toString('hex');
  const child=spawn(process.env.PYTHON||'python',['backend/server.py','--db',join(dir,'test.sqlite3'),'--port','0'],{env:{...process.env,YO_DEV_TOKEN:token},stdio:['ignore','pipe','pipe']});
  const exited=once(child,'exit');let timer;
  try{
   const origin=await new Promise((resolve,reject)=>{let output='';timer=setTimeout(()=>reject(Error('Backend startup timeout')),10000);child.once('error',reject);child.once('exit',code=>reject(Error('Backend exited '+code)));child.stdout.on('data',chunk=>{output+=chunk;const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match)resolve(match[0])})});
-  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);
+  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);await collectionContract(repo);
  }finally{clearTimeout(timer);if(child.exitCode===null){child.kill();await exited}await rm(dir,{recursive:true,force:true})}
 });
 test('reject non-loopback origins and never send admin token to public reads',async()=>{
