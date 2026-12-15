@@ -57,3 +57,7 @@ Local Mode now supports label statistics, previewed add/remove/replace for up to
 ## YO CMS 3.04 Alpha — Local Smart Collections
 
 The isolated browser sandbox now saves versioned smart collections and resolves their published records live using type, exact category, case-insensitive title/body search, and all/any tag rules. Admin preview is available even for disabled collections. No shared online publishing or city-store migration. Public visitor navigation remains separate. The 3.03 hosted admin access gate is maintained in a separate PR pending account configuration.
+
+## YO CMS 3.05 Alpha — Local Dynamic Pages
+
+Local Mode supports versioned dynamic pages with title, introduction, enabled flag, and up to 12 unique ordered collection references. Preview uses one browser sandbox snapshot, excludes disabled collections and unpublished records, and shows up to ten items per section. Existing records and city storage are not migrated. The local pages are not shared online, and public city navigation stays separate. Hosted admin access is still pending Cloudflare account configuration in PR 60.
