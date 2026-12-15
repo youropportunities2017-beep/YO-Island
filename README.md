@@ -61,3 +61,7 @@ The isolated browser sandbox now saves versioned smart collections and resolves 
 ## YO CMS 3.05 Alpha — Local Dynamic Pages
 
 Local Mode supports versioned dynamic pages with title, introduction, enabled flag, and up to 12 unique ordered collection references. Preview uses one browser sandbox snapshot, excludes disabled collections and unpublished records, and shows up to ten items per section. Existing records and city storage are not migrated. The local pages are not shared online, and public city navigation stays separate. Hosted admin access is still pending Cloudflare account configuration in PR 60.
+
+## YO CMS 3.06 Alpha — Local Dynamic Menu
+
+Local Mode supports the same versioned menu editor as Server Mode: up to 12 groups and 50 page references, ordered groups/items, custom item titles, visibility and confirmed saving. The visitor projection excludes hidden groups, hidden items, disabled pages and empty groups; default titles follow current page names. Data remains in the isolated browser sandbox, not the real public city menu. No authentication or shared online publication is introduced; hosted Admin Access remains a separate configuration-dependent PR.
