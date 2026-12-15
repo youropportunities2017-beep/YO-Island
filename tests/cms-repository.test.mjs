@@ -134,13 +134,36 @@ test('local dynamic pages persist ordered sections without changing city store',
  const id=await pageContract(localRepository(storage,{id:randomUUID}));assert.equal((await localRepository(storage).pages()).find(p=>p.id===id).version,2);assert.equal(data.get('yo-island-v1-preview'),'original');
 });
 
+
+async function menuContract(repo){
+ const a=await repo.savePage({title:'Menu first',intro:'',enabled:true,collectionIds:[]});
+ const b=await repo.savePage({title:'Menu second',intro:'',enabled:true,collectionIds:[]});
+ const c=await repo.savePage({title:'Menu disabled',intro:'',enabled:false,collectionIds:[]});
+ const item=(p,title='',visible=true)=>({pageId:p.id,title,visible});
+ const prior=await repo.menu();
+ const groups=[{title:'Group one',visible:true,items:[item(b,'Custom title'),item(a,'',false),item(c)]},{title:'Hidden group',visible:false,items:[item(a)]},{title:'Group two',visible:true,items:[item(a)]}];
+ const data={expectedVersion:prior.version,groups};
+ const saved=await repo.saveMenu(data);assert.equal(saved.version,prior.version+1);assert.deepEqual(saved.groups,groups);await rejects(repo.saveMenu(data),409);
+ const expected={groups:[{title:'Group one',items:[{pageId:b.id,title:'Custom title'}]},{title:'Group two',items:[{pageId:a.id,title:'Menu first'}]}]};
+ assert.deepEqual(await repo.publicMenu(),expected);
+ await repo.savePage({title:'Menu renamed',intro:'',enabled:true,collectionIds:[],expectedVersion:1},a.id);assert.equal((await repo.publicMenu()).groups[1].items[0].title,'Menu renamed');
+ await repo.savePage({title:'Menu second',intro:'',enabled:false,collectionIds:[],expectedVersion:1},b.id);assert.deepEqual((await repo.publicMenu()).groups.map(g=>g.title),['Group two']);
+ await rejects(repo.saveMenu({expectedVersion:saved.version,groups:[{title:'Duplicate',visible:true,items:[item(a),item(a)]}]}),422);
+ assert.deepEqual(await repo.menu(),saved);
+ return saved.version;
+}
+test('local menu preserves versions and city storage',async()=>{
+ const data=new Map([['yo-island-v1-preview','original']]);const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const v=await menuContract(localRepository(storage,{id:randomUUID}));assert.equal((await localRepository(storage).menu()).version,v);assert.equal(data.get('yo-island-v1-preview'),'original');
+});
+
 test('server adapter matches local contract against actual Python development API',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'yo-repo-')),token=randomBytes(32).toString('hex');
  const child=spawn(process.env.PYTHON||'python',['backend/server.py','--db',join(dir,'test.sqlite3'),'--port','0'],{env:{...process.env,YO_DEV_TOKEN:token},stdio:['ignore','pipe','pipe']});
  const exited=once(child,'exit');let timer;
  try{
   const origin=await new Promise((resolve,reject)=>{let output='';timer=setTimeout(()=>reject(Error('Backend startup timeout')),10000);child.once('error',reject);child.once('exit',code=>reject(Error('Backend exited '+code)));child.stdout.on('data',chunk=>{output+=chunk;const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match)resolve(match[0])})});
-  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);await collectionContract(repo);await pageContract(repo);
+  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);await collectionContract(repo);await pageContract(repo);await menuContract(repo);
  }finally{clearTimeout(timer);if(child.exitCode===null){child.kill();await exited}await rm(dir,{recursive:true,force:true})}
 });
 test('reject non-loopback origins and never send admin token to public reads',async()=>{
