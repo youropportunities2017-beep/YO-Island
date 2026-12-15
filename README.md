@@ -69,3 +69,7 @@ Local Mode supports the same versioned menu editor as Server Mode: up to 12 grou
 ## YO CMS 3.07 Alpha — Local Public Renderer
 
 Open the visitor preview from the CMS Core or Connection Center (`cms-local-preview.html`). It renders the saved local menu, enabled pages/collections and published records only, with read-only links and pagination. It uses the current browser/origin sandbox, updates on cross-tab storage changes, and does not share publications online. No administrative navigation is included. This is a rendering boundary, not authentication: localStorage is accessible to the browser owner. Existing city data and the hosted Admin Access PR are unchanged.
+
+## YO CMS 3.08 Alpha — Local Backup & Restore
+
+The administrative workspace links to `cms-backup.html`. Export a versioned JSON backup containing local records (including drafts), revisions, categories/tags, collections, pages and menu. Restore validates schema, types, references and file size (5 MiB), previews counts, requires export of current data plus explicit confirmation, checks the original storage value, and replaces only the CMS sandbox key. Close other CMS editing tabs before restoring; concurrent tabs are not transactional. Backups are not encrypted. No city, Blogger, server SQLite, credentials, or shared online data are included. Server backup and hosted access protection remain separate. Keep backups securely outside the browser.
