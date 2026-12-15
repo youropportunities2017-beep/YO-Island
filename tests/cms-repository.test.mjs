@@ -114,13 +114,33 @@ test('local collections persist without changing city data',async()=>{
  assert.equal((await localRepository(storage).collectionResults(id)).total,2);assert.equal(data.get('yo-island-v1-preview'),'original');
 });
 
+
+async function pageContract(repo){
+ const input={title:'Page section',description:'',type:'event',categoryId:null,query:'Page live item',match:'all',enabled:true,tagIds:[]};
+ const a=await repo.saveCollection(input),b=await repo.saveCollection({...input,title:'Second section'}),hidden=await repo.saveCollection({...input,title:'Hidden section',enabled:false});
+ const draft=await repo.create({...sample,type:'event',title:'Page live item'});
+ const data={title:'Dynamic page',intro:'Welcome',enabled:false,collectionIds:[b.id,hidden.id,a.id]};
+ await rejects(repo.savePage({...data,collectionIds:[a.id,a.id]}),422);
+ const p=await repo.savePage(data);assert.equal(p.version,1);
+ let result=await repo.pageResults(p.id);assert.deepEqual(result.sections.map(s=>s.collection.id),[b.id,a.id]);assert.equal(result.sections[0].total,0);
+ await repo.publish(draft.id,1);result=await repo.pageResults(p.id);assert.deepEqual(result.sections.map(s=>s.total),[1,1]);assert.equal(result.sections[0].items[0].version,undefined);
+ await repo.savePage({...data,enabled:true,collectionIds:[a.id,b.id],expectedVersion:1},p.id);await rejects(repo.savePage({...data,expectedVersion:1},p.id),409);
+ assert.deepEqual((await repo.pageResults(p.id)).sections.map(s=>s.collection.id),[a.id,b.id]);
+ await repo.archive(draft.id,2);assert.equal((await repo.pageResults(p.id)).sections[0].total,0);
+ return p.id;
+}
+test('local dynamic pages persist ordered sections without changing city store',async()=>{
+ const data=new Map([['yo-island-v1-preview','original']]);const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const id=await pageContract(localRepository(storage,{id:randomUUID}));assert.equal((await localRepository(storage).pages()).find(p=>p.id===id).version,2);assert.equal(data.get('yo-island-v1-preview'),'original');
+});
+
 test('server adapter matches local contract against actual Python development API',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'yo-repo-')),token=randomBytes(32).toString('hex');
  const child=spawn(process.env.PYTHON||'python',['backend/server.py','--db',join(dir,'test.sqlite3'),'--port','0'],{env:{...process.env,YO_DEV_TOKEN:token},stdio:['ignore','pipe','pipe']});
  const exited=once(child,'exit');let timer;
  try{
   const origin=await new Promise((resolve,reject)=>{let output='';timer=setTimeout(()=>reject(Error('Backend startup timeout')),10000);child.once('error',reject);child.once('exit',code=>reject(Error('Backend exited '+code)));child.stdout.on('data',chunk=>{output+=chunk;const match=output.match(/http:\/\/127\.0\.0\.1:\d+/);if(match)resolve(match[0])})});
-  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);await collectionContract(repo);
+  const repo=serverRepository({origin,token});await contract(repo);await taxonomyContract(repo);await labelContract(repo);await collectionContract(repo);await pageContract(repo);
  }finally{clearTimeout(timer);if(child.exitCode===null){child.kill();await exited}await rm(dir,{recursive:true,force:true})}
 });
 test('reject non-loopback origins and never send admin token to public reads',async()=>{
