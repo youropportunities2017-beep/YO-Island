@@ -123,7 +123,23 @@ export function localRepository(storage,{id=()=>crypto.randomUUID(),now=()=>new 
   return {groups:d.menu.groups.filter(g=>g.visible).map(g=>({title:g.title,items:g.items.filter(i=>i.visible&&enabled.has(i.pageId)).map(i=>({pageId:i.pageId,title:i.title||enabled.get(i.pageId)}))})).filter(g=>g.items.length)};
  }
 
- return Object.freeze({mode:'local',batch,labels,labelBatch,collections,saveCollection,collectionResults,pages,savePage,pageResults,publicPageResults,publicCollectionResults,menu,saveMenu,publicMenu,async terms(){return clone(read().terms)},createTerm,renameTerm,assignTaxonomy,async list(options){return page(read().rows,options)},async get(id){return clone(find(read().rows,id))},async publicList(options){return page(read().rows.filter(r=>r.status==='published').map(published),options,false)},async publicGet(id){const row=find(read().rows,id);if(row.status!=='published')fail(404,'Not found');return published(row)},create:input=>mutate(null,'create',input),edit:(id,input,version)=>mutate(id,'edit',input,version),publish:(id,version)=>mutate(id,'publish',null,version),archive:(id,version)=>mutate(id,'archive',null,version),async revisions(id){const d=read();find(d.rows,id);return clone(d.revisions.filter(r=>r.contentId===id).sort((a,b)=>b.version-a.version).slice(0,100))}})
+ 
+ function importPlan(items){
+  if(!Array.isArray(items)||!items.length||items.length>500)fail(422,'Import limit: 1–500 items');
+  const d=read(),seen=new Set(d.rows.map(r=>JSON.stringify([r.type,r.locale,r.title,r.bodyText]))),plan=[];
+  for(let i=0;i<items.length;i++){try{const row=fields(items[i]),key=JSON.stringify([row.type,row.locale,row.title,row.bodyText]);const duplicate=seen.has(key);seen.add(key);plan.push({index:i+1,status:duplicate?'duplicate':'ready',title:row.title,...(duplicate?{}:{row})})}catch(e){if(!(e instanceof RepositoryError))throw e;plan.push({index:i+1,status:'invalid',title:typeof items[i]?.title==='string'?items[i].title.slice(0,120):'',reason:e.message})}}
+  return {d,plan};
+ }
+ async function previewImport(items){const {plan}=importPlan(items);return {items:clone(plan.map(({row,...p})=>p)),ready:plan.filter(p=>p.status==='ready').length,duplicates:plan.filter(p=>p.status==='duplicate').length,invalid:plan.filter(p=>p.status==='invalid').length,baseline:storage.getItem(LOCAL_KEY)}}
+ async function applyImport(items,baseline){
+  if(storage.getItem(LOCAL_KEY)!==baseline)fail(409,'Import preview is stale');
+  const {d,plan}=importPlan(items),at=now(),created=[],ids=new Set(d.rows.map(r=>r.id));
+  for(const p of plan.filter(p=>p.status==='ready')){const key=id();if(ids.has(key))fail(409,'Duplicate ID');ids.add(key);const row={...p.row,id:key,status:'draft',version:1,createdAt:at,updatedAt:at,publishedAt:null,categoryId:null,tagIds:[]};d.rows.push(row);d.revisions.push({contentId:key,version:1,action:'create',snapshot:clone(row),createdAt:at});created.push(key)}
+  if(created.length)write(d);
+  return {created:created.length,duplicates:plan.filter(p=>p.status==='duplicate').length,invalid:plan.filter(p=>p.status==='invalid').length};
+ }
+
+ return Object.freeze({mode:'local',batch,previewImport,applyImport,labels,labelBatch,collections,saveCollection,collectionResults,pages,savePage,pageResults,publicPageResults,publicCollectionResults,menu,saveMenu,publicMenu,async terms(){return clone(read().terms)},createTerm,renameTerm,assignTaxonomy,async list(options){return page(read().rows,options)},async get(id){return clone(find(read().rows,id))},async publicList(options){return page(read().rows.filter(r=>r.status==='published').map(published),options,false)},async publicGet(id){const row=find(read().rows,id);if(row.status!=='published')fail(404,'Not found');return published(row)},create:input=>mutate(null,'create',input),edit:(id,input,version)=>mutate(id,'edit',input,version),publish:(id,version)=>mutate(id,'publish',null,version),archive:(id,version)=>mutate(id,'archive',null,version),async revisions(id){const d=read();find(d.rows,id);return clone(d.revisions.filter(r=>r.contentId===id).sort((a,b)=>b.version-a.version).slice(0,100))}})
 }
 export function serverRepository({origin='http://127.0.0.1:8766',token='',fetcher=globalThis.fetch}={}){
  let base;try{base=new URL(origin)}catch{fail(400,'Invalid server origin')}
