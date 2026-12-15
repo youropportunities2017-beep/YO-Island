@@ -92,13 +92,15 @@ export function localRepository(storage,{id=()=>crypto.randomUUID(),now=()=>new 
   if(old)d.pages[d.pages.indexOf(old)]=p;else d.pages.push(p);
   write(d);return clone(p);
  }
- async function pageResults(key){
-  const d=read(),p=find(d.pages,key),sections=[];
+ async function pageResults(key){const d=read();return resolvePage(d,find(d.pages,key))}
+ function resolvePage(d,p){const sections=[];
   for(const cid of p.collectionIds){const c=find(d.collections,cid);if(!c.enabled)continue;const r=collectionResult(d,c,{limit:10,after:''});sections.push({...r,collection:{id:c.id,title:c.title,description:c.description}})}
   return {page:clone(p),sections};
  }
 
  
+ async function publicPageResults(key){const d=read(),p=find(d.pages,key);if(!p.enabled)fail(404,'Not found');const result=resolvePage(d,p);return {page:{id:p.id,title:p.title,intro:p.intro},sections:result.sections}}
+ async function publicCollectionResults(key,options={}){const d=read(),c=find(d.collections,key);if(!c.enabled)fail(404,'Not found');if(!options||Object.keys(options).some(k=>!['limit','after'].includes(k)))fail(400,'Invalid pagination');const {limit=25,after=''}=options;const result=collectionResult(d,c,{limit,after});return {...result,collection:{id:c.id,title:c.title,description:c.description}}}
  async function menu(){return clone(read().menu)}
  async function saveMenu(input){
   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).sort().join(',')!=='expectedVersion,groups'||!Number.isInteger(input.expectedVersion)||!Array.isArray(input.groups)||input.groups.length>12)fail(422,'Invalid menu');
@@ -121,7 +123,7 @@ export function localRepository(storage,{id=()=>crypto.randomUUID(),now=()=>new 
   return {groups:d.menu.groups.filter(g=>g.visible).map(g=>({title:g.title,items:g.items.filter(i=>i.visible&&enabled.has(i.pageId)).map(i=>({pageId:i.pageId,title:i.title||enabled.get(i.pageId)}))})).filter(g=>g.items.length)};
  }
 
- return Object.freeze({mode:'local',batch,labels,labelBatch,collections,saveCollection,collectionResults,pages,savePage,pageResults,menu,saveMenu,publicMenu,async terms(){return clone(read().terms)},createTerm,renameTerm,assignTaxonomy,async list(options){return page(read().rows,options)},async get(id){return clone(find(read().rows,id))},async publicList(options){return page(read().rows.filter(r=>r.status==='published').map(published),options,false)},async publicGet(id){const row=find(read().rows,id);if(row.status!=='published')fail(404,'Not found');return published(row)},create:input=>mutate(null,'create',input),edit:(id,input,version)=>mutate(id,'edit',input,version),publish:(id,version)=>mutate(id,'publish',null,version),archive:(id,version)=>mutate(id,'archive',null,version),async revisions(id){const d=read();find(d.rows,id);return clone(d.revisions.filter(r=>r.contentId===id).sort((a,b)=>b.version-a.version).slice(0,100))}})
+ return Object.freeze({mode:'local',batch,labels,labelBatch,collections,saveCollection,collectionResults,pages,savePage,pageResults,publicPageResults,publicCollectionResults,menu,saveMenu,publicMenu,async terms(){return clone(read().terms)},createTerm,renameTerm,assignTaxonomy,async list(options){return page(read().rows,options)},async get(id){return clone(find(read().rows,id))},async publicList(options){return page(read().rows.filter(r=>r.status==='published').map(published),options,false)},async publicGet(id){const row=find(read().rows,id);if(row.status!=='published')fail(404,'Not found');return published(row)},create:input=>mutate(null,'create',input),edit:(id,input,version)=>mutate(id,'edit',input,version),publish:(id,version)=>mutate(id,'publish',null,version),archive:(id,version)=>mutate(id,'archive',null,version),async revisions(id){const d=read();find(d.rows,id);return clone(d.revisions.filter(r=>r.contentId===id).sort((a,b)=>b.version-a.version).slice(0,100))}})
 }
 export function serverRepository({origin='http://127.0.0.1:8766',token='',fetcher=globalThis.fetch}={}){
  let base;try{base=new URL(origin)}catch{fail(400,'Invalid server origin')}
