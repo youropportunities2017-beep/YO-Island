@@ -1,0 +1,2 @@
+# Handover
+Repository https://github.com/youropportunities2017-beep/YO-Island, main. Read README and this folder, then inspect current code and commits. These notes are a preliminary knowledge base, not a complete audit. Distinguish implemented, planned and proposed items. Summarize understanding and next steps in Armenian before changes. Use a small reviewable change, test locally, report commit and deployment instructions. Do not expose secrets. Do not assume public preview admin is protected. No runtime changes are authorized by this documentation alone.
