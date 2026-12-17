@@ -1,0 +1,2 @@
+# Collaboration rules
+Communicate in Armenian. Challenge proposals constructively; assess user value, complexity, resources, maintenance, security and simpler alternatives. Do not automatically agree. Work in small verifiable steps. Preserve existing behavior; avoid unrelated changes. Never publish credentials or personal data. For youth-facing services prioritize privacy, reporting, moderation and age-appropriate safeguards. Report actual tests and limitations; never invent deployment results.
