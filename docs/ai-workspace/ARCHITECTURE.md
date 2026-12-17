@@ -1,0 +1,2 @@
+# Architecture
+Read repository README and docs/cms-architecture.md and docs/cms-api-import-contract.md. Static preview HTML/CSS/JS; browser-local city data and isolated CMS sandbox. Local Python/SQLite backend experiments. Build: node scripts/build-preview.mjs; Cloudflare static assets in dist. Never ship backend/database/secrets as static assets. Hosted Workers/D1/KV and event manager are discussed directions; actual integration must be verified. Separate visitor/admin surfaces; hidden links and noindex are not authentication.
