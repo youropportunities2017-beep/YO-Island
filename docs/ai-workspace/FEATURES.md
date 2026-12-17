@@ -1,0 +1,2 @@
+# Feature inventory
+README-reported: Canvas perspective, simple buildings, map/navigation, weather experiments, transport simulation, room lists, local CMS. CMS local sandbox supports taxonomy, labels, collections, pages, menus, renderer and backup. Intended: real online events and venue booking, secure accounts, roles, user profiles, opportunity services, richer 3D. Verify each against code; no claim of live availability. Community integration must preserve youth privacy and moderation.
