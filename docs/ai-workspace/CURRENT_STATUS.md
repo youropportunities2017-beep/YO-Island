@@ -1,0 +1,2 @@
+# Status — 2026-12-17
+Repository README reports 3.08 Alpha: local CMS JSON backup/restore with validation, confirmation and 5 MiB limit; backups unencrypted. 3.07 local renderer, 3.06 menu, 3.05 pages, 3.04 collections, 3.02 labels and visitor/admin navigation separation. README says hosted admin access remains configuration-dependent and local content is not shared online. Live deployment, full code, event manager and current PR status not verified in this handover. Do not assume production readiness.
