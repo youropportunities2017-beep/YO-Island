@@ -41,3 +41,12 @@ aside{z-index:5}
 #content .page-intro{white-space:pre-wrap;overflow-wrap:anywhere}
 
 #cityMenu>[hidden]{display:none!important}.visitor-menu-group{flex:1 1 155px;max-width:100%;min-width:0;border:1px solid #b1cbd7;border-radius:8px;padding:6px;color:inherit}.visitor-menu-group summary{cursor:pointer;padding:4px;overflow-wrap:anywhere;font-size:12px}.visitor-menu-items{display:flex;flex-wrap:wrap;gap:5px;padding:5px 0}.visitor-menu-items button{flex:1 1 120px;min-width:0;overflow-wrap:anywhere}.visitor-large-controls .visitor-menu-group summary{min-height:44px}
+
+/* Indoor fallback: retain direct access to the same services without pretending to render the interior. */
+#centerFallback{position:absolute;inset:48px 12px 12px;z-index:3;display:flex;align-items:safe center;justify-content:center;overflow:auto;padding:12px;color:#16384c}
+#centerFallback>div{width:min(100%,460px);padding:20px;border-radius:14px;background:#f7faf8}
+#centerFallback h2{margin:0 0 10px;color:#083477}
+#centerFallback p{margin:0 0 12px;line-height:1.5}
+#centerFallback button{display:block;min-height:44px;width:100%;margin:6px 0;white-space:normal;overflow-wrap:anywhere}
+#fallbackCurrent{background:#083477;color:#fff}
+.center-fallback-mode .controls,.center-fallback-mode .actions{display:none}
