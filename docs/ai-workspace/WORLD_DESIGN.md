@@ -1,0 +1,2 @@
+# Intended world design
+Island surrounded by sea; central square and futuristic six-floor youth center tower with elevators. Entrance slogan, YO logo, Armenian and YO flags. First-floor Time Portal easter egg; top-floor YO office. Future Tree, lighthouse, observatory, museum, future AI labs. Dynamic weather, day/night, announcement screen, optional background radio, seasonal lighting. These are design intentions; verify actual implementation. Avoid adding new districts until core experience is stable.
