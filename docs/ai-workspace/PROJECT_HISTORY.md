@@ -1,0 +1,2 @@
+# History
+CHRONOS concept: Origins, Present and Future variants of one city; archived for possible future game. December 2026 pivot: single YO Island city. Repository README documents Alpha milestones 1.0 through 3.08, including CMS foundations and local backup. Consult README and commit history for authoritative chronology; this is not an exhaustive historical archive.
