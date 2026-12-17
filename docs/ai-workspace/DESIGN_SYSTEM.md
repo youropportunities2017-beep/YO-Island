@@ -1,0 +1,2 @@
+# Design principles
+Armenian-first mobile UI, clear navigation, readable typography, recognizable YO branding. Optimistic futuristic island architecture, sea and greenery. Day/night and seasonal changes must not impair accessibility or performance. Existing UI is baseline; do not redesign without approval. Exact colors/assets must be extracted from repository, not guessed.
