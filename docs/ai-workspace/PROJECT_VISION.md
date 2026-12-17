@@ -1,0 +1,2 @@
+# YO Island — Knowledge Base v1.0
+Armenian-origin virtual youth center, slogan «Սովորիր, գործիր, ստեղծիր ապագան». A single island city connecting learning, opportunities, youth activities and creation. Armenian-first, later English/Russian. Mobile-first, accessible and privacy-conscious. Avoid scope creep and prioritize usable services over simulation complexity.
